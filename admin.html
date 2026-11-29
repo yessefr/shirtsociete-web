@@ -5277,6 +5277,8 @@
       } else {
         tail.push('Vintage Original');
       }
+      // never repeat words the title already carries ("... \u2014 Vintage Original \u2014 Vintage Original")
+      tail = tail.filter(function (x) { return t.toLowerCase().indexOf(String(x).toLowerCase()) === -1; });
       if (tail.length) t += ' \u2014 ' + tail.join(', ');
     }
     return t;
@@ -5619,7 +5621,7 @@
       + '<html lang="en">\n<head>\n'
       + '<meta charset="UTF-8">\n'
       + '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
-      + '<title>' + htmlEscape(ssSeoTitle(s)) + ' | Shirt Société</title>\n'
+      + '<title>' + htmlEscape(ssSeoTitle(s)) + (ssSeoTitle(s).length + 16 > 62 ? '' : ' | Shirt Société') + '</title>\n'
       + '<meta name="description" content="' + htmlEscape(metaDesc) + '">\n'
       + '<link rel="canonical" href="' + url + '">\n'
       + '<meta property="og:type" content="product">\n'
