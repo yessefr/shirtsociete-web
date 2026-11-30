@@ -3506,7 +3506,7 @@
       <li><a href="/?p=shop&amp;cat=clubs" style="color:var(--gold)">Club shirts</a></li>
       <li><a href="/?p=shop&amp;cat=national" style="color:var(--gold)">International shirts</a></li>
       <li><a href="/?p=archive" style="color:var(--gold)">The Archive</a></li>
-      <li><a href="/blog.html" style="color:var(--gold)">Journal</a></li>
+      <li><a href="/journal/" style="color:var(--gold)">Journal</a></li>
     </ul>
     <p>This shop works best with JavaScript enabled. Please enable it, or contact us at info@shirtsociete.com.</p>
   </div>
@@ -3549,7 +3549,7 @@
     <div class="m-menu-list" id="m-menu-list-national"></div>
     <a href="/?p=archive" onclick="mMenuGo(function(){mGoTo('archive')});return false;">Archive</a>
     <a href="/?p=about" onclick="mMenuGo(function(){mGoTo('about')});return false;">Our Story</a>
-    <a href="/blog.html">Journal</a>
+    <a href="/journal/">Journal</a>
   </nav>
   <nav class="m-menu-sub">
     <a href="/collections/">Collections</a>
@@ -3708,7 +3708,7 @@
   </section>
 
   <section class="m-block m-block-alt" id="m-news" style="display:none">
-    <div class="m-block-head"><div><div class="m-block-eyebrow">The Journal</div><h2 class="m-block-title">Latest stories</h2></div><a class="m-newin-all" href="/blog.html">All &rarr;</a></div>
+    <div class="m-block-head"><div><div class="m-block-eyebrow">The Journal</div><h2 class="m-block-title">Latest stories</h2></div><a class="m-newin-all" href="/journal/">All &rarr;</a></div>
     <div class="news-grid"></div>
   </section>
 
@@ -3906,7 +3906,7 @@
       <span>The Shirt Société Archive</span>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
     </div>
-    <a class="profile-item" href="/blog.html" style="text-decoration:none;color:var(--white)">
+    <a class="profile-item" href="/journal/" style="text-decoration:none;color:var(--white)">
       <span>Blog</span>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
     </a>
@@ -4056,7 +4056,7 @@
 
       <a class="nav-item" href="/?p=shop&sort=new" onclick="dShopNewest();return false;" id="d-nav-new">New Arrivals</a>
       <a class="nav-item" href="/?p=archive" onclick="dGoTo('archive');return false;" id="d-nav-archive">Shirt Soci&eacute;t&eacute; Archive</a>
-      <a class="nav-item" href="/blog.html">Blog</a>
+      <a class="nav-item" href="/journal/">Journal</a>
       <a class="nav-item" href="/sell-your-shirt.html">Sell Your Shirt</a>
       <a class="nav-item" href="/want-list.html">Want List</a>
       <a class="nav-item" href="/?p=about" onclick="dGoTo('about');return false;" id="d-nav-about">Our Story</a>
@@ -4334,7 +4334,7 @@
   <section class="sx sx-alt" id="d-news" style="display:none">
     <div class="sx-head">
       <div><div class="sx-eyebrow">The Journal</div><h2 class="sx-title">Latest stories</h2>
-        <a class="sx-link" href="/blog.html">All stories &rarr;</a></div>
+        <a class="sx-link" href="/journal/">All stories &rarr;</a></div>
     </div>
     <div class="news-grid"></div>
   </section>
@@ -5039,7 +5039,7 @@
           <a href="/products/">All shirts (full index)</a>
           <a href="/?p=archive" onclick="dGoTo('archive');return false;">The Shirt Société Archive</a>
           <a href="/?p=about" onclick="dGoTo('about');return false;">Our story</a>
-          <a href="/blog.html">Blog</a>
+          <a href="/journal/">Journal</a>
           <a href="/sell-your-shirt.html">Sell your shirt</a>
           <a href="/want-list.html">Want list</a>
         </div>
@@ -5363,7 +5363,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
     <div class="m-foot-col">
       <div class="m-foot-head">Shirt Soci&eacute;t&eacute;</div>
       <a href="/?p=about" onclick="mGoTo('about');return false;">Our Story</a>
-      <a href="/blog.html">Journal</a>
+      <a href="/journal/">Journal</a>
       <a href="/sell-your-shirt.html">Sell your shirt</a>
       <a href="/want-list.html">Want list</a>
       <a href="/faq.html">FAQ</a>
@@ -5754,7 +5754,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       if (!cards.length) return;
       var out = cards.map(function (c) {
         var img = c.querySelector('img'), tag = c.querySelector('.jtag'), t = c.querySelector('.jt');
-        var href = c.getAttribute('href') || '/blog.html';
+        var href = c.getAttribute('href') || '/journal/';
         return '<a class="news-card" href="' + href + '">' + (img ? '<img src="' + img.getAttribute('src') + '" alt="" loading="lazy">' : '')
           + '<div class="news-tag">' + (tag ? tag.textContent : 'Journal') + '</div><div class="news-t">' + (t ? t.textContent : '') + '</div></a>';
       }).join('');
