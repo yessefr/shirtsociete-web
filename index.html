@@ -3235,6 +3235,66 @@
     .sx-dark .shirt-card-size, .sx-dark .shirt-card-sm .shirt-card-club { color: #cfc7b6; }
     html[data-theme="light"] #m-archive-about a { color: #5f4710 !important; }
     /* Our Story timeline: dark cards with white city names in light and dark mode */
+    /* Event timeline + Amsterdam pop-up */
+    .ev-card .ev-cue { margin-top: 12px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #d9bd62; opacity: 1; }
+    .ev-badge { display: none; background: #c8a950; color: #14120b; font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; margin-bottom: 10px; }
+    .ev-card.ev-next { border: 2px solid #c8a950; background: linear-gradient(160deg,#3a3216,#1b1810); box-shadow: 0 0 24px rgba(200,169,80,.25); }
+    .ev-card.ev-next .ev-badge.b-next { display: inline-block; }
+    .ev-card.ev-soon { border: 2px solid #ff2a1a; background: linear-gradient(160deg,#4a1712,#1b1810); box-shadow: 0 0 24px rgba(255,42,26,.22); }
+    .ev-card.ev-soon .ev-badge.b-soon { display: inline-block; background: #ff2a1a; color: #fff; }
+    .ev-card.ev-next .ev-cnt { display: block; }
+    .ev-cnt { display: none; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: rgba(245,240,232,.72); margin-top: 10px; }
+    .ev-dot { border-radius: 50%; background: #c8a950; border: 2px solid #14120b; margin: 0 auto; position: relative; z-index: 2; }
+    .ev-dot.pulse { box-shadow: 0 0 0 5px rgba(200,169,80,.25); animation: evPulse 2s ease-in-out infinite; }
+    .ev-dot.pulse-red { background: #ff2a1a; box-shadow: 0 0 0 5px rgba(255,42,26,.25); animation: evPulseR 2s ease-in-out infinite; }
+    @keyframes evPulse { 50% { box-shadow: 0 0 0 9px rgba(200,169,80,.06); } }
+    @keyframes evPulseR { 50% { box-shadow: 0 0 0 9px rgba(255,42,26,.06); } }
+    .ss-popup { position: relative; overflow: hidden; background: #0b0906; color: #f5f0e8; border-top: 1px solid rgba(200,169,80,.2); border-bottom: 1px solid rgba(200,169,80,.2); isolation: isolate; }
+    .ss-popup[data-state="done"] { display: none; }
+    .ss-popup .sp-bg { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 70% at 78% 40%, rgba(255,42,26,.28), transparent 70%), radial-gradient(50% 60% at 12% 90%, rgba(200,169,80,.14), transparent 70%); animation: spBg 14s ease-in-out infinite alternate; }
+    @keyframes spBg { to { transform: translate3d(-3%, 2%, 0) scale(1.08); } }
+    .ss-popup .sp-in { max-width: 1180px; margin: 0 auto; padding: 56px 20px; display: grid; gap: 34px; align-items: center; }
+    @media (min-width: 860px) { .ss-popup .sp-in { grid-template-columns: 1.05fr .95fr; padding: 84px 64px; gap: 56px; } }
+    .ss-popup .sp-flag { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: #fff; background: #ff2a1a; padding: 7px 14px; border-radius: 2px; position: relative; overflow: hidden; }
+    .ss-popup .sp-flag::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); animation: spShine 3.2s ease-in-out infinite; }
+    @keyframes spShine { 60%, 100% { left: 130%; } }
+    .ss-popup .sp-flag i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: spBlink 1.4s ease-in-out infinite; }
+    @keyframes spBlink { 50% { opacity: .25; } }
+    .ss-popup .sp-title { font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(38px, 7vw, 68px); line-height: 1.02; margin: 18px 0 10px; color: #f5f0e8; }
+    .ss-popup .sp-title em { color: #c8a950; font-style: italic; white-space: nowrap; }
+    .ss-popup .sp-x { display: flex; gap: 8px; margin: 0 0 18px; }
+    .ss-popup .sp-x svg { width: 20px; height: 20px; color: #f5f0e8; animation: spX 2.4s ease-in-out infinite; }
+    .ss-popup .sp-x svg:nth-child(2) { animation-delay: .25s; } .ss-popup .sp-x svg:nth-child(3) { animation-delay: .5s; }
+    @keyframes spX { 0%, 70%, 100% { transform: rotate(0); } 85% { transform: rotate(90deg); color: #ff2a1a; } }
+    .ss-popup .sp-sub { font-size: 15px; line-height: 1.75; color: rgba(245,240,232,.78); max-width: 520px; margin: 0 0 18px; }
+    .ss-popup .sp-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; letter-spacing: .5px; color: #c8a950; font-weight: 700; margin-bottom: 18px; }
+    .ss-popup .sp-count { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(245,240,232,.7); margin-bottom: 20px; min-height: 18px; }
+    .ss-popup .sp-count b { color: #fff; font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: 0; margin: 0 2px 0 6px; }
+    .ss-popup .sp-hours { list-style: none; margin: 0 0 24px; padding: 0; max-width: 360px; border-top: 1px solid rgba(245,240,232,.14); }
+    .ss-popup .sp-hours li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(245,240,232,.14); font-size: 13.5px; color: rgba(245,240,232,.85); font-variant-numeric: tabular-nums; }
+    .ss-popup .sp-hours li span:first-child { font-weight: 700; color: #f5f0e8; }
+    .ss-popup .sp-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .ss-popup .sp-btn { font: 700 11px 'DM Sans', sans-serif; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; cursor: pointer; padding: 14px 22px; border-radius: 2px; border: 1px solid #c8a950; background: #c8a950; color: #14120b; transition: transform .2s, background .2s; }
+    .ss-popup .sp-btn.ghost { background: transparent; color: #c8a950; }
+    .ss-popup .sp-btn:hover { transform: translateY(-2px); }
+    .ss-popup .sp-stage { position: relative; perspective: 1100px; justify-self: center; width: min(100%, 440px); outline: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .ss-popup .sp-float { animation: spFloat 6s ease-in-out infinite; }
+    @keyframes spFloat { 50% { transform: translateY(-10px); } }
+    .ss-popup .sp-tilt { transform-style: preserve-3d; transform: rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition: transform .18s ease-out; }
+    .ss-popup .sp-card { position: relative; aspect-ratio: 1/1; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+    .ss-popup .sp-stage.flipped .sp-card { transform: rotateY(180deg); }
+    .ss-popup .sp-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 6px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); background: #fff; }
+    .ss-popup .sp-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ss-popup .sp-back { transform: rotateY(180deg); }
+    .ss-popup .sp-glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--gx,30%) var(--gy,20%), rgba(255,255,255,.35), transparent 55%); mix-blend-mode: soft-light; }
+    .ss-popup .sp-ribbon { position: absolute; left: -46px; top: 26px; width: 210px; text-align: center; transform: rotate(-35deg); background: #ff2a1a; color: #fff; font: 800 11px 'DM Sans', sans-serif; letter-spacing: 3px; text-transform: uppercase; padding: 8px 0; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    .ss-popup .sp-hint { text-align: center; margin-top: 22px; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(245,240,232,.55); }
+    .ss-popup .sp-copy, .ss-popup .sp-stage { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s ease; }
+    .ss-popup.in .sp-copy, .ss-popup.in .sp-stage { opacity: 1; transform: none; }
+    .ss-popup.in .sp-stage { transition-delay: .15s; }
+    @media (max-width: 859px) { .ss-popup .sp-stage { order: -1; width: min(86%, 380px); } }
+    @media (prefers-reduced-motion: reduce) { .ss-popup *, .ss-popup .sp-copy, .ss-popup .sp-stage { animation: none !important; transition: none !important; } .ss-popup .sp-copy, .ss-popup .sp-stage { opacity: 1; transform: none; } }
+    
     .ev-card { background: linear-gradient(180deg,#1b1810,#14120b); border: 1px solid rgba(200,169,80,.18); border-radius: 4px; padding: 24px 16px; transition: border-color .2s, transform .2s, box-shadow .2s; }
     .ev-card.ev-m { padding: 14px 16px; }
     .ev-card [style*="color:var(--text-muted)"], .ev-card [style*="color:var(--text-muted);"] { color: rgba(245,240,232,.72) !important; }
@@ -3416,9 +3476,14 @@
         body: 'Shirt Soci\u00e9t\u00e9 is at the Vintage Fu\u00dfballb\u00f6rse in Leipzig, Germany today. Come find our stand and see the shirts in person.' } },
     { iso: '2026-11-14', city: 'Essen', short: '14-11', long: '14 November 2026',
       name: 'Vintage Fu\u00dfballb\u00f6rse', go: '@vintagefussball', href: 'https://www.instagram.com/vintagefussball/',
-      photo: '',
+      photo: '/events/essen-1-ajax-shirt.jpg',
       takeover: { title: 'We\u2019re at the Vintage Fu\u00dfballb\u00f6rse, Essen',
-        body: 'Shirt Soci\u00e9t\u00e9 is at the Vintage Fu\u00dfballb\u00f6rse in Essen, Germany today. Come find our stand and see the shirts in person.' } }
+        body: 'Shirt Soci\u00e9t\u00e9 is at the Vintage Fu\u00dfballb\u00f6rse in Essen, Germany today. Come find our stand and see the shirts in person.' } },
+    { iso: '2026-12-13', city: 'Genk', flag: '\ud83c\udde7\ud83c\uddea', short: '13-12', long: '13 December 2026',
+      name: 'Gacha Cultured \u00b7 First Contact', go: 'Tickets', href: 'https://cc001-firstcontact.eventsquare.store/',
+      photo: '',
+      takeover: { title: 'We\u2019re at Gacha Cultured, Genk',
+        body: 'Shirt Soci\u00e9t\u00e9 is at Gacha Cultured \u00b7 First Contact in Genk, Belgium today (Hangar 58, Bokrijk). Come find our stand and see the shirts in person.' } }
   ];
   var SS_FAIR_DAYS = {};
   SS_EVENTS.forEach(function (e) {
@@ -3578,7 +3643,7 @@
         </div>
         <div style="min-width:0">
           <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600">Next Event</div>
-          <div style="font-size:13px;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span data-ev="next-banner">Essen 🇩🇪 · 14 Nov</span></div>
+          <div style="font-size:13px;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span data-ev="next-banner">Genk 🇧🇪 · 13 Dec</span></div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
@@ -3656,6 +3721,54 @@
 
   <!-- ═══ UPCOMING FAIRS — a block that steps out of the page, the way the
        Legend Collection band does in the MatchWornShirt app ═══ -->
+<!-- AMSTERDAM POP-UP (mobile) -->
+<section class="ss-popup" aria-label="Amsterdam pop-up store 2026" data-state="soon">
+  <div class="sp-bg"></div>
+  <div class="sp-in">
+    <div class="sp-copy">
+      <div class="sp-flag"><i></i><span data-popup="badge">Coming soon</span></div>
+      <h2 class="sp-title">Amsterdam <em>Pop-up</em> 2026</h2>
+      <div class="sp-x" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"><path d="M4 4l16 16M20 4L4 20"/></svg>
+      </div>
+      <p class="sp-sub">A football shirts pop-up store on the Prinsengracht, together with Het Shirthuis and TheKitman97. Come and see the shirts in person.</p>
+      <div class="sp-meta"><span>Prinsengracht 234, Amsterdam</span><span>26&ndash;29 December</span></div>
+      <div class="sp-count" data-popup="count"></div>
+      <ul class="sp-hours">
+        <li><span>Sat 26.12</span><span>12:00 &ndash; 18:00</span></li>
+        <li><span>Sun 27.12</span><span>12:00 &ndash; 19:00</span></li>
+        <li><span>Mon 28.12</span><span>12:00 &ndash; 19:00</span></li>
+        <li><span>Tue 29.12</span><span>11:00 &ndash; 18:00</span></li>
+      </ul>
+      <div class="sp-actions">
+        <button type="button" class="sp-btn" onclick="openEventGallery('amsterdam')">View poster</button>
+        <a class="sp-btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Prinsengracht+234+Amsterdam" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </div>
+    <div class="sp-stage" tabindex="0" role="button" aria-label="Amsterdam pop-up poster. Press to flip and see the opening hours.">
+      <div class="sp-float">
+        <div class="sp-tilt">
+          <div class="sp-card">
+            <div class="sp-face sp-front">
+              <img src="/events/amsterdam-popup.jpg" alt="Amsterdam pop-up 2026, Prinsengracht" width="700" height="700" loading="lazy" decoding="async">
+              <span class="sp-ribbon" data-popup="badge">Coming soon</span>
+              <span class="sp-glare"></span>
+            </div>
+            <div class="sp-face sp-back">
+              <img src="/events/amsterdam-opening-hours.jpg" alt="Opening hours of the Amsterdam pop-up store" loading="lazy" decoding="async" style="object-fit:contain;background:#fff">
+              <span class="sp-glare"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sp-hint">Tap to flip</div>
+    </div>
+  </div>
+</section>
+
+  <!-- UPCOMING FAIRS -->
   <section class="m-fairs">
     <div class="m-fairs-head">
       <div class="m-fairs-flag"></div>
@@ -4260,14 +4373,61 @@
      destinations the old static banner pointed to. -->
 <div class="ss-ticker" data-ev-show="next">
   <div class="ss-ticker-track">
-    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Vintage Fu&szlig;ballb&ouml;rse Essen 14/11/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Vintage Fu&szlig;ballb&ouml;rse Essen 14/11/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Vintage Fu&szlig;ballb&ouml;rse Essen 14/11/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Vintage Fu&szlig;ballb&ouml;rse Essen 14/11/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Vintage Fu&szlig;ballb&ouml;rse Essen 14/11/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Vintage Fu&szlig;ballb&ouml;rse Essen 14/11/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
     </div>
 </div>
+
+<!-- AMSTERDAM POP-UP: coming soon, interactive. Dates and opening hours come from the poster. -->
+<section class="ss-popup" aria-label="Amsterdam pop-up store 2026" data-state="soon">
+  <div class="sp-bg"></div>
+  <div class="sp-in">
+    <div class="sp-copy">
+      <div class="sp-flag"><i></i><span data-popup="badge">Coming soon</span></div>
+      <h2 class="sp-title">Amsterdam <em>Pop-up</em> 2026</h2>
+      <div class="sp-x" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square"><path d="M4 4l16 16M20 4L4 20"/></svg>
+      </div>
+      <p class="sp-sub">A football shirts pop-up store on the Prinsengracht, together with Het Shirthuis and TheKitman97. Come and see the shirts in person.</p>
+      <div class="sp-meta"><span>Prinsengracht 234, Amsterdam</span><span>26&ndash;29 December</span></div>
+      <div class="sp-count" data-popup="count"></div>
+      <ul class="sp-hours">
+        <li><span>Sat 26.12</span><span>12:00 &ndash; 18:00</span></li>
+        <li><span>Sun 27.12</span><span>12:00 &ndash; 19:00</span></li>
+        <li><span>Mon 28.12</span><span>12:00 &ndash; 19:00</span></li>
+        <li><span>Tue 29.12</span><span>11:00 &ndash; 18:00</span></li>
+      </ul>
+      <div class="sp-actions">
+        <button type="button" class="sp-btn" onclick="openEventGallery('amsterdam')">View poster</button>
+        <a class="sp-btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Prinsengracht+234+Amsterdam" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </div>
+    <div class="sp-stage" tabindex="0" role="button" aria-label="Amsterdam pop-up poster. Press to flip and see the opening hours.">
+      <div class="sp-float">
+        <div class="sp-tilt">
+          <div class="sp-card">
+            <div class="sp-face sp-front">
+              <img src="/events/amsterdam-popup.jpg" alt="Amsterdam pop-up 2026, Prinsengracht" width="700" height="700" loading="lazy" decoding="async">
+              <span class="sp-ribbon" data-popup="badge">Coming soon</span>
+              <span class="sp-glare"></span>
+            </div>
+            <div class="sp-face sp-back">
+              <img src="/events/amsterdam-opening-hours.jpg" alt="Opening hours of the Amsterdam pop-up store" loading="lazy" decoding="async" style="object-fit:contain;background:#fff">
+              <span class="sp-glare"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sp-hint">Tap to flip</div>
+    </div>
+  </div>
+</section>
 
 <!-- SCENE 7: FEATURED SHIRTS (from Supabase) -->
 <div id="cin-featured">
@@ -4683,11 +4843,11 @@
       <div data-ev-show="next" style="padding:28px 64px 0;max-width:620px">
 <section class="ss-next-fair">
   <div class="nf-eyebrow"><i></i>Next fair</div>
-  <div class="nf-city" data-ev="next-city">Essen</div>
-  <div class="nf-date" data-ev="next-long">14 November 2026</div>
-  <div class="nf-name" data-ev="next-name">Vintage Fu&szlig;ballb&ouml;rse</div>
+  <div class="nf-city" data-ev="next-city">Genk</div>
+  <div class="nf-date" data-ev="next-long">13 December 2026</div>
+  <div class="nf-name" data-ev="next-name">Gacha Cultured &middot; First Contact</div>
   <div class="nf-count" data-ev="next-count"></div>
-  <a class="nf-cta" href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball &rsaquo;</a>
+  <a class="nf-cta" href="https://cc001-firstcontact.eventsquare.store/" target="_blank" rel="noopener">Tickets &rsaquo;</a>
 </section>
       </div>
       <!-- Fair photos -->
@@ -4766,6 +4926,28 @@
               <div class="strip-cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>View impressions</div>
             </div>
           </div>
+          <div class="fair-strip" tabindex="0" onclick="openEventGallery('essen')">
+            <img src="/events/essen-1-ajax-shirt.jpg" alt="Essen Vintage Fußballbörse" loading="lazy">
+            <div class="strip-shade"></div>
+            <div class="strip-vertical">Essen</div>
+            <div class="strip-open">
+              <div class="strip-country">Germany</div>
+              <div class="strip-city">Essen</div>
+              <div class="strip-date">Vintage Fußballbörse · 14.11.2026</div>
+              <div class="strip-cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>View impressions</div>
+            </div>
+          </div>
+          <div class="fair-strip" tabindex="0" onclick="openEventGallery('amsterdam')">
+            <img src="/events/amsterdam-popup.jpg" alt="Amsterdam pop-up store 2026, coming soon" loading="lazy">
+            <div class="strip-shade"></div>
+            <div class="strip-vertical">Amsterdam</div>
+            <div class="strip-open">
+              <div class="strip-country">Netherlands · Coming soon</div>
+              <div class="strip-city">Amsterdam</div>
+              <div class="strip-date">Pop-up store · 26-29.12.2026</div>
+              <div class="strip-cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>View details</div>
+            </div>
+          </div>
         </div>
 
         <!-- Horizontal Timeline -->
@@ -4793,94 +4975,115 @@
           </p>
         </div>
 
-        <!-- Month labels -->
-        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:8px;padding:0 4px">
-          <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">February</div>
-          <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">May</div>
-          <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">June</div>
-          <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">July</div>
-          <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">September</div>
-          <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">October</div>
-          <div style="text-align:center;font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-weight:600">November</div>
-        </div>
-
         <div style="overflow-x:auto;padding-bottom:8px">
-          <div style="min-width:900px">
+          <div style="min-width:1240px">
+            <!-- Month labels -->
+                <div style="display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-bottom:8px;padding:0 4px">
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">February</div>
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">May</div>
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">June</div>
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">July</div>
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">September</div>
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">October</div>
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">November</div>
+                  <div style="grid-column:span 2;text-align:center;font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-weight:600">December</div>
+                </div>
             <!-- Horizontal line -->
-            <div style="height:3px;background:linear-gradient(to right,#c8a950 78%,rgba(200,169,80,.18) 100%);border-radius:2px;margin:0 12px 0"></div>
+            <div style="height:3px;background:linear-gradient(to right,#c8a950 74%,rgba(200,169,80,.18) 100%);border-radius:2px;margin:0 12px 0"></div>
 
-            <!-- Events row -->
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:0;padding:0 4px">
+            <!-- Events row: every card opens its photos or details -->
+            <div style="display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:0;padding:0 4px">
 
-              <!-- Hamburg -->
               <div style="text-align:center">
-                <div style="width:14px;height:14px;border-radius:50%;background:#c8a950;border:2px solid #14120b;margin:0 auto;margin-top:-8px;position:relative;z-index:2"></div>
-                <div class="ev-card" style="margin-top:12px">
+                <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
+                <div class="ev-card ev-link" role="button" tabindex="0" onclick="openEventGallery('hamburg')" style="margin-top:12px">
                   <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">04.02 · 🇩🇪</div>
-                  <div style="font-size:28px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Hamburg</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Hamburg</div>
                   <div style="font-size:13px;color:var(--text-muted)">Vintage Fußballbörse</div>
+                  <div class="ev-cue">View photos &rsaquo;</div>
                 </div>
               </div>
 
-              <!-- Cologne -->
               <div style="text-align:center">
-                <div style="width:14px;height:14px;border-radius:50%;background:#c8a950;border:2px solid #14120b;margin:0 auto;margin-top:-8px;position:relative;z-index:2"></div>
-                <div class="ev-card" style="margin-top:12px">
+                <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
+                <div class="ev-card ev-link" role="button" tabindex="0" onclick="openEventGallery('cologne')" style="margin-top:12px">
                   <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">31.05 · 🇩🇪</div>
-                  <div style="font-size:28px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Cologne</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Cologne</div>
                   <div style="font-size:13px;color:var(--text-muted)">Vintage Fußballbörse</div>
+                  <div class="ev-cue">View photos &rsaquo;</div>
                 </div>
               </div>
 
-              <!-- Düsseldorf -->
               <div style="text-align:center">
-                <div style="width:14px;height:14px;border-radius:50%;background:#c8a950;border:2px solid #14120b;margin:0 auto;margin-top:-8px;position:relative;z-index:2"></div>
-                <div class="ev-card" style="margin-top:12px">
+                <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
+                <div class="ev-card ev-link" role="button" tabindex="0" onclick="openEventGallery('dusseldorf')" style="margin-top:12px">
                   <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">13.06 · 🇩🇪</div>
-                  <div style="font-size:28px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Düsseldorf</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Düsseldorf</div>
                   <div style="font-size:13px;color:var(--text-muted)">Pop-up event</div>
+                  <div class="ev-cue">View photos &rsaquo;</div>
                 </div>
               </div>
 
-              <!-- Frankfurt -->
               <div style="text-align:center">
-                <div style="width:14px;height:14px;border-radius:50%;background:#c8a950;border:2px solid #14120b;margin:0 auto;margin-top:-8px;position:relative;z-index:2"></div>
-                <div class="ev-card" style="margin-top:12px">
+                <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
+                <div class="ev-card ev-link" role="button" tabindex="0" onclick="openEventGallery('frankfurt')" style="margin-top:12px">
                   <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">04.07 · 🇩🇪</div>
-                  <div style="font-size:28px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Frankfurt</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Frankfurt</div>
                   <div style="font-size:13px;color:var(--text-muted)">Vintage Fußballbörse</div>
+                  <div class="ev-cue">View photos &rsaquo;</div>
                 </div>
               </div>
 
-              <!-- Hamburg STANDS -->
               <div style="text-align:center">
-                <div style="width:14px;height:14px;border-radius:50%;background:#c8a950;border:2px solid #14120b;margin:0 auto;margin-top:-8px;position:relative;z-index:1"></div>
+                <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
                 <div class="ev-card ev-link" role="button" tabindex="0" onclick="openEventGallery('stands')" style="margin-top:12px">
                   <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">26.09 · 🇩🇪</div>
-                  <div style="font-size:24px;font-weight:900;color:#f5f0e8;margin-bottom:6px">STANDS</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">STANDS</div>
                   <div style="font-size:13px;color:var(--text-muted)">Hamburg · St. Pauli</div>
+                  <div class="ev-cue">View photos &rsaquo;</div>
                 </div>
               </div>
 
-              <!-- Leipzig -->
               <div style="text-align:center">
-                <div style="width:12px;height:12px;border-radius:50%;background:#c8a950;border:2px solid #14120b;margin:0 auto;margin-top:-7px;position:relative;z-index:2"></div>
-                <div class="ev-card ev-link" role="button" tabindex="0" onclick="openEventGallery('leipzig')" style="margin-top:13px">
+                <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
+                <div class="ev-card ev-link" role="button" tabindex="0" onclick="openEventGallery('leipzig')" style="margin-top:12px">
                   <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">04.10 · 🇩🇪</div>
-                  <div style="font-size:28px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Leipzig</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Leipzig</div>
                   <div style="font-size:13px;color:var(--text-muted)">Vintage Fußballbörse</div>
+                  <div class="ev-cue">View photos &rsaquo;</div>
                 </div>
               </div>
 
-              <!-- Essen (next) -->
-              <div data-ev-until="2026-11-14" style="text-align:center">
-                <div style="width:16px;height:16px;border-radius:50%;background:#c8a950;border:2px solid #c8a950;box-shadow:0 0 0 5px rgba(200,169,80,.25);margin:0 auto;margin-top:-9px;position:relative;z-index:1"></div>
-                <div style="margin-top:11px;background:linear-gradient(160deg,rgba(200,169,80,.22),rgba(200,169,80,.06));border:2px solid #c8a950;border-radius:3px;padding:20px 12px;box-shadow:0 0 24px rgba(200,169,80,.25)">
-                  <div style="display:inline-block;background:#c8a950;color:#14120b;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin-bottom:10px">Next fair</div>
-                  <div style="font-size:12px;color:#c8a950;font-weight:700;margin-bottom:6px;letter-spacing:0.5px">14.11 · 🇩🇪</div>
-                  <div style="font-size:32px;font-weight:900;color:var(--white);margin-bottom:6px">Essen</div>
+              <div style="text-align:center">
+                <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
+                <div class="ev-card ev-link" role="button" tabindex="0" onclick="openEventGallery('essen')" style="margin-top:12px">
+                  <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">14.11 · 🇩🇪</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Essen</div>
                   <div style="font-size:13px;color:var(--text-muted)">Vintage Fußballbörse</div>
-                  <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-top:10px" data-ev="next-count"></div>
+                  <div class="ev-cue">View photos &rsaquo;</div>
+                </div>
+              </div>
+
+              <div style="text-align:center">
+                <div class="ev-dot pulse" style="width:16px;height:16px;margin-top:-9px"></div>
+                <div class="ev-card ev-link" data-ev-iso="2026-12-13" role="button" tabindex="0" onclick="window.open('https://cc001-firstcontact.eventsquare.store/','_blank','noopener')" style="margin-top:11px">
+                  <div class="ev-badge b-next">Next fair</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">13.12 · 🇧🇪</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Genk</div>
+                  <div style="font-size:13px;color:var(--text-muted)">Gacha Cultured</div>
+                  <div class="ev-cnt" data-ev="next-count"></div>
+                  <div class="ev-cue">Tickets &rsaquo;</div>
+                </div>
+              </div>
+
+              <div style="text-align:center">
+                <div class="ev-dot pulse-red" style="width:16px;height:16px;margin-top:-9px"></div>
+                <div class="ev-card ev-link ev-soon" role="button" tabindex="0" onclick="openEventGallery('amsterdam')" style="margin-top:11px">
+                  <div class="ev-badge b-soon" data-popup="badge">Coming soon</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">26-29.12 · 🇳🇱</div>
+                  <div style="font-size:19px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Amsterdam</div>
+                  <div style="font-size:13px;color:var(--text-muted)">Pop-up store</div>
+                  <div class="ev-cue">View details &rsaquo;</div>
                 </div>
               </div>
 
@@ -4902,7 +5105,7 @@
           <div class="story-body">
             <p>Shirt Soci&eacute;t&eacute; was born out of a genuine passion for football and the stories behind the shirts that defined the game. What started as a personal collection quickly grew into something bigger: a curated platform for collectors around the globe.</p>
             <p>From vintage clubs to match worn pieces worn by legends, every shirt is hand-picked for its authenticity, rarity and history. <strong>We don&rsquo;t just sell shirts. We preserve football heritage.</strong></p>
-            <p>Active at vintage football fairs across Germany, from Hamburg and Cologne to D&uuml;sseldorf, Frankfurt and most recently Leipzig, Shirt Soci&eacute;t&eacute; has built a reputation among collectors for quality, knowledge and passion. <span data-ev="next-sentence">Next stop: Essen, 14 November 2026.</span></p>
+            <p>Active at vintage football fairs across Germany, from Hamburg and Cologne to D&uuml;sseldorf, Frankfurt, Leipzig and most recently Essen, Shirt Soci&eacute;t&eacute; has built a reputation among collectors for quality, knowledge and passion. <span data-ev="next-sentence">Next stop: Genk, 13 December 2026.</span></p>
             <a href="https://www.instagram.com/shirtsociete/" target="_blank" rel="noopener" class="cin-cta" style="display:inline-flex;align-items:center;gap:9px;background: var(--gold-bg, var(--gold));color:var(--ink);padding:14px 26px;border-radius:2px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none">
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.5" y2="6.5"/></svg>
               Follow on Instagram
@@ -4928,9 +5131,9 @@
             <div class="story-fig-s">Harderwijk, the Netherlands.</div>
           </div>
           <div class="story-fig">
-            <div class="story-fig-n">6</div>
+            <div class="story-fig-n">7</div>
             <div class="story-fig-l">Fairs</div>
-            <div class="story-fig-s">Hamburg (twice), Cologne, D&uuml;sseldorf, Frankfurt, Leipzig.<span data-ev="next-short"> Next: Essen.</span></div>
+            <div class="story-fig-s">Hamburg (twice), Cologne, D&uuml;sseldorf, Frankfurt, Leipzig, Essen.<span data-ev="next-short"> Next: Genk.</span></div>
           </div>
         </div>
 
@@ -5107,18 +5310,18 @@
     </div>
     <section class="ss-next-fair" data-ev-show="next">
   <div class="nf-eyebrow"><i></i>Next fair</div>
-  <div class="nf-city" data-ev="next-city">Essen</div>
-  <div class="nf-date" data-ev="next-long">14 November 2026</div>
-  <div class="nf-name" data-ev="next-name">Vintage Fu&szlig;ballb&ouml;rse</div>
+  <div class="nf-city" data-ev="next-city">Genk</div>
+  <div class="nf-date" data-ev="next-long">13 December 2026</div>
+  <div class="nf-name" data-ev="next-name">Gacha Cultured &middot; First Contact</div>
   <div class="nf-count" data-ev="next-count"></div>
-  <a class="nf-cta" href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball &rsaquo;</a>
+  <a class="nf-cta" href="https://cc001-firstcontact.eventsquare.store/" target="_blank" rel="noopener">Tickets &rsaquo;</a>
 </section>
     <div class="story-label">Who we are</div>
     <h2 style="font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:28px;line-height:1.15;color:var(--white);margin-bottom:18px">A Collector's Eye,<br>A Curator's Touch</h2>
     <p style="font-size:14px;line-height:1.8;color:var(--text-muted-2);margin-bottom:16px">Shirt Société was born out of a genuine passion for football and the stories behind the shirts that defined the game. What started 
 as a personal collection quickly grew into something bigger: a curated platform for collectors around the globe.</p>
     <p style="font-size:14px;line-height:1.8;color:var(--text-muted-2);margin-bottom:16px">From vintage clubs to match worn pieces worn by legends, every shirt in our collection has been hand-picked for its authenticity, rarity and history. We don't just sell shirts. We preserve football heritage.</p>
-    <p style="font-size:14px;line-height:1.8;color:var(--text-muted-2);margin-bottom:24px">Active at vintage football fairs across Germany, including Vintage Fußballbörse in Hamburg (04.02.2026), Cologne (31.05.2026), Düsseldorf (13.06.2026), Frankfurt (04.07.2026), STANDS Hamburg (26.09.2026) and most recently Leipzig (04.10.2026), Shirt Société has built a reputation among collectors for quality, knowledge and passion. <span data-ev="next-sentence">Next stop: Essen, 14 November 2026.</span></p>
+    <p style="font-size:14px;line-height:1.8;color:var(--text-muted-2);margin-bottom:24px">Active at vintage football fairs across Germany, including Vintage Fußballbörse in Hamburg (04.02.2026), Cologne (31.05.2026), Düsseldorf (13.06.2026), Frankfurt (04.07.2026), STANDS Hamburg (26.09.2026), Leipzig (04.10.2026) and most recently Essen (14.11.2026), Shirt Société has built a reputation among collectors for quality, knowledge and passion. <span data-ev="next-sentence">Next stop: Genk, 13 December 2026.</span></p>
     <!-- the same gold band as the desktop, stacked two by two -->
     <div class="story-figures" style="margin:26px -20px 26px">
       <div class="story-fig" style="padding:24px 18px">
@@ -5138,9 +5341,9 @@ as a personal collection quickly grew into something bigger: a curated platform 
         <div class="story-fig-s">Harderwijk, the Netherlands.</div>
       </div>
       <div class="story-fig" style="padding:24px 18px">
-        <div class="story-fig-n" style="font-size:30px">6</div>
+        <div class="story-fig-n" style="font-size:30px">7</div>
         <div class="story-fig-l">Fairs</div>
-        <div class="story-fig-s">Hamburg to Leipzig.<span data-ev="next-short"> Next: Essen.</span></div>
+        <div class="story-fig-s">Hamburg to Essen.<span data-ev="next-short"> Next: Genk.</span></div>
       </div>
     </div>
 
@@ -5173,7 +5376,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
         You will find us at the vintage football fairs across Germany, where collectors and dealers from all over Europe come together. It is where the rarest pieces change hands and where the stories behind them are told.
       </p>
       <p style="font-size:13.5px;line-height:1.85;color:var(--text-muted-2);margin-bottom:22px">
-        So far we have exhibited in Hamburg (twice), Cologne, Düsseldorf, Frankfurt and Leipzig. <span data-ev="next-sentence">Essen is next, on 14 November.</span>
+        So far we have exhibited in Hamburg (twice), Cologne, Düsseldorf, Frankfurt, Leipzig and Essen. <span data-ev="next-sentence">Genk is next, on 13 December.</span>
       </p>
 
       <div class="m-fair-row">
@@ -5219,6 +5422,20 @@ as a personal collection quickly grew into something bigger: a curated platform 
             <div class="m-fair-date">04.10.2026</div>
           </div>
         </div>
+        <div class="m-fair-card" onclick="openEventGallery('essen')">
+          <img src="/events/essen-1-ajax-shirt.jpg" alt="Essen Vintage Fußballbörse" loading="lazy">
+          <div class="m-fair-info">
+            <div class="m-fair-city">Essen</div>
+            <div class="m-fair-date">14.11.2026</div>
+          </div>
+        </div>
+        <div class="m-fair-card" onclick="openEventGallery('amsterdam')">
+          <img src="/events/amsterdam-popup.jpg" alt="Amsterdam pop-up store 2026, coming soon" loading="lazy">
+          <div class="m-fair-info">
+            <div class="m-fair-city">Amsterdam Pop-up</div>
+            <div class="m-fair-date">26-29.12 · Soon</div>
+          </div>
+        </div>
       </div>
 
       <!-- collapsible explainer -->
@@ -5235,40 +5452,62 @@ as a personal collection quickly grew into something bigger: a curated platform 
       <!-- timeline -->
       <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:16px">The Journey</div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <div class="ev-card ev-m">
+<div class="ev-card ev-m ev-link" role="button" tabindex="0" onclick="openEventGallery('hamburg')">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">04.02.2026 · 🇩🇪</div>
           <div style="font-size:17px;font-weight:700;color:#f5f0e8">Hamburg</div>
           <div style="font-size:12px;color:var(--text-muted)">Vintage Fußballbörse</div>
+          <div class="ev-cue" style="margin-top:8px">View photos &rsaquo;</div>
         </div>
-        <div class="ev-card ev-m">
+        <div class="ev-card ev-m ev-link" role="button" tabindex="0" onclick="openEventGallery('cologne')">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">31.05.2026 · 🇩🇪</div>
           <div style="font-size:17px;font-weight:700;color:#f5f0e8">Cologne</div>
           <div style="font-size:12px;color:var(--text-muted)">Vintage Fußballbörse</div>
+          <div class="ev-cue" style="margin-top:8px">View photos &rsaquo;</div>
         </div>
-        <div class="ev-card ev-m">
+        <div class="ev-card ev-m ev-link" role="button" tabindex="0" onclick="openEventGallery('dusseldorf')">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">13.06.2026 · 🇩🇪</div>
           <div style="font-size:17px;font-weight:700;color:#f5f0e8">Düsseldorf</div>
           <div style="font-size:12px;color:var(--text-muted)">Vintage Fußballbörse</div>
+          <div class="ev-cue" style="margin-top:8px">View photos &rsaquo;</div>
         </div>
-        <div class="ev-card ev-m">
+        <div class="ev-card ev-m ev-link" role="button" tabindex="0" onclick="openEventGallery('frankfurt')">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">04.07.2026 · 🇩🇪</div>
           <div style="font-size:17px;font-weight:700;color:#f5f0e8">Frankfurt</div>
           <div style="font-size:12px;color:var(--text-muted)">Vintage Fußballbörse</div>
+          <div class="ev-cue" style="margin-top:8px">View photos &rsaquo;</div>
         </div>
         <div class="ev-card ev-m ev-link" role="button" tabindex="0" onclick="openEventGallery('stands')">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">26.09.2026 · 🇩🇪</div>
           <div style="font-size:17px;font-weight:700;color:#f5f0e8">Hamburg STANDS</div>
           <div style="font-size:12px;color:var(--text-muted)">Millerntor-Stadion, St. Pauli</div>
+          <div class="ev-cue" style="margin-top:8px">View photos &rsaquo;</div>
         </div>
         <div class="ev-card ev-m ev-link" role="button" tabindex="0" onclick="openEventGallery('leipzig')">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">04.10.2026 · 🇩🇪</div>
           <div style="font-size:17px;font-weight:700;color:#f5f0e8">Leipzig</div>
           <div style="font-size:12px;color:var(--text-muted)">Vintage Fußballbörse</div>
+          <div class="ev-cue" style="margin-top:8px">View photos &rsaquo;</div>
         </div>
-        <div data-ev-until="2026-11-14" style="background:var(--surf-1);border:1px solid var(--surf-2);border-radius:3px;padding:14px 16px;border:2px solid #c8a950;background:linear-gradient(160deg,rgba(200,169,80,.2),rgba(200,169,80,.05))">
-          <div style="font-size:11px;color:#c8a950;font-weight:700;margin-bottom:3px">14.11.2026 · 🇩🇪 · NEXT FAIR</div>
+        <div class="ev-card ev-m ev-link" role="button" tabindex="0" onclick="openEventGallery('essen')">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">14.11.2026 · 🇩🇪</div>
           <div style="font-size:17px;font-weight:700;color:#f5f0e8">Essen</div>
           <div style="font-size:12px;color:var(--text-muted)">Vintage Fußballbörse</div>
+          <div class="ev-cue" style="margin-top:8px">View photos &rsaquo;</div>
+        </div>
+        <div class="ev-card ev-m ev-link" data-ev-iso="2026-12-13" role="button" tabindex="0" onclick="window.open('https://cc001-firstcontact.eventsquare.store/','_blank','noopener')">
+          <div class="ev-badge b-next">Next fair</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">13.12.2026 · 🇧🇪</div>
+          <div style="font-size:17px;font-weight:700;color:#f5f0e8">Genk</div>
+          <div style="font-size:12px;color:var(--text-muted)">Gacha Cultured · First Contact</div>
+          <div class="ev-cnt" data-ev="next-count"></div>
+          <div class="ev-cue" style="margin-top:8px">Tickets &rsaquo;</div>
+        </div>
+        <div class="ev-card ev-m ev-link ev-soon" role="button" tabindex="0" onclick="openEventGallery('amsterdam')">
+          <div class="ev-badge b-soon" data-popup="badge">Coming soon</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">26-29.12.2026 · 🇳🇱</div>
+          <div style="font-size:17px;font-weight:700;color:#f5f0e8">Amsterdam</div>
+          <div style="font-size:12px;color:var(--text-muted)">Pop-up store · Prinsengracht 234</div>
+          <div class="ev-cue" style="margin-top:8px">View details &rsaquo;</div>
         </div>
       </div>
 
@@ -8998,6 +9237,25 @@ as a personal collection quickly grew into something bigger: a curated platform 
 
   // ── EVENT GALLERIES ──
   const EVENT_GALLERIES = {
+    essen: {
+      city: 'Essen',
+      subtitle: 'Vintage Fußballbörse · 14.11.2026',
+      photos: [
+        '/events/essen-2-stand.jpg',
+        '/events/essen-1-ajax-shirt.jpg',
+        '/events/essen-3-hall.jpg',
+        '/events/essen-4-crowd.jpg',
+        '/events/essen-5-clip.mp4'
+      ]
+    },
+    amsterdam: {
+      city: 'Amsterdam Pop-up',
+      subtitle: 'Prinsengracht 234 · 26-29 December 2026 · Coming soon',
+      photos: [
+        '/events/amsterdam-popup.jpg',
+        '/events/amsterdam-opening-hours.jpg'
+      ]
+    },
     frankfurt: {
       city: 'Frankfurt',
       subtitle: 'Vintage Fußballbörse · 04.07.2026',
@@ -9173,11 +9431,12 @@ as a personal collection quickly grew into something bigger: a curated platform 
     var set = function (sel, html) { document.querySelectorAll('[data-ev="' + sel + '"]').forEach(function (n) { n.innerHTML = html; }); };
     document.querySelectorAll('[data-ev-show="next"]').forEach(function (n) { n.style.display = e ? '' : 'none'; });
     document.querySelectorAll('[data-ev-until]').forEach(function (n) { n.style.display = n.getAttribute('data-ev-until') >= t ? '' : 'none'; });
+    document.querySelectorAll('[data-ev-iso]').forEach(function (n) { n.classList.toggle('ev-next', !!e && n.getAttribute('data-ev-iso') === e.iso); });
     if (e) {
       var d = e.iso.split('-');
       var mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+d[1] - 1];
-      set('next-banner', e.city + ' \ud83c\udde9\ud83c\uddea \u00b7 ' + (+d[2]) + ' ' + mon);
-      set('next-ticker', 'Next fair &middot; Vintage Fu&szlig;ballb&ouml;rse ' + e.city + ' ' + d[2] + '/' + d[1] + '/' + d[0]);
+      set('next-banner', e.city + ' ' + (e.flag || '\ud83c\udde9\ud83c\uddea') + ' \u00b7 ' + (+d[2]) + ' ' + mon);
+      set('next-ticker', 'Next fair &middot; ' + (e.name.split(' \u00b7 ')[0] === 'Vintage Fu\u00dfballb\u00f6rse' ? 'Vintage Fu&szlig;ballb&ouml;rse' : e.name.split(' \u00b7 ')[0].replace(/&/g, '&amp;')) + ' ' + e.city + ' ' + d[2] + '/' + d[1] + '/' + d[0]);
       set('next-sentence', e.city + ' is next, on ' + e.long.replace(/ \d{4}$/, '') + '.');
       set('next-short', ' Next: ' + e.city + '.');
       set('next-city', e.city);
@@ -9185,12 +9444,56 @@ as a personal collection quickly grew into something bigger: a curated platform 
       set('next-name', e.name.replace(/\u00b7.*$/, '').trim() === '' ? 'Vintage Fu&szlig;ballb&ouml;rse' : e.name.replace(/&/g, '&amp;'));
       var days = Math.round((new Date(e.iso + 'T00:00:00') - new Date(t + 'T00:00:00')) / 86400000);
       set('next-count', days <= 0 ? 'Today' : '<b>' + days + '</b> ' + (days === 1 ? 'day' : 'days') + ' to go');
+      document.querySelectorAll('.nf-cta').forEach(function (a) { a.href = e.href; a.innerHTML = e.go.replace(/&/g, '&amp;') + ' &rsaquo;'; });
     } else {
       set('next-sentence', 'Follow @shirtsociete for the next fair.');
       set('next-short', '');
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ssApplyEvents); else ssApplyEvents();
+
+  // ── AMSTERDAM POP-UP: coming soon / open now, countdown, flip + tilt ──
+  (function () {
+    var START = ['2026-12-26', '12:00'], END = ['2026-12-29', '18:00'];
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function tick() {
+      var now = new Date(), st = ssAmsTime(START[0], START[1]), en = ssAmsTime(END[0], END[1]);
+      var state = now < st ? 'soon' : (now <= en ? 'open' : 'done');
+      var label = { soon: 'Coming soon', open: 'Open now', done: 'Pop-up 2026' }[state];
+      document.querySelectorAll('[data-popup="badge"]').forEach(function (n) { n.textContent = label; });
+      document.querySelectorAll('.ss-popup').forEach(function (n) { n.setAttribute('data-state', state); });
+      var c = '';
+      if (state === 'soon') {
+        var d = st - now, days = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4);
+        c = 'Opens in <b>' + days + '</b>d <b>' + pad(h) + '</b>h <b>' + pad(m) + '</b>m';
+      } else if (state === 'open') { c = 'Open this week at Prinsengracht 234'; }
+      document.querySelectorAll('[data-popup="count"]').forEach(function (n) { n.innerHTML = c; });
+    }
+    tick(); setInterval(tick, 30000);
+    function flip(stage) { var f = stage.classList.toggle('flipped'); var h = stage.querySelector('.sp-hint'); if (h) h.textContent = f ? 'Tap to flip back' : 'Tap to flip'; }
+    document.querySelectorAll('.ss-popup .sp-stage').forEach(function (stage) {
+      var tilt = stage.querySelector('.sp-tilt'), glares = stage.querySelectorAll('.sp-glare');
+      stage.addEventListener('click', function () { flip(stage); });
+      stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(stage); } });
+      stage.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        tilt.style.setProperty('--ry', ((x - .5) * 18).toFixed(1) + 'deg');
+        tilt.style.setProperty('--rx', ((.5 - y) * 14).toFixed(1) + 'deg');
+        glares.forEach(function (g) { g.style.setProperty('--gx', (x * 100) + '%'); g.style.setProperty('--gy', (y * 100) + '%'); });
+      });
+      stage.addEventListener('pointerleave', function () { tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg'); });
+    });
+    var secs = document.querySelectorAll('.ss-popup');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: .15 });
+      secs.forEach(function (n) { io.observe(n); });
+    } else { secs.forEach(function (n) { n.classList.add('in'); }); }
+    // timeline cards behave like buttons for the keyboard too
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('ev-link')) { e.preventDefault(); e.target.click(); }
+    });
+  })();
 
   // ── COUNTDOWN ──
   function updateCountdown() {
