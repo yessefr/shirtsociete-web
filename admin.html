@@ -517,6 +517,66 @@
       padding: 8px 12px; border-radius: 2px; outline: none;
     }
     .tracking-input input:focus { border-color: var(--gold-dim); }
+
+    /* ── PHONE POLISH (placed after the base rules on purpose, so it wins) ── */
+    .m-more-sheet, .m-more-bg, #nav-more, #tools-toggle { display: none; }
+    @media (max-width: 768px) {
+      .page-header { align-items: stretch !important; margin-bottom: 16px !important; gap: 12px !important; }
+      .page-title { font-size: 22px; }
+      .page-header > div:first-child { text-align: left; }
+      .main-content { padding-top: 70px; }
+
+      /* bottom bar: four daily tabs + "More" with everything else */
+      .sidebar nav { grid-template-columns: repeat(5, 1fr) !important; }
+      #nav-dropsignups, #nav-sitephotos, #nav-archive, #nav-messages, #nav-customers { display: none !important; }
+      #nav-more { display: flex; }
+      #nav-more.active-more { color: var(--gold); }
+      .nav-item { min-height: 58px; font-size: 10.5px; }
+
+      .m-more-bg { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 700; opacity: 0; pointer-events: none; transition: opacity .2s; }
+      .m-more-sheet { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 701; background: var(--grey); border-top: 1px solid var(--gold-dim);
+        border-radius: 16px 16px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s ease; max-height: 80vh; overflow-y: auto; }
+      body.m-more-open .m-more-bg { opacity: 1; pointer-events: auto; }
+      body.m-more-open .m-more-sheet { transform: translateY(0); }
+      .m-more-grip { width: 38px; height: 4px; border-radius: 2px; background: var(--grey-light); margin: 2px auto 12px; }
+      .m-more-title { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); margin: 0 4px 10px; }
+      .m-more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .m-more-item { background: var(--grey-mid); border: 1px solid var(--grey-light); border-radius: 10px; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12px; color: var(--white); cursor: pointer; min-height: 78px; text-align: center; }
+      .m-more-item svg { width: 22px; height: 22px; color: var(--gold); }
+      .m-more-item:active { border-color: var(--gold); }
+      .m-more-item.on { border-color: var(--gold); color: var(--gold); }
+      .m-more-acct { margin: 14px 4px 0; font-size: 11px; color: var(--text-muted); word-break: break-all; }
+
+      /* dashboard */
+      .stats-grid { gap: 10px !important; margin-bottom: 18px !important; }
+      .stat-card { padding: 14px 14px 12px; }
+      .stat-label { font-size: 10px; margin-bottom: 6px; }
+      .stat-value { font-size: 22px; }
+      /* Customers and View shop live in the More sheet on a phone */
+      #tab-dashboard .page-header > .btn, #tab-dashboard .page-header > a.btn { display: none !important; }
+      .main-content div:has(> table.m-cards) { background: none !important; border: none !important; padding: 0 !important; overflow: visible !important; }
+
+      /* shirts: Add Shirt first, the ten maintenance tools tucked under "Tools" */
+      #tab-shirts .page-header > div:last-child { display: flex !important; flex-wrap: wrap; gap: 8px !important; }
+      #tab-shirts .page-header > div:last-child > .btn-primary { order: -2; flex: 1 1 60%; }
+      #tools-toggle { display: inline-flex; order: -1; flex: 1 1 30%; align-items: center; justify-content: center; gap: 6px; }
+      #tab-shirts .page-header > div:last-child:not(.tools-open) > .btn-secondary:not(#tools-toggle) { display: none; }
+      #tab-shirts .page-header > div:last-child.tools-open > .btn-secondary:not(#tools-toggle) { order: 5; flex: 1 1 46%; font-size: 12.5px; }
+      #tools-toggle .chev { transition: transform .2s; }
+      .tools-open #tools-toggle .chev { transform: rotate(180deg); }
+
+      /* every other table becomes cards too, so nothing is hidden off to the side */
+      table.m-cards { display: block !important; overflow: visible !important; white-space: normal !important; width: 100%; }
+      table.m-cards thead { display: none; }
+      table.m-cards tbody { display: block; }
+      table.m-cards tr { display: block; background: var(--grey); border: 1px solid var(--grey-light); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+      table.m-cards td { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 5px 0 !important; border: none !important; font-size: 13.5px; text-align: right; word-break: break-word; }
+      table.m-cards td[data-label]:not([data-label=""])::before { content: attr(data-label); flex-shrink: 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); padding-top: 3px; text-align: left; }
+      table.m-cards td[colspan] { display: block; text-align: center; }
+      table.m-cards td .btn { min-height: 40px; }
+      #tab-dashboard > div[style*="padding:20px"] { padding: 12px !important; background: none !important; border: none !important; }
+      .tabs, .tab-bar { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    }
   </style>
 </head>
 <body>
@@ -586,6 +646,10 @@
       <div class="nav-item" id="nav-messages" onclick="switchTab('messages')">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
         Messages
+      </div>
+      <div class="nav-item" id="nav-more" onclick="toggleMoreSheet()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        More
       </div>
     </nav>
     <div class="sidebar-footer">
@@ -675,7 +739,8 @@
           <div class="page-title">Shirts</div>
           <div class="page-subtitle">Manage your inventory</div>
         </div>
-        <div style="display:flex;gap:10px">
+        <div style="display:flex;gap:10px" id="shirts-actions">
+          <button type="button" class="btn btn-secondary" id="tools-toggle" onclick="document.getElementById('shirts-actions').classList.toggle('tools-open')">Tools <svg class="chev" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
           <button class="btn btn-secondary" onclick="checkProductPages()" id="check-btn" title="Checks every live product page matches its shirt (catches wrong-product URLs)">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
             Check pages
@@ -1155,6 +1220,22 @@
       <button class="btn btn-primary" onclick="saveOrderChanges()" id="order-save-btn">Save Changes</button>
     </div>
   </div>
+</div>
+
+<!-- PHONE: MORE SHEET -->
+<div class="m-more-bg" onclick="toggleMoreSheet(false)"></div>
+<div class="m-more-sheet" id="m-more-sheet">
+  <div class="m-more-grip"></div>
+  <div class="m-more-title">All sections</div>
+  <div class="m-more-grid">
+    <div class="m-more-item" id="more-customers" onclick="switchTab('customers')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Customers</div>
+    <div class="m-more-item" id="more-dropsignups" onclick="switchTab('dropsignups')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><polyline points="22,6 12,13 2,6"/></svg>Drop Signups</div>
+    <div class="m-more-item" id="more-sitephotos" onclick="switchTab('sitephotos')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Site Photos</div>
+    <div class="m-more-item" id="more-archive" onclick="switchTab('archive')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Archive</div>
+    <div class="m-more-item" id="more-messages" onclick="switchTab('messages')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messages</div>
+    <a class="m-more-item" href="https://shirtsociete.com" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>View shop</a>
+  </div>
+  <div class="m-more-acct" id="m-more-acct"></div>
 </div>
 
 <!-- STORAGE CLEANUP MODAL -->
@@ -5020,6 +5101,47 @@
     if (label) label.textContent = ' Fast photos';
     showToast('Fast photos: ' + made + ' made, ' + had + ' already there' + (failed ? ', ' + failed + ' failed (' + lastErr.slice(0, 80) + ')' : ''), failed ? 'error' : 'success');
   }
+
+  // ── PHONE: "More" sheet + card labels for every table ──
+  function toggleMoreSheet(force) {
+    var on = (typeof force === 'boolean') ? force : !document.body.classList.contains('m-more-open');
+    document.body.classList.toggle('m-more-open', on);
+    var acct = document.getElementById('acct-email');
+    var el = document.getElementById('m-more-acct');
+    if (el && acct) el.textContent = acct.textContent ? 'Signed in as ' + acct.textContent : '';
+  }
+  (function () {
+    var orig = switchTab;
+    switchTab = function (tab) {
+      orig(tab);
+      document.body.classList.remove('m-more-open');
+      var more = ['customers', 'dropsignups', 'sitephotos', 'archive', 'messages'];
+      var nm = document.getElementById('nav-more');
+      if (nm) nm.classList.toggle('active', more.indexOf(tab) !== -1);
+      more.forEach(function (t) { var e = document.getElementById('more-' + t); if (e) e.classList.toggle('on', t === tab); });
+      window.scrollTo(0, 0);
+    };
+    window.switchTab = switchTab;
+  })();
+  function ssLabelTables() {
+    document.querySelectorAll('.main-content table').forEach(function (t) {
+      if (t.id === 'shirts-table') return;
+      var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      if (!heads.length) return;
+      t.classList.add('m-cards');
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (td.tagName === 'TD' && !td.hasAttribute('data-label') && !td.hasAttribute('colspan')) td.setAttribute('data-label', heads[i] || '');
+        });
+      });
+    });
+  }
+  (function () {
+    var timer = null;
+    var mo = new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(ssLabelTables, 60); });
+    function start() { var m = document.querySelector('.main-content'); if (m) { mo.observe(m, { childList: true, subtree: true }); ssLabelTables(); } }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
 
   // ── STORAGE CLEANUP ──
   // Finds files in the bucket that nothing points to. "Used" means the file's
