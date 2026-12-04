@@ -708,6 +708,10 @@
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             Fast photos
           </button>
+          <button class="btn btn-secondary" onclick="openStorageModal()" id="storage-btn" title="Shows files in the photo storage that no shirt, archive piece or page uses, so you can delete them and free up space. Nothing is deleted without your tick and confirmation.">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            Storage
+          </button>
           <button class="btn btn-secondary" onclick="generateMerchantFeed()" id="merchant-btn" title="Builds a Google Shopping product feed of every shirt that is live for sale">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
             Generate Merchant feed
@@ -1149,6 +1153,29 @@
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeOrderModal()">Close</button>
       <button class="btn btn-primary" onclick="saveOrderChanges()" id="order-save-btn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- STORAGE CLEANUP MODAL -->
+<div class="modal-overlay" id="storage-modal">
+  <div class="modal" style="max-width:860px">
+    <div class="modal-header">
+      <div class="modal-title">Photo storage cleanup</div>
+      <button class="modal-close" onclick="closeStorageModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0 0 10px;color:var(--text-muted,#888);font-size:13px;line-height:1.5">Lists files in the bucket that no shirt, archive piece, site image or page uses, and that are older than 2 days. You choose what goes. Deleting cannot be undone.</p>
+      <div id="storage-status" style="font-size:13px;margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn btn-secondary" id="storage-scan-btn" onclick="storageScan()">Scan storage</button>
+        <button class="btn btn-secondary" id="storage-all-btn" onclick="storageToggleAll()" style="display:none">Select / deselect all</button>
+      </div>
+      <div id="storage-list" style="max-height:48vh;overflow:auto;border:1px solid var(--border,#333);border-radius:8px;display:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeStorageModal()">Close</button>
+      <button class="btn btn-primary" id="storage-del-btn" onclick="storageDelete()" disabled>Delete selected</button>
     </div>
   </div>
 </div>
@@ -4992,6 +5019,152 @@
     if (btn) btn.disabled = false;
     if (label) label.textContent = ' Fast photos';
     showToast('Fast photos: ' + made + ' made, ' + had + ' already there' + (failed ? ', ' + failed + ' failed (' + lastErr.slice(0, 80) + ')' : ''), failed ? 'error' : 'success');
+  }
+
+  // ── STORAGE CLEANUP ──
+  // Finds files in the bucket that nothing points to. "Used" means the file's
+  // path (without the _t / _m size suffix) appears in the shirts, my_collection,
+  // site_images, orders or pos_sales tables, or in the live homepage / feed.
+  // Files younger than 2 days are never offered (a fresh upload may not be saved yet).
+  // The scan only reads. Deleting needs a tick per file plus one confirmation.
+  var ssStore = { orphans: [], total: 0, totalBytes: 0, busy: false };
+  function openStorageModal() {
+    document.getElementById('storage-modal').classList.add('open');
+  }
+  function closeStorageModal() {
+    document.getElementById('storage-modal').classList.remove('open');
+  }
+  function ssMB(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+  function ssStoreBase(path) { return String(path).replace(/_[tm](\.[A-Za-z0-9]+)$/, '$1'); }
+  function ssStoreStatus(html) { document.getElementById('storage-status').innerHTML = html; }
+
+  async function ssStoreList(prefix) {
+    var out = [], offset = 0;
+    while (true) {
+      var r = await fetch(SUPABASE.url + '/storage/v1/object/list/' + SS_BUCKET, {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE.key, 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prefix: prefix, limit: 1000, offset: offset, sortBy: { column: 'name', order: 'asc' } })
+      });
+      if (!r.ok) throw new Error('Storage list ' + r.status + ': ' + (await r.text()).slice(0, 120));
+      var rows = await r.json();
+      for (var i = 0; i < rows.length; i++) {
+        var it = rows[i];
+        var full = prefix ? prefix + '/' + it.name : it.name;
+        if (it.id === null || it.id === undefined) { out = out.concat(await ssStoreList(full)); }
+        else out.push({ path: full, size: (it.metadata && it.metadata.size) || 0, at: it.created_at || it.updated_at || '' });
+      }
+      if (rows.length < 1000) break;
+      offset += 1000;
+    }
+    return out;
+  }
+
+  async function storageScan() {
+    if (ssStore.busy) return;
+    if (!authToken) { showToast('Log in first', 'error'); return; }
+    ssStore.busy = true;
+    var btn = document.getElementById('storage-scan-btn');
+    btn.disabled = true;
+    document.getElementById('storage-list').style.display = 'none';
+    document.getElementById('storage-all-btn').style.display = 'none';
+    document.getElementById('storage-del-btn').disabled = true;
+    try {
+      ssStoreStatus('Reading the storage…');
+      var files = await ssStoreList('');
+      ssStoreStatus('Checking which files are in use…');
+      var text = '';
+      var tables = ['shirts', 'my_collection', 'site_images', 'orders', 'pos_sales'];
+      var okTables = 0;
+      for (var i = 0; i < tables.length; i++) {
+        var tr = await fetch(SUPABASE.url + '/rest/v1/' + tables[i] + '?select=*', { headers: { apikey: SUPABASE.key, Authorization: 'Bearer ' + authToken } });
+        if (tr.ok) { text += JSON.stringify(await tr.json()); okTables++; }
+        else if (i < 3) throw new Error('Could not read table ' + tables[i] + ' (' + tr.status + '). Scan stopped to stay safe.');
+      }
+      var pages = ['/index.html', '/products.xml', '/blog.html', '/journal-data.html'];
+      for (var j = 0; j < pages.length; j++) {
+        try { var pr = await fetch(pages[j], { cache: 'no-store' }); if (pr.ok) text += await pr.text(); } catch (e) {}
+      }
+      if (text.length < 1000) throw new Error('Nothing to compare with. Scan stopped to stay safe.');
+      var used = {};
+      var re = /shirt-photos\/([A-Za-z0-9_.\/%~-]+)/g, m;
+      while ((m = re.exec(text.replace(/\\\//g, '/')))) { used[ssStoreBase(decodeURIComponent(m[1]))] = 1; }
+      var cutoff = Date.now() - 2 * 86400000;
+      var total = 0, orphans = [];
+      files.forEach(function (f) {
+        total += f.size;
+        if (used[ssStoreBase(f.path)]) return;
+        if (f.at && new Date(f.at).getTime() > cutoff) return;
+        orphans.push(f);
+      });
+      orphans.sort(function (a, b) { return b.size - a.size; });
+      ssStore.orphans = orphans; ssStore.total = files.length; ssStore.totalBytes = total;
+      var ob = orphans.reduce(function (a, f) { return a + f.size; }, 0);
+      ssStoreStatus('<strong>' + files.length + '</strong> files, ' + ssMB(total) + ' in total. In use: <strong>' + Object.keys(used).length + '</strong> photos. Not in use: <strong>' + orphans.length + '</strong> files = <strong>' + ssMB(ob) + '</strong> that you can free up.');
+      var box = document.getElementById('storage-list');
+      var pub = SUPABASE.url + '/storage/v1/object/public/' + SS_BUCKET + '/';
+      box.innerHTML = orphans.map(function (f, k) {
+        var isImg = /\.(jpe?g|png|webp|gif)$/i.test(f.path);
+        var thumb = isImg ? '<img loading="lazy" src="' + pub + f.path.replace(/"/g, '%22') + '" style="width:44px;height:44px;object-fit:cover;border-radius:4px;background:#222">' : '<div style="width:44px;height:44px;border-radius:4px;background:#222;display:flex;align-items:center;justify-content:center;font-size:10px">file</div>';
+        return '<label style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--border,#333);cursor:pointer">' +
+          '<input type="checkbox" class="storage-chk" data-i="' + k + '" onchange="storageCount()">' + thumb +
+          '<span style="flex:1;min-width:0;font-size:12px;word-break:break-all">' + f.path.replace(/</g, '&lt;') + '<br><span style="opacity:.6">' + (f.at ? f.at.slice(0, 10) : '') + '</span></span>' +
+          '<span style="font-size:12px;white-space:nowrap">' + ssMB(f.size) + '</span></label>';
+      }).join('') || '<div style="padding:16px;font-size:13px">Nothing to clean up. Every file is in use.</div>';
+      box.style.display = 'block';
+      document.getElementById('storage-all-btn').style.display = orphans.length ? '' : 'none';
+      storageCount();
+    } catch (e) {
+      ssStoreStatus('<span style="color:#e55">' + String((e && e.message) || e).replace(/</g, '&lt;') + '</span>');
+    }
+    ssStore.busy = false;
+    btn.disabled = false;
+  }
+
+  function storageChecked() {
+    return Array.prototype.slice.call(document.querySelectorAll('.storage-chk:checked')).map(function (c) { return ssStore.orphans[+c.getAttribute('data-i')]; });
+  }
+  function storageCount() {
+    var sel = storageChecked();
+    var b = sel.reduce(function (a, f) { return a + f.size; }, 0);
+    var btn = document.getElementById('storage-del-btn');
+    btn.disabled = !sel.length;
+    btn.textContent = sel.length ? 'Delete ' + sel.length + ' files (' + ssMB(b) + ')' : 'Delete selected';
+  }
+  function storageToggleAll() {
+    var boxes = document.querySelectorAll('.storage-chk');
+    var allOn = Array.prototype.every.call(boxes, function (c) { return c.checked; });
+    boxes.forEach(function (c) { c.checked = !allOn; });
+    storageCount();
+  }
+  async function storageDelete() {
+    var sel = storageChecked();
+    if (!sel.length || ssStore.busy) return;
+    var b = sel.reduce(function (a, f) { return a + f.size; }, 0);
+    if (!confirm('Delete ' + sel.length + ' files (' + ssMB(b) + ') from the photo storage?\n\nThis cannot be undone.')) return;
+    ssStore.busy = true;
+    var del = document.getElementById('storage-del-btn');
+    del.disabled = true;
+    var gone = 0, failed = 0, lastErr = '';
+    for (var i = 0; i < sel.length; i += 50) {
+      var part = sel.slice(i, i + 50).map(function (f) { return f.path; });
+      try {
+        var r = await fetch(SUPABASE.url + '/storage/v1/object/' + SS_BUCKET, {
+          method: 'DELETE',
+          headers: { 'apikey': SUPABASE.key, 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prefixes: part })
+        });
+        if (!r.ok) throw new Error('Storage ' + r.status + ': ' + (await r.text()).slice(0, 120));
+        var res = await r.json();
+        var n = Array.isArray(res) ? res.length : part.length;
+        gone += n;
+        if (n < part.length) { failed += part.length - n; lastErr = 'no permission or already gone. Run sql/storage-opruimen-rechten.sql once in Supabase'; }
+      } catch (e) { failed += part.length; lastErr = (e && e.message) || String(e); }
+      del.textContent = 'Deleting… ' + Math.min(i + 50, sel.length) + '/' + sel.length;
+    }
+    ssStore.busy = false;
+    showToast('Deleted ' + gone + ' files' + (failed ? ', ' + failed + ' failed (' + lastErr.slice(0, 80) + ')' : ''), failed ? 'error' : 'success');
+    storageScan();
   }
 
   function generateMerchantFeed() {
