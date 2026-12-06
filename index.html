@@ -3235,6 +3235,33 @@
     .sx-dark .shirt-card-size, .sx-dark .shirt-card-sm .shirt-card-club { color: #cfc7b6; }
     html[data-theme="light"] #m-archive-about a { color: #5f4710 !important; }
     /* Our Story timeline: dark cards with white city names in light and dark mode */
+
+  /* Player photo ("seen on the pitch") on a shirt, and the homepage strip with them */
+  .ss-pp{border-top:1px solid var(--surf-2);padding-top:18px;margin-bottom:8px}
+  .ss-pp-eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  .ss-pp figure{margin:0;border-radius:6px;overflow:hidden;background:var(--surf-2)}
+  .ss-pp img{display:block;width:100%;max-height:420px;object-fit:cover;object-position:center 20%}
+  .ss-pp figcaption{padding:10px 12px;font-size:11.5px;line-height:1.55;color:var(--text-muted)}
+  .ss-pp-name{font-size:15px;color:var(--cream);margin:10px 0 2px;font-weight:600}
+  .ss-pp-note{font-size:11.5px;line-height:1.55;color:var(--text-muted-2,var(--text-muted))}
+  .ss-onp{padding:56px 0 8px}
+  .ss-onp[hidden]{display:none}
+  .ss-onp-in{max-width:1240px;margin:0 auto;padding:0 28px}
+  .ss-onp-eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+  .ss-onp-title{font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:clamp(26px,4vw,40px);color:var(--cream);margin:0 0 6px}
+  .ss-onp-sub{font-size:13px;color:var(--text-muted);margin:0 0 22px;max-width:560px;line-height:1.6}
+  .ss-onp-row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+  .ss-onp-card{flex:0 0 min(300px,78vw);scroll-snap-align:start;cursor:pointer;background:var(--surf-2);border-radius:8px;overflow:hidden;border:1px solid transparent;transition:transform .25s,border-color .25s}
+  .ss-onp-card:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .ss-onp-ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#111}
+  .ss-onp-ph img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+  .ss-onp-shirt{position:absolute;right:10px;bottom:10px;width:70px;height:70px;border-radius:6px;border:2px solid var(--cream);overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  .ss-onp-shirt img{object-fit:contain;object-position:center}
+  .ss-onp-meta{padding:12px 14px 14px}
+  .ss-onp-who{font-size:14px;color:var(--cream);font-weight:600;line-height:1.35}
+  .ss-onp-what{font-size:12px;color:var(--text-muted);margin-top:3px;line-height:1.45}
+  .ss-onp-cr{font-size:10px;color:var(--text-muted);margin-top:6px;opacity:.75}
+  @media (max-width:900px){.ss-onp{padding:34px 0 4px}.ss-onp-in{padding:0 16px}}
     /* Event timeline + Amsterdam pop-up */
     .ev-card .ev-cue { margin-top: 12px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #d9bd62; opacity: 1; }
     .ev-badge { display: none; background: #c8a950; color: #14120b; font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; margin-bottom: 10px; }
@@ -3768,6 +3795,15 @@
   </div>
 </section>
 
+<section class="ss-onp" id="m-onpitch" hidden>
+    <div class="ss-onp-in">
+      <div class="ss-onp-eyebrow">On the pitch</div>
+      <h2 class="ss-onp-title">Seen on the players</h2>
+      <p class="ss-onp-sub">The kits you collect, as seen on the footballers who made them famous. Tap a card to see the shirt we have.</p>
+      <div class="ss-onp-row"></div>
+    </div>
+  </section>
+  
   <!-- UPCOMING FAIRS -->
   <section class="m-fairs">
     <div class="m-fairs-head">
@@ -4426,6 +4462,15 @@
       </div>
       <div class="sp-hint">Tap to flip</div>
     </div>
+  </div>
+</section>
+
+<section class="ss-onp" id="d-onpitch" hidden>
+  <div class="ss-onp-in">
+    <div class="ss-onp-eyebrow">On the pitch</div>
+    <h2 class="ss-onp-title">Seen on the players</h2>
+    <p class="ss-onp-sub">The kits you collect, as seen on the footballers who made them famous. Tap a card to see the shirt we have.</p>
+    <div class="ss-onp-row"></div>
   </div>
 </section>
 
@@ -5805,6 +5850,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       });
       allShirts = await res.json();
       renderAll();
+      try { ssRenderOnPitch(); } catch (e) { console.error(e); }
       setTimeout(initScrollAnimations, 100);
     } catch (err) {
       console.error('Fetch error:', err);
@@ -7675,7 +7721,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       document.getElementById('m-detail-price').textContent = `€${parseFloat(shirt.price).toFixed(2)}`;
       document.getElementById('m-detail-desc').textContent = shirt.description||'';
       document.getElementById('m-detail-specs').innerHTML = buildSpecs(shirt);
-      document.getElementById('m-detail-measurements').innerHTML = buildProvenance(shirt) + buildMeasurements(shirt);
+      document.getElementById('m-detail-measurements').innerHTML = buildPlayerPhoto(shirt) + buildProvenance(shirt) + buildMeasurements(shirt);
       document.getElementById('m-detail-thumbs').innerHTML = images.length > 1 ? images.map((img,i) => `<img src="${cldSize(img, 200)}" class="gallery-thumb${i===0?' active':''}" onclick="switchImg(this,'${img}','m-detail-main-img')" loading="lazy">`).join('') : '';
       const btn = document.getElementById('m-detail-add-btn');
       const inCart = cart.some(c => c.id === shirt.id);
@@ -7698,7 +7744,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       document.getElementById('d-detail-price').textContent = `€${parseFloat(shirt.price).toFixed(2)}`;
       document.getElementById('d-detail-desc').textContent = shirt.description||'';
       document.getElementById('d-detail-specs').innerHTML = buildSpecs(shirt);
-      document.getElementById('d-detail-measurements').innerHTML = buildProvenance(shirt) + buildMeasurements(shirt);
+      document.getElementById('d-detail-measurements').innerHTML = buildPlayerPhoto(shirt) + buildProvenance(shirt) + buildMeasurements(shirt);
       document.getElementById('d-detail-thumbs').innerHTML = images.map((img,i) => `<img src="${cldSize(img, 200)}" class="gallery-thumb${i===0?' active':''}" onclick="switchImg(this,'${img}','d-detail-main-img')" loading="lazy">`).join('');
       renderRelatedShirts(shirt);
       const btn = document.getElementById('d-detail-add-btn');
@@ -7817,6 +7863,48 @@ as a personal collection quickly grew into something bigger: a curated platform 
               + '</div>';
           }).join('')
       + '</div>';
+  }
+
+  // Player photo: a footballer in this kit. Only for shirts where a photo was added in the admin.
+  // "Worn by" is used ONLY for shirts classified Match Worn. For every other shirt the photo is
+  // labelled as a reference photo of the kit, so nothing claims a player wore this exact shirt.
+  function ssEscP(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function ssIsWorn(s) { return String(s.mw_type || '').trim().toLowerCase() === 'match worn'; }
+  function ssPlayerPhotoUrl(u, w) { return (typeof cldSize === 'function') ? cldSize(u, w) : u; }
+  function buildPlayerPhoto(shirt) {
+    if (!shirt || !shirt.mw_player_img || !shirt.mw_player) return '';
+    var worn = ssIsWorn(shirt);
+    var kit = [shirt.club, shirt.season].filter(Boolean).join(' ');
+    return ''
+      + '<div class="ss-pp">'
+      +   '<div class="ss-pp-eyebrow">' + (worn ? 'Worn by' : 'Seen on the pitch') + '</div>'
+      +   '<figure><img src="' + ssEscP(ssPlayerPhotoUrl(shirt.mw_player_img, 900)) + '" alt="' + ssEscP(shirt.mw_player + ' in the ' + kit + ' shirt') + '" loading="lazy">'
+      +   (shirt.mw_player_credit ? '<figcaption>' + ssEscP(shirt.mw_player_credit) + '</figcaption>' : '') + '</figure>'
+      +   '<div class="ss-pp-name">' + ssEscP(shirt.mw_player) + (kit ? ' &middot; ' + ssEscP(kit) : '') + '</div>'
+      +   '<div class="ss-pp-note">' + (worn
+            ? 'Provenance for this shirt is listed above.'
+            : 'Reference photo of the kit design. The shirt offered here is a vintage piece, not worn by ' + ssEscP(shirt.mw_player) + '.') + '</div>'
+      + '</div>';
+  }
+
+  // Homepage strip with shirts that have a player photo. Stays hidden until there are 3.
+  function ssRenderOnPitch() {
+    var list = (allShirts || []).filter(function (x) { return x && x.mw_player_img && x.mw_player && x.images && x.images[0] && x.available !== false && !x.sold_at; }).slice(0, 12);
+    [['d-onpitch', 'd'], ['m-onpitch', 'm']].forEach(function (pair) {
+      var sec = document.getElementById(pair[0]);
+      if (!sec) return;
+      if (list.length < 3) { sec.hidden = true; return; }
+      sec.querySelector('.ss-onp-row').innerHTML = list.map(function (s) {
+        var kit = [s.club, s.season].filter(Boolean).join(' ');
+        return '<div class="ss-onp-card" onclick="openDetail(\'' + s.id + '\',\'' + pair[1] + '\')">'
+          + '<div class="ss-onp-ph"><img src="' + ssEscP(ssPlayerPhotoUrl(s.mw_player_img, 700)) + '" alt="' + ssEscP(s.mw_player + ' in the ' + kit + ' shirt') + '" loading="lazy">'
+          + '<div class="ss-onp-shirt"><img src="' + ssEscP(cldSize(s.images[0], 200)) + '" alt="' + ssEscP(s.title) + '" loading="lazy"></div></div>'
+          + '<div class="ss-onp-meta"><div class="ss-onp-who">' + ssEscP(s.mw_player) + '</div>'
+          + '<div class="ss-onp-what">' + ssEscP(kit) + ' &middot; &euro;' + parseFloat(s.price).toFixed(0) + '</div>'
+          + (s.mw_player_credit ? '<div class="ss-onp-cr">' + ssEscP(s.mw_player_credit) + '</div>' : '') + '</div></div>';
+      }).join('');
+      sec.hidden = false;
+    });
   }
 
   function buildMeasurements(shirt) {
