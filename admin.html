@@ -1018,19 +1018,25 @@
         </div>
 
         <div class="form-group full" style="border-top:1px solid #2a2820;margin-top:8px;padding-top:16px">
-          <label class="form-label" style="color:#c8a950;font-size:13px;letter-spacing:1px;text-transform:uppercase">Match Worn details <span style="color:#888070;text-transform:none;letter-spacing:0">— only for match worn / issued shirts. Empty fields are not shown.</span></label>
+          <label class="form-label" style="color:#c8a950;font-size:13px;letter-spacing:1px;text-transform:uppercase">Player photo <span style="color:#888070;text-transform:none;letter-spacing:0">— a footballer in this kit, for any shirt. Shown on the shirt page, in the shop and on the homepage.</span></label>
         </div>
         <div class="form-group full">
           <label class="form-label">Player</label>
           <input type="text" class="form-input" id="m-mw_player" placeholder="Jérôme Boateng">
         </div>
         <div class="form-group full">
-          <label class="form-label">Player photo URL <span style="color:#888070;font-weight:400">— shows a "Shop the Player" block on the product page. Only use images you own or have licensed.</span></label>
-          <input type="text" class="form-input" id="m-mw_player_img" placeholder="https://...">
+          <label class="form-label">Player photo <span style="color:#888070;font-weight:400">— upload, or paste a link. Only use images you own or are licensed to use. On shirts that are not classified Match Worn it is shown as a reference photo of the kit, not as worn by him.</span></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" class="form-input" id="m-mw_player_img" placeholder="https://..." style="flex:1;min-width:180px">
+            <label class="btn btn-secondary" style="cursor:pointer;margin:0">Upload<input type="file" accept="image/*" style="display:none" onchange="ssUploadPlayerPhoto(this)"></label>
+          </div>
         </div>
         <div class="form-group full">
-          <label class="form-label">Player photo credit <span style="color:#888070;font-weight:400">— shown under the photo, e.g. "Photo: own archive" or the licence holder.</span></label>
+          <label class="form-label">Photo credit <span style="color:#888070;font-weight:400">— required for a good look and for rights. E.g. "Photo: own archive" or the photographer or licence holder.</span></label>
           <input type="text" class="form-input" id="m-mw_player_credit" placeholder="Photo: own archive">
+        </div>
+        <div class="form-group full" style="border-top:1px solid #2a2820;margin-top:8px;padding-top:16px">
+          <label class="form-label" style="color:#c8a950;font-size:13px;letter-spacing:1px;text-transform:uppercase">Match Worn details <span style="color:#888070;text-transform:none;letter-spacing:0">— only for match worn / issued shirts. Empty fields are not shown.</span></label>
         </div>
         <div class="form-group full">
           <label class="form-label">Match</label>
@@ -3193,7 +3199,7 @@
   // Quick mode hides the match worn provenance block so listing those shirts is a
   // short form instead of a long one. It only hides fields; nothing is cleared,
   // and the full form is one click away for the pieces that deserve research.
-  var SS_MW_FIELDS = ['mw_player','mw_player_img','mw_player_credit','mw_match','mw_date',
+  var SS_MW_FIELDS = ['mw_match','mw_date',
                       'mw_competition','mw_type','mw_code','mw_sizecode','mw_provenance',
                       'mw_coa','mw_photomatch','mw_included'];
 
@@ -3206,7 +3212,7 @@
       if (group) group.style.display = on ? 'none' : '';
     });
     // the section header above the match worn block
-    var hdr = document.querySelector('.form-label[style*="c8a950"]');
+    var hdr = Array.prototype.filter.call(document.querySelectorAll('.form-label[style*="c8a950"]'), function (l) { return /Match Worn details/.test(l.textContent); })[0];
     var hgroup = hdr && hdr.closest ? hdr.closest('.form-group') : null;
     if (hgroup) hgroup.style.display = on ? 'none' : '';
   }
@@ -5143,6 +5149,26 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   })();
 
+  // Player photo upload: shrinks to 1600px and stores it in the photo bucket, then fills the link field.
+  async function ssUploadPlayerPhoto(input) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    try {
+      showToast('Uploading photo...', 'success');
+      var src = await ssDecodeImage(f);
+      var blob = await ssToJpegBlob(src, 1600, 0.86);
+      if (src.close) src.close();
+      var d = new Date();
+      var path = 'players/' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jpg';
+      await ssStoragePut(path, blob);
+      document.getElementById('m-mw_player_img').value = ssPublicUrl(path);
+      showToast('Photo uploaded. Add the credit, then Save.', 'success');
+    } catch (e) {
+      showToast('Upload failed: ' + ((e && e.message) || e), 'error');
+    }
+    input.value = '';
+  }
+
   // ── STORAGE CLEANUP ──
   // Finds files in the bucket that nothing points to. "Used" means the file's
   // path (without the _t / _m size suffix) appears in the shirts, my_collection,
@@ -5695,6 +5721,8 @@
     // keeps image rights visible.
     var playerHtml = '';
     if (s.mw_player_img && s.mw_player) {
+      // "Worn by" only when the shirt is classified Match Worn; otherwise the photo is a reference of the kit
+      var ssIsWornShirt = String(s.mw_type || '').trim().toLowerCase() === 'match worn';
       var pImg = s.mw_player_img;
       var pImgSized = (pImg.indexOf('/upload/') !== -1)
         ? pImg.replace('/upload/', '/upload/f_auto,q_auto,w_900/') : pImg;
@@ -5705,8 +5733,8 @@
       if (s.mw_competition) metaBits.push(s.mw_competition);
       playerHtml = '<section class="stp" id="stp">'
         + '<div class="stp-head">'
-        +   '<div class="stp-eyebrow">Shop the player</div>'
-        +   '<h2 class="stp-title">Worn by ' + htmlEscape(s.mw_player) + '</h2>'
+        +   '<div class="stp-eyebrow">' + (ssIsWornShirt ? 'Shop the player' : 'Seen on the pitch') + '</div>'
+        +   '<h2 class="stp-title">' + (ssIsWornShirt ? 'Worn by ' : '') + htmlEscape(s.mw_player) + (ssIsWornShirt ? '' : ' in this kit') + '</h2>'
         +   (metaBits.length ? '<div class="stp-meta">' + htmlEscape(metaBits.join(' &middot; ')).replace(/&amp;middot;/g, '&middot;') + '</div>' : '')
         + '</div>'
         + '<div class="stp-stage">'
@@ -5722,7 +5750,7 @@
                 + '</figure>'
               : '')
         + '</div>'
-        + '<div class="stp-foot">This is the shirt from that spell, not a reproduction. One piece only.</div>'
+        + '<div class="stp-foot">' + (ssIsWornShirt ? 'One piece only. Provenance details are listed on this page.' : 'Reference photo of the kit design. The shirt offered here is a vintage piece, not worn by ' + htmlEscape(s.mw_player) + '.') + '</div>'
         + '</section>';
     }
     // ── COMPLETE THE COLLECTION (audit 31.5) ──
