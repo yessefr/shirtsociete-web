@@ -5671,6 +5671,17 @@
     // and Cloudinary is asked for right-sized responsive variants instead of
     // shipping one huge original to every device (audit 20).
     var imgs = (s.images || []).filter(Boolean);
+    // A player photo (a footballer in this kit) becomes the second picture in the gallery.
+    // It is labelled on screen: "Worn by" for Match Worn shirts, otherwise a reference photo.
+    var ppUrl = (s.mw_player_img && s.mw_player) ? s.mw_player_img : '';
+    var ppIdx = -1;
+    var ppLabel = '';
+    if (ppUrl) {
+      imgs = imgs.filter(function(u) { return u !== ppUrl; });
+      imgs.splice(Math.min(1, imgs.length), 0, ppUrl);
+      ppIdx = imgs.indexOf(ppUrl);
+      ppLabel = (String(s.mw_type || '').trim().toLowerCase() === 'match worn' ? 'Worn by ' : 'Reference photo: ') + s.mw_player;
+    }
     // turn a Cloudinary URL into a resized variant; non-Cloudinary URLs pass through
     function ssCld(u, w) {
       if (!u) return u;
@@ -5691,6 +5702,7 @@
                      'sleeve detail', 'wash label', 'size label', 'fabric detail',
                      'match wear detail', 'certificate of authenticity'];
     function altFor(i) {
+      if (i === ppIdx) return s.mw_player + ' in the ' + [s.club, s.season].filter(Boolean).join(' ') + ' shirt (reference photo)';
       var bits = [s.title];
       if (i > 0) bits.push(ALT_ROLES[i] || ('detail photo ' + (i + 1)));
       else bits.push(ALT_ROLES[0]);
@@ -5709,7 +5721,7 @@
             ? '<div class="gallery-thumbs">' + imgs.map(function(im, i) {
                 return '<img class="gthumb' + (i === 0 ? ' active' : '') + '" src="' + htmlEscape(ssCld(im, 150) || im)
                   + '" width="72" height="72" alt="' + htmlEscape(altFor(i)) + '" loading="lazy"'
-                  + ' onclick="ssPick(this,\'' + htmlEscape(ssCld(im, 1000) || im).replace(/'/g, "\\'") + '\')">';
+                  + ' onclick="ssPick(this,\'' + htmlEscape(ssCld(im, 1000) || im).replace(/'/g, "\\'") + '\',\'' + (i === ppIdx ? htmlEscape(ppLabel).replace(/'/g, "\\'") : '') + '\')">';
               }).join('') + '</div>'
             : '');
     }
@@ -5984,6 +5996,7 @@
       +   '.detail{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:start}'
       +   '@media(max-width:900px){.detail{grid-template-columns:1fr;gap:28px}.wrap{padding:24px 18px 70px}}'
       +   '.gallery-main{position:relative;margin-bottom:12px}'
+      +   '.gref{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.72);color:#f5f0e8;font-size:11px;letter-spacing:.5px;padding:5px 9px;border-radius:3px}'
       +   '.gallery-main img{width:100%;aspect-ratio:4/5;object-fit:contain;border-radius:3px;background:var(--surf-2);padding:18px;display:block}'
       +   '.gallery-thumbs{display:flex;gap:8px;flex-wrap:wrap}'
       +   '.gthumb{width:72px;height:72px;object-fit:cover;border-radius:2px;cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s;border:2px solid transparent}'
@@ -6126,7 +6139,7 @@
       +   '    location.replace(\'/?shirt=\' + encodeURIComponent(' + JSON.stringify(String(s.id)) + '));\n'
       +   '  } catch (e) {}\n'
       +   '})();\n'
-      +   'function ssPick(el,src){var m=document.getElementById("ss-main-img");if(m)m.src=src;var ts=el.parentNode.querySelectorAll(".gthumb");for(var i=0;i<ts.length;i++)ts[i].classList.remove("active");el.classList.add("active");}\n'
+      +   'function ssPick(el,src,lab){var m=document.getElementById("ss-main-img");if(m){m.removeAttribute("srcset");m.src=src;var w=m.parentNode,b=w.querySelector(".gref");if(b)w.removeChild(b);if(lab){b=document.createElement("div");b.className="gref";b.textContent=lab;w.appendChild(b);}}var ts=el.parentNode.querySelectorAll(".gthumb");for(var i=0;i<ts.length;i++)ts[i].classList.remove("active");el.classList.add("active");}\n'
       /* Cart is triggered as a button, not an ?add=1 link, so no extra
          indexable URL is ever created for Google to crawl (audit point 5). */
       +   'function ssAddToCart(){location.href="/?shirt=" + encodeURIComponent(' + JSON.stringify(String(s.id)) + ') + "&add=1";}\n'
