@@ -32,3 +32,12 @@ Eerst altijd met `testEmail` naar jezelf.
 
 ## Let op (aanbeveling)
 De mailtemplate in `drop-send.js` heeft geen afmeldlink. Voor een mailinglijst is die verplicht (AVG/e-privacywet). Voorstel: afmeldfunctie `drop-unsubscribe` bouwen; dat vraagt een Netlify-deploy en een SQL-wijziging die jij moet draaien. Zeg het als ik dat moet voorbereiden.
+
+## 4. Genk en Amsterdam (december 2026), klaar in de admin
+Knoppen "Test Genk + Amsterdam mail" en "Send Genk + Amsterdam mail" in de admin, tab Drop Signups. De tekst staat in `popupPayload()` in `admin.html`.
+**Subject:** See the shirts in person: Genk and Amsterdam this December
+**heading:** Two chances to see the shirts in person
+**lines:** Genk (Gacha Cultured, First Contact, zondag 13 december) en de Amsterdam pop-up (26 tot 29 december, Prinsengracht 234, samen met Het Shirthuis en TheKitman97, gratis entree, pinnen en contant).
+**highlight:** openingstijden per dag
+**ctaUrl:** https://shirtsociete.com/journal/amsterdam-football-shirt-popup-store/ (met utm campagne `genk-amsterdam-2026`)
+Verzending: van info@shirtsociete.com, één mail per persoon, afgemelde adressen overgeslagen, één verzoek per adres zodat een lange lijst niet tegen de tijdslimiet van de functie loopt.

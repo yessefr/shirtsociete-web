@@ -927,13 +927,17 @@
         <button class="btn btn-secondary" onclick="testAnnouncement()" id="test-drop-btn">Send test to myself</button>
         <button class="btn btn-secondary" onclick="sendAnnouncement()" id="announce-btn">Send announcement</button>
         <button class="btn btn-primary" onclick="sendDropLiveEmail()" id="send-drop-btn">Send Drop Live Email</button>
+        <button class="btn btn-secondary" onclick="testPopupMail()" id="test-popup-btn">Test Genk + Amsterdam mail</button>
+        <button class="btn btn-primary" onclick="sendPopupMail()" id="send-popup-btn">Send Genk + Amsterdam mail</button>
       </div>
     </div>
     <div style="background:rgba(200,169,80,0.06);border:1px solid rgba(200,169,80,0.2);border-radius:2px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#888070">
       <strong style="color:var(--gold)">Everyone gets their own separate email</strong> — nobody sees the other addresses.<br><br>
       <strong style="color:var(--gold)">Send test to myself</strong> — sends the announcement to one address so you can check how it looks.<br>
       <strong style="color:var(--gold)">Send announcement</strong> — tells the list the drop is coming (<span id="drop-explainer-when">check SS_DROP.when</span>), without giving away all the shirts.<br>
-      <strong style="color:var(--gold)">Send Drop Live Email</strong> — tells them the shirts are online. Only press this when the drop is actually live.
+      <strong style="color:var(--gold)">Send Drop Live Email</strong> — tells them the shirts are online. Only press this when the drop is actually live.<br>
+      <strong style="color:var(--gold)">Test Genk + Amsterdam mail</strong> — sends the December mail (Genk 13 December, Amsterdam pop-up 26 to 29 December) to one address.<br>
+      <strong style="color:var(--gold)">Send Genk + Amsterdam mail</strong> — sends it to everyone who has not unsubscribed, one address at a time. If it stops halfway, press it again: addresses that already received it are skipped on this device.
     </div>
     <div id="drop-signups-list"><div class="loading">Loading...</div></div>
   </div>
@@ -2998,6 +3002,94 @@
     console.error('drop-send failed:', lastErr);
     showToast('Email error: ' + lastErr, 'error');
     if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
+
+  // ── DECEMBER MAIL: Genk (13 December) and the Amsterdam pop-up (26 to 29 December) ──
+  // Goes out from info@shirtsociete.com through the same drop-send function as the other mails.
+  function popupPayload() {
+    var utm = '?utm_source=collector-list&utm_medium=email&utm_campaign=genk-amsterdam-2026';
+    return {
+      secret: announcementPayload().secret,
+      subject: 'See the shirts in person: Genk and Amsterdam this December',
+      eyebrow: 'The Collector List',
+      heading: 'Two chances to see<br>the shirts in person',
+      lines: [
+        'Hello collector, December is the last stretch of our fair season, and you can find us in two places.',
+        '<strong>Genk, Belgium, Sunday 13 December.</strong> We are at Gacha Cultured, First Contact, with a selection of match worn, match issued and vintage shirts. We are also happy to look at shirts you want to sell.',
+        '<strong>Amsterdam pop-up, 26 to 29 December.</strong> Together with <a href="https://hetshirthuis.nl/" style="color:#c8a950">Het Shirthuis</a> and <a href="https://thekitman97.com/" style="color:#c8a950">TheKitman97</a>, we open a football shirt pop-up store at Prinsengracht 234. Free entry, card and cash accepted. Come early for the rarest pieces.'
+      ],
+      highlight: '<strong>Opening hours Amsterdam</strong><br>Saturday 26 December: 12:00 to 18:00<br>Sunday 27 December: 12:00 to 19:00<br>Monday 28 December: 12:00 to 19:00<br>Tuesday 29 December: 11:00 to 18:00',
+      ctaText: 'All the details',
+      ctaUrl: 'https://shirtsociete.com/journal/amsterdam-football-shirt-popup-store/' + utm
+    };
+  }
+
+  function testPopupMail() {
+    const to = prompt('Send a test of the Genk + Amsterdam mail to which email address?', 'yessefredriks2@gmail.com');
+    if (!to) return;
+    const p = popupPayload();
+    p.testEmail = to;
+    postDropMail(p, 'test-popup-btn', 'Test Genk + Amsterdam mail');
+  }
+
+  // One request per address, so a long list never runs into the time limit of a single function call.
+  async function ssPostDropOnce(payload) {
+    const endpoints = [
+      'https://shirtsociete.netlify.app/.netlify/functions/drop-send',
+      'https://shirtsociete.netlify.app/api/drop-send'
+    ];
+    let lastErr = 'unknown';
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (res.status === 404) { lastErr = 'not found at ' + url; continue; }
+        let data = {};
+        try { data = JSON.parse(await res.text()); } catch (e) { lastErr = 'server replied ' + res.status + ' (not JSON)'; continue; }
+        if (res.status === 401) return { ok: false, fatal: true, err: 'not authorised' };
+        if (!res.ok || data.error) { lastErr = data.error || ('HTTP ' + res.status); continue; }
+        if (data.sent === 1) return { ok: true };
+        lastErr = 'not sent';
+      } catch (e) { lastErr = e.message || 'network error'; }
+    }
+    return { ok: false, err: lastErr };
+  }
+
+  async function sendPopupMail() {
+    const btn = document.getElementById('send-popup-btn');
+    const KEY = 'ss_popup_mail_sent_genk_ams_2026';
+    let done = [];
+    try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+    let rows;
+    try {
+      const res = await fetch(`${SUPABASE.url}/rest/v1/drop_signups?select=email,unsubscribed_at`, {
+        headers: { 'apikey': SUPABASE.key, 'Authorization': `Bearer ${authToken}` }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      rows = await res.json();
+    } catch (e) { showToast('Could not load the list: ' + e.message, 'error'); return; }
+    const seen = {};
+    const all = (rows || []).filter(r => !r.unsubscribed_at).map(r => String(r.email || '').trim().toLowerCase())
+      .filter(e => e && e.indexOf('@') > 0 && !seen[e] && (seen[e] = true));
+    const todo = all.filter(e => done.indexOf(e) === -1);
+    if (!todo.length) { showToast('Nobody left to send to (' + all.length + ' on the list, all sent).', 'success'); return; }
+    if (!confirm('Send the GENK + AMSTERDAM mail from info@shirtsociete.com to ' + todo.length + ' people?\n\nEveryone gets their own separate email, with an unsubscribe link. People who unsubscribed are skipped.\n\nSend a test to yourself first if you have not done so.')) return;
+    if (btn) btn.disabled = true;
+    const base = popupPayload();
+    let sent = 0; const failed = [];
+    for (let i = 0; i < todo.length; i++) {
+      if (btn) btn.textContent = 'Sending ' + (i + 1) + ' / ' + todo.length;
+      const r = await ssPostDropOnce(Object.assign({}, base, { testEmail: todo[i] }));
+      if (r.ok) {
+        sent++; done.push(todo[i]);
+        try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+      } else {
+        failed.push(todo[i]);
+        if (r.fatal) { showToast('Stopped: the mail function did not accept the request (' + r.err + ').', 'error'); break; }
+      }
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'Send Genk + Amsterdam mail'; }
+    if (failed.length) console.warn('Not sent to:', failed);
+    showToast('Sent ' + sent + ' of ' + todo.length + (failed.length ? ', ' + failed.length + ' failed (press again to retry)' : ''), failed.length ? 'error' : 'success');
   }
 
   // Test the announcement — goes to one address only
