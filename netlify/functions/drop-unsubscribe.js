@@ -1,6 +1,6 @@
 // netlify/functions/drop-unsubscribe.js
 // Afmeldlink voor de Collector List. GET ?e=<email>&t=<token>
-// Het token is een HMAC van het e-mailadres met DROP_SECRET, zodat niemand een ander kan afmelden.
+// Het token is een HMAC van het e-mailadres met DROP_SECRET (of anders DB_SECRET), zodat niemand een ander kan afmelden.
 // Er wordt niets gewist: alleen drop_signups.unsubscribed_at wordt gezet.
 
 const crypto = require('crypto');
@@ -8,8 +8,10 @@ const { createClient } = require('@supabase/supabase-js');
 
 const supabase = createClient(process.env.DB_URL, process.env.DB_SECRET);
 
+const UNSUB_KEY = process.env.DROP_SECRET || process.env.DB_SECRET || '';
+
 function token(email) {
-  return crypto.createHmac('sha256', process.env.DROP_SECRET || '').update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
+  return crypto.createHmac('sha256', UNSUB_KEY).update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
 }
 
 function page(title, text) {
@@ -25,7 +27,7 @@ function page(title, text) {
 }
 
 exports.handler = async (event) => {
-  if (!process.env.DROP_SECRET) return page('Not available', 'This link is not available right now. Email info@shirtsociete.com and we remove you by hand.');
+  if (!UNSUB_KEY) return page('Not available', 'This link is not available right now. Email info@shirtsociete.com and we remove you by hand.');
   const q = event.queryStringParameters || {};
   const email = String(q.e || '').trim().toLowerCase();
   const t = String(q.t || '');
