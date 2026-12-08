@@ -3088,7 +3088,7 @@
       'vintage-fussballborse','how-to-collect','vintage-vs-retro','fiorentina-1992-banned',
       'bayern-match-worn-guide','what-is-a-coa','vintage-shirt-sizing','vintage-shirts-investment',
       'buying-vintage-netherlands','how-we-source-shirts','adidas-size-codes',
-      'match-worn-vs-match-issued','photo-matching-explained','reading-a-shirt-label','flock-flex-heat-pressed-printing','buying-vintage-shirts-online-safely','fair-season-2026'];
+      'match-worn-vs-match-issued','photo-matching-explained','reading-a-shirt-label','flock-flex-heat-pressed-printing','buying-vintage-shirts-online-safely','fair-season-2026','amsterdam-football-shirt-popup-store'];
     BLOG_POSTS.forEach(function(slug) {
       addUrl(base + '/journal/' + slug + '/', 'monthly', '0.6');
     });
@@ -3677,7 +3677,8 @@
       { slug: 'journal-reading-a-shirt-label', label: 'How to Read a Football Shirt Label (portrait)' },
       { slug: 'journal-flock-flex-heat-pressed-printing', label: 'Flock, Flex and Heat Transfer (portrait)' },
       { slug: 'journal-buying-vintage-shirts-online-safely', label: 'How to Buy Vintage Football Shirts Online Safely (portrait)' },
-      { slug: 'journal-fair-season-2026', label: 'Fair Season 2026 (portrait)' }
+      { slug: 'journal-fair-season-2026', label: 'Fair Season 2026 (portrait)' },
+      { slug: 'journal-amsterdam-football-shirt-popup-store', label: 'Amsterdam pop-up 2026 (portrait)' }
     ]},
     { section: 'Our Story — fair galleries', items: [
       { slug: 'gallery-frankfurt',      label: 'Frankfurt (04.07.2026)', multi: true },
@@ -4814,7 +4815,7 @@
             image: p.image, schema: schema, body: body,
             extraCss: '.art-meta{font-size:12.5px;color:var(--muted);margin-bottom:22px}'
               + '.art-hero{margin-bottom:30px;border-radius:3px;overflow:hidden;background:var(--surf-2)}'
-              + '.art-hero img{width:100%;display:block}'
+              + '.art-hero img{width:100%;height:auto;max-height:80vh;object-fit:contain;display:block}'
               + '.art-body{font-size:16px;line-height:1.9;color:var(--txt2);max-width:760px}'
               + '.art-body h2{font-family:"Playfair Display",Georgia,serif;font-style:normal;font-weight:700;font-size:25px;'
               +   'color:var(--cream);margin:34px 0 12px;letter-spacing:0;text-transform:none}'
