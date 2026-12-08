@@ -3003,7 +3003,7 @@
       if (res.status === 404) { if (!firstErr) firstErr = 'mail function not found (404)'; continue; }
       let data = null;
       try { data = JSON.parse(raw); } catch (e) {}
-      if (res.status === 401) return { ok: false, fatal: true, err: 'not authorised: log out and log in to the admin again, then retry' };
+      if (res.status === 401) return { ok: false, fatal: true, err: 'not authorised' + (data && data.reason ? ': ' + data.reason : ' (the mail function in Netlify may not be updated yet, wait a minute and retry)') };
       if (!data) { console.error('Non-JSON reply:', res.status, raw.slice(0, 300)); return { ok: false, err: 'mail function replied ' + res.status + ' (' + raw.slice(0, 120).replace(/\s+/g, ' ') + ')' }; }
       if (!res.ok || data.error) return { ok: false, err: data.error || ('HTTP ' + res.status) };
       if (!data.sent) return { ok: false, err: 'the mail service did not send it' + (data.errors && data.errors.length ? ': ' + data.errors[0] : ''), data: data };

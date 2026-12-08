@@ -21,13 +21,16 @@ const CORS = {
 // Supabase login token and it must belong to ADMIN_EMAIL. No shared password is needed.
 async function verifyAdmin(event) {
   const authHeader = event.headers.authorization || event.headers.Authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  if (!authHeader || !authHeader.startsWith('Bearer ') || authHeader.length < 20) return { ok: false, reason: 'no login token was sent, log in to the admin again' };
   const token = authHeader.replace('Bearer ', '');
   const userClient = createClient(process.env.DB_URL, process.env.DB_KEY,
     { global: { headers: { Authorization: `Bearer ${token}` } } });
-  const { data: { user }, error } = await userClient.auth.getUser();
-  if (error || !user) return false;
-  return user.email === process.env.ADMIN_EMAIL;
+  const { data, error } = await userClient.auth.getUser();
+  const user = data && data.user;
+  if (error || !user) return { ok: false, reason: 'the login token was not accepted, log in to the admin again' };
+  if (!process.env.ADMIN_EMAIL) return { ok: false, reason: 'ADMIN_EMAIL is not set in Netlify' };
+  if (user.email !== process.env.ADMIN_EMAIL) return { ok: false, reason: 'this account is not the ADMIN_EMAIL account in Netlify' };
+  return { ok: true };
 }
 
 // Key for the unsubscribe links. DROP_SECRET if it is set (so older links keep working),
@@ -63,8 +66,9 @@ exports.handler = async (event) => {
   }
 
   try {
-    if (!(await verifyAdmin(event))) {
-      return { statusCode: 401, headers: CORS, body: JSON.stringify({ error: 'Not authorised' }) };
+    const auth = await verifyAdmin(event);
+    if (!auth.ok) {
+      return { statusCode: 401, headers: CORS, body: JSON.stringify({ error: 'Not authorised', reason: auth.reason }) };
     }
     const p = JSON.parse(event.body || '{}');
 
