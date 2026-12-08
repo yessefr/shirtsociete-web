@@ -2962,8 +2962,7 @@
     };
   }
 
-  // The mail password lives in Netlify (DROP_SECRET), never in the repo. You type it here once per
-  // browser session; it is kept in sessionStorage only and is gone when the tab closes.
+  // Small in-page question window (prompt() does not work in every browser).
   function ssAskText(title, msg, opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
@@ -2982,18 +2981,6 @@
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); if (e.key === 'Escape') done(''); });
     });
   }
-  function ssAskSecret() {
-    return ssAskText('Mail password', 'Enter the DROP_SECRET from Netlify (Environment variables) to send mail. It is not stored on the site.', { password: true });
-  }
-  async function ssDropSecret() {
-    var v = '';
-    try { v = sessionStorage.getItem('ss_drop_secret') || ''; } catch (e) {}
-    if (v) return v;
-    v = await ssAskSecret();
-    if (v) { try { sessionStorage.setItem('ss_drop_secret', v); } catch (e) {} }
-    return v;
-  }
-  function ssForgetDropSecret() { try { sessionStorage.removeItem('ss_drop_secret'); } catch (e) {} }
 
   // One request to the mail function. The direct function path is tried first; the /api/ path is
   // only a fallback when the first one cannot be reached at all (it does not exist on most deploys and
@@ -3007,7 +2994,7 @@
     for (let i = 0; i < endpoints.length; i++) {
       let res, raw;
       try {
-        res = await fetch(endpoints[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        res = await fetch(endpoints[i], { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken }, body: JSON.stringify(payload) });
         raw = await res.text();
       } catch (e) {
         if (!firstErr) firstErr = 'cannot reach the mail function (' + (e.message || 'network error') + ')';
@@ -3016,7 +3003,7 @@
       if (res.status === 404) { if (!firstErr) firstErr = 'mail function not found (404)'; continue; }
       let data = null;
       try { data = JSON.parse(raw); } catch (e) {}
-      if (res.status === 401) return { ok: false, fatal: true, err: 'wrong mail password' };
+      if (res.status === 401) return { ok: false, fatal: true, err: 'not authorised: log out and log in to the admin again, then retry' };
       if (!data) { console.error('Non-JSON reply:', res.status, raw.slice(0, 300)); return { ok: false, err: 'mail function replied ' + res.status + ' (' + raw.slice(0, 120).replace(/\s+/g, ' ') + ')' }; }
       if (!res.ok || data.error) return { ok: false, err: data.error || ('HTTP ' + res.status) };
       if (!data.sent) return { ok: false, err: 'the mail service did not send it' + (data.errors && data.errors.length ? ': ' + data.errors[0] : ''), data: data };
@@ -3026,9 +3013,6 @@
   }
 
   async function postDropMail(payload, btnId, label) {
-    const sec = await ssDropSecret();
-    if (!sec) { showToast('Cancelled: no mail password entered', 'error'); return; }
-    payload = Object.assign({}, payload, { secret: sec });
     const btn = document.getElementById(btnId);
     if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
     const r = await ssPostDropOnce(payload);
@@ -3039,9 +3023,8 @@
       if (data.failed && data.failed.length) console.warn('Failed addresses:', data.failed);
       return;
     }
-    if (r.fatal) ssForgetDropSecret();
     console.error('drop-send failed:', r.err);
-    showToast('Email error: ' + r.err + (r.fatal ? '. Press the button again and enter it again.' : ''), 'error');
+    showToast('Email error: ' + r.err, 'error');
   }
 
   // ── DECEMBER MAIL: Genk (13 December) and the Amsterdam pop-up (26 to 29 December) ──
@@ -3092,9 +3075,7 @@
     if (!todo.length) { showToast('Nobody left to send to (' + all.length + ' on the list, all sent).', 'success'); return; }
     if (!confirm('Send the GENK + AMSTERDAM mail from info@shirtsociete.com to ' + todo.length + ' people?\n\nEveryone gets their own separate email, with an unsubscribe link. People who unsubscribed are skipped.\n\nSend a test to yourself first if you have not done so.')) return;
     if (btn) btn.disabled = true;
-    const sec = await ssDropSecret();
-    if (!sec) { showToast('Cancelled: no mail password entered', 'error'); if (btn) btn.disabled = false; return; }
-    const base = Object.assign(popupPayload(), { secret: sec });
+    const base = popupPayload();
     let sent = 0, stopped = false, lastErr = ''; const failed = [];
     for (let i = 0; i < todo.length; i++) {
       if (btn) btn.textContent = 'Sending ' + (i + 1) + ' / ' + todo.length;
@@ -3104,7 +3085,7 @@
         try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
       } else {
         failed.push(todo[i]); lastErr = r.err;
-        if (r.fatal) { ssForgetDropSecret(); showToast('Stopped: wrong mail password. Press the button again and enter it again. Nothing was sent.', 'error'); stopped = true; break; }
+        if (r.fatal) { showToast('Stopped: ' + r.err + '. Nothing was sent.', 'error'); stopped = true; break; }
       }
     }
     if (btn) { btn.disabled = false; btn.textContent = 'Send Genk + Amsterdam mail'; }

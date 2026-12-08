@@ -1,6 +1,6 @@
 # Collector List: mailconcepten (Engels, voor review)
 
-Verstuurd via de bestaande functie `drop-send` (secret staat in Netlify, nooit in de repo). Pas per drop de teksten aan; geen kortingen of aantallen noemen die niet kloppen.
+Verstuurd via de functie `drop-send`, alleen voor de ingelogde admin (ADMIN_EMAIL, geen wachtwoord nodig). Pas per drop de teksten aan; geen kortingen of aantallen noemen die niet kloppen.
 
 ## 1. Drop-aankondiging (1 uur voor Instagram)
 **Subject:** New shirts just landed: first access for you
@@ -15,7 +15,7 @@ Verstuurd via de bestaande functie `drop-send` (secret staat in Netlify, nooit i
 **ctaText:** See the new shirts
 **ctaUrl:** https://shirtsociete.com/?p=shop&sort=new&utm_source=collector-list&utm_medium=email&utm_campaign=[datum]
 
-JSON-voorbeeld voor `drop-send` (secret zelf invullen):
+JSON-voorbeeld voor `drop-send` (de admin stuurt zelf je login mee):
 ```json
 {"secret":"<SEND_SECRET>","subject":"New shirts just landed: first access for you","eyebrow":"Collector List","heading":"[N] new shirts<br>live now","lines":["Hello collector, as promised: you see them first.","[shirt 1]","[shirt 2]","Every shirt is one of one. First come, first served."],"highlight":"","ctaText":"See the new shirts","ctaUrl":"https://shirtsociete.com/?p=shop&sort=new&utm_source=collector-list&utm_medium=email&utm_campaign=DATUM","testEmail":"jouw@adres.nl"}
 ```

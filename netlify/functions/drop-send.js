@@ -11,18 +11,31 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 const crypto = require('crypto');
 
 const CORS = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://shirtsociete.com',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Content-Type': 'application/json'
 };
 
-// DROP_SECRET must be set in Netlify (Environment variables). There is no default on purpose:
-// a default in the repo would let anyone send mail to the whole list.
-const SEND_SECRET = process.env.DROP_SECRET;
+// Only the logged-in admin may send (same check as admin-mail.js): the admin page sends its
+// Supabase login token and it must belong to ADMIN_EMAIL. No shared password is needed.
+async function verifyAdmin(event) {
+  const authHeader = event.headers.authorization || event.headers.Authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  const token = authHeader.replace('Bearer ', '');
+  const userClient = createClient(process.env.DB_URL, process.env.DB_KEY,
+    { global: { headers: { Authorization: `Bearer ${token}` } } });
+  const { data: { user }, error } = await userClient.auth.getUser();
+  if (error || !user) return false;
+  return user.email === process.env.ADMIN_EMAIL;
+}
+
+// Key for the unsubscribe links. DROP_SECRET if it is set (so older links keep working),
+// otherwise the database service key, which is always present and never leaves the server.
+const UNSUB_KEY = process.env.DROP_SECRET || process.env.DB_SECRET || '';
 
 function unsubUrl(email) {
-  const t = crypto.createHmac('sha256', SEND_SECRET || '').update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
+  const t = crypto.createHmac('sha256', UNSUB_KEY).update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
   return 'https://shirtsociete.netlify.app/.netlify/functions/drop-unsubscribe?e=' + encodeURIComponent(String(email).trim().toLowerCase()) + '&t=' + t;
 }
 
@@ -50,10 +63,10 @@ exports.handler = async (event) => {
   }
 
   try {
-    const p = JSON.parse(event.body || '{}');
-    if (!SEND_SECRET || p.secret !== SEND_SECRET) {
+    if (!(await verifyAdmin(event))) {
       return { statusCode: 401, headers: CORS, body: JSON.stringify({ error: 'Not authorised' }) };
     }
+    const p = JSON.parse(event.body || '{}');
 
     const subject = p.subject || 'The next drop is coming';
     const content = {
@@ -87,13 +100,15 @@ exports.handler = async (event) => {
     // Single recipient per send, so no one can see the rest of the list.
     for (const to of emails) {
       try {
-        await resend.emails.send({
+        const r = await resend.emails.send({
           from: 'Shirt Societe <info@shirtsociete.com>',
           to: to,
           subject: subject,
           html: buildEmail(Object.assign({}, content, { unsubUrl: unsubUrl(to) })),
           headers: { 'List-Unsubscribe': '<' + unsubUrl(to) + '>' }
         });
+        // Newer versions of the Resend library return { error } instead of throwing
+        if (r && r.error) throw new Error(r.error.message || 'Resend refused the email');
         sent++;
       } catch (e) {
         console.error('Send failed for', to, e.message);
