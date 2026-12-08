@@ -2964,22 +2964,26 @@
 
   // The mail password lives in Netlify (DROP_SECRET), never in the repo. You type it here once per
   // browser session; it is kept in sessionStorage only and is gone when the tab closes.
-  function ssAskSecret() {
+  function ssAskText(title, msg, opts) {
+    opts = opts || {};
     return new Promise(function (resolve) {
       var ov = document.createElement('div');
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px';
       ov.innerHTML = '<div style="background:#1a1815;border:1px solid #c8a950;border-radius:4px;padding:24px;max-width:380px;width:100%;color:#f5f0e8;font-family:inherit">'
-        + '<div style="font-weight:700;margin-bottom:8px">Mail password</div>'
-        + '<div style="font-size:13px;color:#b8b0a0;margin-bottom:14px;line-height:1.5">Enter the DROP_SECRET from Netlify (Environment variables) to send mail. It is not stored on the site.</div>'
-        + '<input type="password" autocomplete="off" style="width:100%;padding:11px;background:#0a0905;border:1px solid #2a2820;color:#f5f0e8;border-radius:2px;margin-bottom:14px;font-size:15px">'
+        + '<div style="font-weight:700;margin-bottom:8px">' + esc(title) + '</div>'
+        + '<div style="font-size:13px;color:#b8b0a0;margin-bottom:14px;line-height:1.5">' + esc(msg) + '</div>'
+        + '<input type="' + (opts.password ? 'password' : 'text') + '" autocomplete="off" style="width:100%;padding:11px;background:#0a0905;border:1px solid #2a2820;color:#f5f0e8;border-radius:2px;margin-bottom:14px;font-size:15px">'
         + '<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn btn-secondary" data-x="c">Cancel</button><button type="button" class="btn btn-primary" data-x="o">Continue</button></div></div>';
       document.body.appendChild(ov);
-      var inp = ov.querySelector('input'); inp.focus();
+      var inp = ov.querySelector('input'); inp.value = opts.value || ''; inp.focus();
       function done(v) { document.body.removeChild(ov); resolve(v); }
       ov.querySelector('[data-x="c"]').onclick = function () { done(''); };
       ov.querySelector('[data-x="o"]').onclick = function () { done(inp.value.trim()); };
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); if (e.key === 'Escape') done(''); });
     });
+  }
+  function ssAskSecret() {
+    return ssAskText('Mail password', 'Enter the DROP_SECRET from Netlify (Environment variables) to send mail. It is not stored on the site.', { password: true });
   }
   async function ssDropSecret() {
     var v = '';
@@ -2991,48 +2995,53 @@
   }
   function ssForgetDropSecret() { try { sessionStorage.removeItem('ss_drop_secret'); } catch (e) {} }
 
+  // One request to the mail function. The direct function path is tried first; the /api/ path is
+  // only a fallback when the first one cannot be reached at all (it does not exist on most deploys and
+  // always fails with "Failed to fetch", which used to hide the real error).
+  async function ssPostDropOnce(payload) {
+    const endpoints = [
+      'https://shirtsociete.netlify.app/.netlify/functions/drop-send',
+      'https://shirtsociete.netlify.app/api/drop-send'
+    ];
+    let firstErr = '';
+    for (let i = 0; i < endpoints.length; i++) {
+      let res, raw;
+      try {
+        res = await fetch(endpoints[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        raw = await res.text();
+      } catch (e) {
+        if (!firstErr) firstErr = 'cannot reach the mail function (' + (e.message || 'network error') + ')';
+        continue;   // network or CORS failure: try the next path
+      }
+      if (res.status === 404) { if (!firstErr) firstErr = 'mail function not found (404)'; continue; }
+      let data = null;
+      try { data = JSON.parse(raw); } catch (e) {}
+      if (res.status === 401) return { ok: false, fatal: true, err: 'wrong mail password' };
+      if (!data) { console.error('Non-JSON reply:', res.status, raw.slice(0, 300)); return { ok: false, err: 'mail function replied ' + res.status + ' (' + raw.slice(0, 120).replace(/\s+/g, ' ') + ')' }; }
+      if (!res.ok || data.error) return { ok: false, err: data.error || ('HTTP ' + res.status) };
+      if (!data.sent) return { ok: false, err: 'the mail service did not send it' + (data.errors && data.errors.length ? ': ' + data.errors[0] : ''), data: data };
+      return { ok: true, data: data };
+    }
+    return { ok: false, err: firstErr || 'unknown' };
+  }
+
   async function postDropMail(payload, btnId, label) {
     const sec = await ssDropSecret();
     if (!sec) { showToast('Cancelled: no mail password entered', 'error'); return; }
     payload = Object.assign({}, payload, { secret: sec });
     const btn = document.getElementById(btnId);
     if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
-    // The direct function path always works; /api/ only works if a redirect exists for it.
-    const endpoints = [
-      'https://shirtsociete.netlify.app/.netlify/functions/drop-send',
-      'https://shirtsociete.netlify.app/api/drop-send'
-    ];
-    let lastErr = 'unknown';
-    for (const url of endpoints) {
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const raw = await res.text();
-        if (res.status === 404) { lastErr = 'not found at ' + url; continue; }   // try the next path
-        let data = {};
-        try { data = JSON.parse(raw); } catch (e) {
-          console.error('Non-JSON reply:', res.status, raw.slice(0, 300));
-          lastErr = 'server replied ' + res.status + ' (not JSON)';
-          continue;
-        }
-        if (res.status === 401) { ssForgetDropSecret(); lastErr = 'wrong mail password, press the button again and enter it again'; break; }
-        if (!res.ok || data.error) { lastErr = data.error || ('HTTP ' + res.status); continue; }
-        showToast(payload.testEmail
-          ? 'Test sent to ' + payload.testEmail
-          : 'Sent ' + (data.sent || 0) + ' of ' + (data.total || 0) + ' emails', 'success');
-        if (data.failed && data.failed.length) console.warn('Failed addresses:', data.failed);
-        if (btn) { btn.disabled = false; btn.textContent = label; }
-        return;
-      } catch (e) {
-        lastErr = e.message || 'network error';
-      }
-    }
-    console.error('drop-send failed:', lastErr);
-    showToast('Email error: ' + lastErr, 'error');
+    const r = await ssPostDropOnce(payload);
     if (btn) { btn.disabled = false; btn.textContent = label; }
+    if (r.ok) {
+      const data = r.data || {};
+      showToast(payload.testEmail ? 'Test sent to ' + payload.testEmail : 'Sent ' + (data.sent || 0) + ' of ' + (data.total || 0) + ' emails', 'success');
+      if (data.failed && data.failed.length) console.warn('Failed addresses:', data.failed);
+      return;
+    }
+    if (r.fatal) ssForgetDropSecret();
+    console.error('drop-send failed:', r.err);
+    showToast('Email error: ' + r.err + (r.fatal ? '. Press the button again and enter it again.' : ''), 'error');
   }
 
   // ── DECEMBER MAIL: Genk (13 December) and the Amsterdam pop-up (26 to 29 December) ──
@@ -3054,36 +3063,15 @@
     };
   }
 
-  function testPopupMail() {
-    const to = prompt('Send a test of the Genk + Amsterdam mail to which email address?', 'yessefredriks2@gmail.com');
+  async function testPopupMail() {
+    const to = await ssAskText('Send a test', 'Send a test of the Genk + Amsterdam mail to which email address?', { value: 'yessefredriks2@gmail.com' });
     if (!to) return;
     const p = popupPayload();
     p.testEmail = to;
     postDropMail(p, 'test-popup-btn', 'Test Genk + Amsterdam mail');
   }
 
-  // One request per address, so a long list never runs into the time limit of a single function call.
-  async function ssPostDropOnce(payload) {
-    const endpoints = [
-      'https://shirtsociete.netlify.app/.netlify/functions/drop-send',
-      'https://shirtsociete.netlify.app/api/drop-send'
-    ];
-    let lastErr = 'unknown';
-    for (const url of endpoints) {
-      try {
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        if (res.status === 404) { lastErr = 'not found at ' + url; continue; }
-        let data = {};
-        try { data = JSON.parse(await res.text()); } catch (e) { lastErr = 'server replied ' + res.status + ' (not JSON)'; continue; }
-        if (res.status === 401) return { ok: false, fatal: true, err: 'not authorised' };
-        if (!res.ok || data.error) { lastErr = data.error || ('HTTP ' + res.status); continue; }
-        if (data.sent === 1) return { ok: true };
-        lastErr = 'not sent';
-      } catch (e) { lastErr = e.message || 'network error'; }
-    }
-    return { ok: false, err: lastErr };
-  }
-
+  // sendPopupMail sends one request per address (ssPostDropOnce), so a long list never runs into the time limit of a single function call.
   async function sendPopupMail() {
     const btn = document.getElementById('send-popup-btn');
     const KEY = 'ss_popup_mail_sent_genk_ams_2026';
@@ -3107,7 +3095,7 @@
     const sec = await ssDropSecret();
     if (!sec) { showToast('Cancelled: no mail password entered', 'error'); if (btn) btn.disabled = false; return; }
     const base = Object.assign(popupPayload(), { secret: sec });
-    let sent = 0, stopped = false; const failed = [];
+    let sent = 0, stopped = false, lastErr = ''; const failed = [];
     for (let i = 0; i < todo.length; i++) {
       if (btn) btn.textContent = 'Sending ' + (i + 1) + ' / ' + todo.length;
       const r = await ssPostDropOnce(Object.assign({}, base, { testEmail: todo[i] }));
@@ -3115,19 +3103,19 @@
         sent++; done.push(todo[i]);
         try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
       } else {
-        failed.push(todo[i]);
+        failed.push(todo[i]); lastErr = r.err;
         if (r.fatal) { ssForgetDropSecret(); showToast('Stopped: wrong mail password. Press the button again and enter it again. Nothing was sent.', 'error'); stopped = true; break; }
       }
     }
     if (btn) { btn.disabled = false; btn.textContent = 'Send Genk + Amsterdam mail'; }
     if (failed.length) console.warn('Not sent to:', failed);
     if (stopped) return;
-    showToast('Sent ' + sent + ' of ' + todo.length + (failed.length ? ', ' + failed.length + ' failed (press again to retry)' : ''), failed.length ? 'error' : 'success');
+    showToast('Sent ' + sent + ' of ' + todo.length + (failed.length ? ', ' + failed.length + ' failed: ' + lastErr + ' (press again to retry)' : ''), failed.length ? 'error' : 'success');
   }
 
   // Test the announcement — goes to one address only
-  function testAnnouncement() {
-    const to = prompt('Send a test announcement to which email address?', 'yessefredriks2@gmail.com');
+  async function testAnnouncement() {
+    const to = await ssAskText('Send a test', 'Send a test announcement to which email address?', { value: 'yessefredriks2@gmail.com' });
     if (!to) return;
     const p = announcementPayload();
     p.testEmail = to;

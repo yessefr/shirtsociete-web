@@ -81,6 +81,7 @@ exports.handler = async (event) => {
 
     let sent = 0;
     const failed = [];
+    const errors = [];
 
     // ── ONE EMAIL PER PERSON ──
     // Single recipient per send, so no one can see the rest of the list.
@@ -97,6 +98,7 @@ exports.handler = async (event) => {
       } catch (e) {
         console.error('Send failed for', to, e.message);
         failed.push(to);
+        if (errors.length < 3) errors.push(String(e.message || e).slice(0, 200));
       }
       await new Promise(r => setTimeout(r, 600));
     }
@@ -104,7 +106,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 200,
       headers: CORS,
-      body: JSON.stringify({ sent, total: emails.length, failed, test: !!p.testEmail })
+      body: JSON.stringify({ sent, total: emails.length, failed, errors, test: !!p.testEmail })
     };
 
   } catch (err) {
