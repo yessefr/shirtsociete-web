@@ -3237,6 +3237,7 @@
     /* Our Story timeline: dark cards with white city names in light and dark mode */
 
   /* Player photo ("seen on the pitch") on a shirt, and the homepage strip with them */
+  .ss-ref-badge{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.72);color:#f5f0e8;font-size:11px;letter-spacing:.5px;padding:5px 9px;border-radius:3px;pointer-events:none;z-index:2}
   .ss-pp{border-top:1px solid var(--surf-2);padding-top:18px;margin-bottom:8px}
   .ss-pp-eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
   .ss-pp figure{margin:0;border-radius:6px;overflow:hidden;background:var(--surf-2)}
@@ -5916,6 +5917,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
   }
   function ssSetGalleryImg(el, src) {
     if (!el || !src) return;
+    if (el.id === 'm-detail-main-img' || el.id === 'd-detail-main-img') { try { ssSyncRefBadge(el.id, src); } catch (e) {} }
     var thumb = cldSize(src, 400), full = cldSize(src, 1400);
     var tk = el._ssTk = (el._ssTk || 0) + 1;
     // something to look at straight away: the small copy (usually already loaded for the shop cards)
@@ -6892,7 +6894,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
     const el = document.getElementById(id);
     if (!shirts.length) { el.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:20px">Nothing here yet.</div>'; return; }
     el.innerHTML = shirts.map((s, idx) => {
-      const img2 = s.images && s.images.length > 1 ? cldSize(s.images[1], 700) : null;
+      const img2 = (s.mw_player_img && s.mw_player) ? cldSize(s.mw_player_img, 700) : (s.images && s.images.length > 1 ? cldSize(s.images[1], 700) : null);
       const isLiked = wishlist.includes(s.id);
       const rowDelay = 'delay-' + ((idx % 4) + 1);
       const isSold = s.available === false;
@@ -7336,7 +7338,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
     grid.className = 'shirt-grid' + (shopView === 'list' ? ' list-view' : '');
     grid.innerHTML = pageShirts.map((s, idx) => {
       const inCart = cart.some(c => c.id === s.id);
-      const img2 = s.images && s.images.length > 1 ? cldSize(s.images[1], 700) : null;
+      const img2 = (s.mw_player_img && s.mw_player) ? cldSize(s.mw_player_img, 700) : (s.images && s.images.length > 1 ? cldSize(s.images[1], 700) : null);
       const isLiked = wishlist.includes(s.id);
       const delay = idx < 6 ? 'delay-' + ((idx % 5) + 1) : '';
       const isSold = s.available === false;
@@ -7706,7 +7708,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
     const shirt = allShirts.find(s => s.id === id);
     if (!shirt) return;
     currentShirt = shirt;
-    const images = shirt.images && shirt.images.length ? shirt.images : [getImg(shirt)];
+    const images = ssGalleryImages(shirt);
     injectProductSchema(shirt, images);
     pushShirtUrl(shirt);
     ssTrack('view_item', { currency: 'EUR', value: parseFloat(shirt.price) || 0, items: [ssItem(shirt)] });
@@ -7873,6 +7875,33 @@ as a personal collection quickly grew into something bigger: a curated platform 
   function ssEscP(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function ssIsWorn(s) { return String(s.mw_type || '').trim().toLowerCase() === 'match worn'; }
   function ssPlayerPhotoUrl(u, w) { return (typeof cldSize === 'function') ? cldSize(u, w) : u; }
+  // Gallery order: shirt front, then the player photo (if any), then the other shirt photos.
+  function ssGalleryImages(shirt) {
+    var imgs = (shirt.images && shirt.images.length) ? shirt.images.slice() : [getImg(shirt)];
+    if (shirt.mw_player_img && shirt.mw_player) {
+      imgs = imgs.filter(function (u) { return u !== shirt.mw_player_img; });
+      imgs.splice(Math.min(1, imgs.length), 0, shirt.mw_player_img);
+    }
+    return imgs;
+  }
+  function ssRefLabel(shirt) {
+    return (ssIsWorn(shirt) ? 'Worn by ' : 'Reference photo: ') + shirt.mw_player;
+  }
+  // Small label on the big picture while the player photo is showing
+  function ssSyncRefBadge(mainId, src) {
+    var img = document.getElementById(mainId);
+    if (!img || !img.parentNode) return;
+    var box = img.parentNode;
+    var old = box.querySelector('.ss-ref-badge');
+    if (old) box.removeChild(old);
+    if (currentShirt && currentShirt.mw_player_img && src === currentShirt.mw_player_img) {
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      var b = document.createElement('div');
+      b.className = 'ss-ref-badge';
+      b.textContent = ssRefLabel(currentShirt);
+      box.appendChild(b);
+    }
+  }
   function buildPlayerPhoto(shirt) {
     if (!shirt || !shirt.mw_player_img || !shirt.mw_player) return '';
     var worn = ssIsWorn(shirt);
@@ -8230,6 +8259,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
 
   function switchImg(el, src, mainId) {
     ssSetGalleryImg(document.getElementById(mainId), src);
+    ssSyncRefBadge(mainId, src);
     currentImgIndex = currentImages.indexOf(src);
     el.closest('.gallery-thumbs, #m-detail-thumbs, #d-detail-thumbs').querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
     el.classList.add('active');
