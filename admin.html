@@ -4718,6 +4718,67 @@
     ssWithJSZip(function() { ssBuildJournal(); });
   }
 
+  // Journal hero that flips like the pop-up block on the home page: front picture,
+  // back picture (the poster), tilt and glare on hover, a status ribbon and a countdown.
+  // Turned on per article with data-hero="flip" and data-image-front in journal-data.html.
+  var SS_FLIP_CSS = '.flip-hero{position:relative;isolation:isolate;overflow-x:clip;margin:6px 0 34px;padding:10px 0 4px;text-align:center}'
+    + '.flip-hero:before{content:"";position:absolute;left:50%;top:46%;width:min(150%,980px);aspect-ratio:1/1;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;'
+    +   'background:radial-gradient(closest-side,rgba(255,42,26,.26),rgba(200,169,80,.10) 55%,transparent 72%)}'
+    + '.flip-stage{position:relative;perspective:1100px;width:min(100%,540px);margin:0 auto;outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}'
+    + '.flip-hero.in .flip-stage{opacity:1;transform:none}'
+    + '.flip-float{animation:flipFloat 6s ease-in-out infinite}@keyframes flipFloat{50%{transform:translateY(-8px)}}'
+    + '.flip-tilt{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}'
+    + '.flip-card{position:relative;aspect-ratio:1/1;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}'
+    + '.flip-stage.flipped .flip-card{transform:rotateY(180deg)}'
+    + '.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}'
+    + '.flip-face img{width:100%;height:100%;object-fit:cover;display:block}'
+    + '.flip-back{transform:rotateY(180deg)}.flip-back img{object-fit:contain}'
+    + '.flip-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.35),transparent 55%);mix-blend-mode:soft-light}'
+    + '.flip-ribbon{position:absolute;left:-46px;top:26px;width:210px;text-align:center;transform:rotate(-35deg);background:#ff2a1a;color:#fff;font:800 11px "DM Sans",sans-serif;letter-spacing:2px;text-transform:uppercase;padding:6px 0;box-shadow:0 4px 12px rgba(0,0,0,.35)}'
+    + '.flip-hint{margin-top:20px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}'
+    + '.flip-count{margin-top:6px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);min-height:20px}'
+    + '.flip-count b{color:var(--cream);font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:0;margin:0 2px 0 6px}'
+    + '.flip-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}'
+    + '.flip-actions a{font:700 11px "DM Sans",sans-serif;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:13px 20px;border-radius:2px;border:1px solid var(--gold);color:var(--gold);transition:transform .2s}'
+    + '.flip-actions a:first-child{background:var(--gold);color:#0a0905}.flip-actions a:hover{transform:translateY(-2px)}'
+    + '@media(prefers-reduced-motion:reduce){.flip-float{animation:none}.flip-card,.flip-tilt,.flip-stage{transition:none}}';
+  function ssFlipHero(p, front, back) {
+    var alt = htmlEscape(p.title);
+    return '<div class="flip-hero" id="flip-hero">'
+      + '<div class="flip-stage" tabindex="0" role="button" aria-pressed="false" aria-label="Pop-up poster. Press to flip it and see the opening hours.">'
+      +   '<div class="flip-float"><div class="flip-tilt"><div class="flip-card">'
+      +     '<div class="flip-face flip-front"><img src="' + htmlEscape(front) + '" alt="' + alt + '" width="700" height="700">'
+      +       '<span class="flip-ribbon" id="flip-badge">Coming soon</span><span class="flip-glare"></span></div>'
+      +     '<div class="flip-face flip-back"><img src="' + htmlEscape(back) + '" alt="Poster with the opening hours of the pop-up store in Amsterdam" width="794" height="1123" loading="lazy">'
+      +       '<span class="flip-glare"></span></div>'
+      +   '</div></div></div>'
+      +   '<div class="flip-hint" id="flip-hint">Tap to flip</div>'
+      + '</div>'
+      + '<div class="flip-count" id="flip-count"></div>'
+      + '<div class="flip-actions"><a href="' + htmlEscape(back) + '" target="_blank" rel="noopener">Open poster</a>'
+      +   '<a href="https://www.google.com/maps/search/?api=1&amp;query=Prinsengracht+234+Amsterdam" target="_blank" rel="noopener">Directions</a></div>'
+      + '<script>(function(){'
+      +   'var hero=document.getElementById("flip-hero"),stage=hero.querySelector(".flip-stage"),tilt=hero.querySelector(".flip-tilt"),gl=hero.querySelectorAll(".flip-glare"),'
+      +   'hint=document.getElementById("flip-hint"),badge=document.getElementById("flip-badge"),cnt=document.getElementById("flip-count");'
+      +   'function flip(){var f=stage.classList.toggle("flipped");stage.setAttribute("aria-pressed",f?"true":"false");hint.textContent=f?"Tap to flip back":"Tap to flip";}'
+      +   'stage.addEventListener("click",flip);'
+      +   'stage.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});'
+      +   'stage.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;'
+      +     'tilt.style.setProperty("--ry",((x-.5)*18).toFixed(1)+"deg");tilt.style.setProperty("--rx",((.5-y)*14).toFixed(1)+"deg");'
+      +     'gl.forEach(function(g){g.style.setProperty("--gx",(x*100)+"%");g.style.setProperty("--gy",(y*100)+"%");});});'
+      +   'stage.addEventListener("pointerleave",function(){tilt.style.setProperty("--rx","0deg");tilt.style.setProperty("--ry","0deg");});'
+      +   'function pad(n){return n<10?"0"+n:""+n;}'
+      +   'function tick(){var now=new Date(),st=new Date("2026-12-26T12:00:00+01:00"),en=new Date("2026-12-29T18:00:00+01:00");'
+      +     'if(now<st){badge.textContent="Coming soon";var d=st-now,dd=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5),m=Math.floor(d%36e5/6e4);'
+      +       'cnt.innerHTML="Opens in <b>"+dd+"</b>d <b>"+pad(h)+"</b>h <b>"+pad(m)+"</b>m";}'
+      +     'else if(now<=en){badge.textContent="Open now";cnt.textContent="Open this week at Prinsengracht 234";}'
+      +     'else{badge.textContent="Pop-up 2026";cnt.textContent="";}}'
+      +   'tick();setInterval(tick,30000);'
+      +   'if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){hero.classList.add("in");io.disconnect();}});},{threshold:.15});io.observe(hero);}else{hero.classList.add("in");}'
+      + '})();<\/script>'
+      + '</div>';
+  }
+
   function ssBuildJournal() {
     // Articles live in journal-data.html (noindex). blog.html is the index and
     // no longer carries the bodies, so it is regenerated here rather than read.
@@ -4753,6 +4814,8 @@
             date: n.getAttribute('data-date') || '',
             read: n.getAttribute('data-read') || '',
             image: n.getAttribute('data-image') || '',
+            hero: n.getAttribute('data-hero') || '',
+            front: n.getAttribute('data-image-front') || '',
             body: bodyEl ? bodyEl.innerHTML : ''
           };
         }).filter(function(p) { return p.id && p.title; });
@@ -4797,7 +4860,7 @@
             + (p.tag ? '<div class="eyebrow">' + htmlEscape(p.tag) + '</div>' : '')
             + '<h1>' + htmlEscape(p.title) + '</h1>'
             + '<div class="art-meta">' + htmlEscape([p.date, p.read].filter(Boolean).join(' &middot; ')).replace(/&amp;middot;/g, '&middot;') + '</div>'
-            + (img ? '<div class="art-hero"><img src="' + htmlEscape(img) + '" alt="' + htmlEscape(p.title) + '" width="1000" height="667"></div>' : '')
+            + (p.hero === 'flip' && p.front && img ? ssFlipHero(p, p.front, img) : (img ? '<div class="art-hero"><img src="' + htmlEscape(img) + '" alt="' + htmlEscape(p.title) + '" width="1000" height="667"></div>' : ''))
             + '<article class="art-body">' + p.body + '</article>'
             + '<div class="art-cta">'
             +   '<a class="cta-alt" href="/collections/vintage-football-shirts/">Browse the collection</a>'
@@ -4813,7 +4876,7 @@
             url: url,
             desc: (p.excerpt || p.title).slice(0, 155),
             image: p.image, schema: schema, body: body,
-            extraCss: '.art-meta{font-size:12.5px;color:var(--muted);margin-bottom:22px}'
+            extraCss: (p.hero === 'flip' ? SS_FLIP_CSS : '') + '.art-meta{font-size:12.5px;color:var(--muted);margin-bottom:22px}'
               + '.art-hero{margin-bottom:30px;border-radius:3px;overflow:hidden;background:var(--surf-2)}'
               + '.art-hero img{width:100%;height:auto;max-height:80vh;object-fit:contain;display:block}'
               + '.art-body{font-size:16px;line-height:1.9;color:var(--txt2);max-width:760px}'
