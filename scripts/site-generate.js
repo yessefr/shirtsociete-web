@@ -2,6 +2,7 @@
 /*
  * Ververst de gegenereerde pagina's van de site, zonder zip-bestanden en zonder handwerk:
  *   products/ (alle productpagina's + archief + index)
+ *   journal/ (alle Journal-artikelen + overzicht, uit journal-data.html)
  *   collections/, clubs/, national-teams/, sold-football-shirts/
  *   sitemap.xml
  *   products.xml (Google Merchant feed)
@@ -118,7 +119,28 @@ async function main() {
   } catch (e) { /* geen bestand: standaardteksten */ }
   if (Object.keys(clubIntros).length) console.log('Eigen clubteksten: ' + Object.keys(clubIntros).length);
 
-  const out = await page.evaluate(async ({ shirts, archive, clubIntros }) => {
+  // Journal: de bron is journal-data.html in de repo. De foto's die in de admin onder Site Photos > Journal
+  // zijn gekozen staan in Supabase (tabel site_images, alleen lezen met de publieke sleutel).
+  const journalSource = fs.readFileSync(path.join(ROOT, 'journal-data.html'), 'utf8');
+  let journalImages = [];
+  try { journalImages = fxIdx > -1 ? (JSON.parse(fs.readFileSync(argv[fxIdx + 1], 'utf8')).journalImages || []) : await sb('site_images', '?select=slug,urls&slug=like.journal-*'); }
+  catch (e) { console.warn('Journalfoto\'s niet geladen (' + e.message + '); Journal wordt overgeslagen om geen foto\'s kwijt te raken.'); journalImages = null; }
+  if (journalImages) {
+    await page.evaluate(({ src, imgs }) => {
+      const realFetch = window.fetch.bind(window);
+      window.fetch = function (u, o) {
+        u = String(u);
+        if (/\/journal-data\.html(\?|$)/.test(u)) return Promise.resolve(new Response(src, { status: 200 }));
+        if (u.indexOf('/rest/v1/site_images') !== -1 && u.indexOf('journal-') !== -1) {
+          return Promise.resolve(new Response(JSON.stringify(imgs), { status: 200, headers: { 'content-type': 'application/json' } }));
+        }
+        return realFetch(u, o);
+      };
+    }, { src: journalSource, imgs: journalImages });
+    await page.waitForFunction(() => typeof ssBuildJournal === 'function', null, { timeout: 30000 });
+  }
+
+  const out = await page.evaluate(async ({ shirts, archive, clubIntros, withJournal }) => {
     window.SS_CLUB_INTROS = clubIntros;
     allShirts = shirts; allArchive = archive;
     const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -128,12 +150,20 @@ async function main() {
     ssBuildCollections();              await wait(800); result.collections = window.__captured.splice(0);
     generateSitemapRun();              result.sitemap = document.getElementById('sitemap-output').value;
     buildMerchantFeed();               result.feed = _merchantFeedXml;
+    if (withJournal) { ssBuildJournal(); await wait(3000); result.journal = window.__captured.splice(0); }
     return result;
-  }, { shirts, archive, clubIntros });
+  }, { shirts, archive, clubIntros, withJournal: !!journalImages });
   await browser.close();
 
   const files = {};
-  [].concat(out.products, out.collections).forEach(store => Object.keys(store).forEach(p => { files[p] = store[p]; }));
+  [].concat(out.products, out.collections, out.journal || []).forEach(store => Object.keys(store).forEach(p => { files[p] = store[p]; }));
+  const journalPages = Object.keys(files).filter(p => /^journal\/[^/]+\/index\.html$/.test(p)).length;
+  if (journalImages) {
+    const expected = (journalSource.match(/<div data-id="/g) || []).length;
+    if (journalPages < expected) throw new Error('Journal: ' + journalPages + ' pagina\'s voor ' + expected + ' artikelen. Niets geschreven.');
+    if (!files['journal/index.html']) throw new Error('Journal-overzicht ontbreekt. Niets geschreven.');
+    console.log('Journal: ' + expected + ' artikelen, ' + journalPages + " pagina's");
+  }
   files['sitemap.xml'] = out.sitemap;
   files['products.xml'] = out.feed;
   files['pinterest.xml'] = pinterestFeed(out.feed);
