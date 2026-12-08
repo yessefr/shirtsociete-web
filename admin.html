@@ -2930,7 +2930,6 @@
   // delay of an hour then never turns into a broken promise.
   function announcementPayload() {
     return {
-      secret: 'ss-drop-2026',
       subject: SS_DROP.count + ' new shirts online tonight at 22:00',
       eyebrow: 'Drop announcement',
       heading: SS_DROP.count + ' new shirts<br>go live tonight<br>at 22:00',
@@ -2951,7 +2950,6 @@
   // the line out if you would rather keep it quiet.
   function liveDropPayload() {
     return {
-      secret: 'ss-drop-2026',
       subject: SS_DROP.count + ' new shirts, live now',
       eyebrow: 'The Collector List',
       heading: SS_DROP.count + ' new shirts<br>are online now',
@@ -2964,7 +2962,39 @@
     };
   }
 
+  // The mail password lives in Netlify (DROP_SECRET), never in the repo. You type it here once per
+  // browser session; it is kept in sessionStorage only and is gone when the tab closes.
+  function ssAskSecret() {
+    return new Promise(function (resolve) {
+      var ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px';
+      ov.innerHTML = '<div style="background:#1a1815;border:1px solid #c8a950;border-radius:4px;padding:24px;max-width:380px;width:100%;color:#f5f0e8;font-family:inherit">'
+        + '<div style="font-weight:700;margin-bottom:8px">Mail password</div>'
+        + '<div style="font-size:13px;color:#b8b0a0;margin-bottom:14px;line-height:1.5">Enter the DROP_SECRET from Netlify (Environment variables) to send mail. It is not stored on the site.</div>'
+        + '<input type="password" autocomplete="off" style="width:100%;padding:11px;background:#0a0905;border:1px solid #2a2820;color:#f5f0e8;border-radius:2px;margin-bottom:14px;font-size:15px">'
+        + '<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn btn-secondary" data-x="c">Cancel</button><button type="button" class="btn btn-primary" data-x="o">Continue</button></div></div>';
+      document.body.appendChild(ov);
+      var inp = ov.querySelector('input'); inp.focus();
+      function done(v) { document.body.removeChild(ov); resolve(v); }
+      ov.querySelector('[data-x="c"]').onclick = function () { done(''); };
+      ov.querySelector('[data-x="o"]').onclick = function () { done(inp.value.trim()); };
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); if (e.key === 'Escape') done(''); });
+    });
+  }
+  async function ssDropSecret() {
+    var v = '';
+    try { v = sessionStorage.getItem('ss_drop_secret') || ''; } catch (e) {}
+    if (v) return v;
+    v = await ssAskSecret();
+    if (v) { try { sessionStorage.setItem('ss_drop_secret', v); } catch (e) {} }
+    return v;
+  }
+  function ssForgetDropSecret() { try { sessionStorage.removeItem('ss_drop_secret'); } catch (e) {} }
+
   async function postDropMail(payload, btnId, label) {
+    const sec = await ssDropSecret();
+    if (!sec) { showToast('Cancelled: no mail password entered', 'error'); return; }
+    payload = Object.assign({}, payload, { secret: sec });
     const btn = document.getElementById(btnId);
     if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
     // The direct function path always works; /api/ only works if a redirect exists for it.
@@ -2988,6 +3018,7 @@
           lastErr = 'server replied ' + res.status + ' (not JSON)';
           continue;
         }
+        if (res.status === 401) { ssForgetDropSecret(); lastErr = 'wrong mail password, press the button again and enter it again'; break; }
         if (!res.ok || data.error) { lastErr = data.error || ('HTTP ' + res.status); continue; }
         showToast(payload.testEmail
           ? 'Test sent to ' + payload.testEmail
@@ -3009,7 +3040,6 @@
   function popupPayload() {
     var utm = '?utm_source=collector-list&utm_medium=email&utm_campaign=genk-amsterdam-2026';
     return {
-      secret: announcementPayload().secret,
       subject: 'See the shirts in person: Genk and Amsterdam this December',
       eyebrow: 'The Collector List',
       heading: 'Two chances to see<br>the shirts in person',
@@ -3074,8 +3104,10 @@
     if (!todo.length) { showToast('Nobody left to send to (' + all.length + ' on the list, all sent).', 'success'); return; }
     if (!confirm('Send the GENK + AMSTERDAM mail from info@shirtsociete.com to ' + todo.length + ' people?\n\nEveryone gets their own separate email, with an unsubscribe link. People who unsubscribed are skipped.\n\nSend a test to yourself first if you have not done so.')) return;
     if (btn) btn.disabled = true;
-    const base = popupPayload();
-    let sent = 0; const failed = [];
+    const sec = await ssDropSecret();
+    if (!sec) { showToast('Cancelled: no mail password entered', 'error'); if (btn) btn.disabled = false; return; }
+    const base = Object.assign(popupPayload(), { secret: sec });
+    let sent = 0, stopped = false; const failed = [];
     for (let i = 0; i < todo.length; i++) {
       if (btn) btn.textContent = 'Sending ' + (i + 1) + ' / ' + todo.length;
       const r = await ssPostDropOnce(Object.assign({}, base, { testEmail: todo[i] }));
@@ -3084,11 +3116,12 @@
         try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
       } else {
         failed.push(todo[i]);
-        if (r.fatal) { showToast('Stopped: the mail function did not accept the request (' + r.err + ').', 'error'); break; }
+        if (r.fatal) { ssForgetDropSecret(); showToast('Stopped: wrong mail password. Press the button again and enter it again. Nothing was sent.', 'error'); stopped = true; break; }
       }
     }
     if (btn) { btn.disabled = false; btn.textContent = 'Send Genk + Amsterdam mail'; }
     if (failed.length) console.warn('Not sent to:', failed);
+    if (stopped) return;
     showToast('Sent ' + sent + ' of ' + todo.length + (failed.length ? ', ' + failed.length + ' failed (press again to retry)' : ''), failed.length ? 'error' : 'success');
   }
 
