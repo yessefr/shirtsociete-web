@@ -196,5 +196,17 @@ async function ssSubmit(){
 </script>
 </div>
 <footer>Shirt Société &middot; Harderwijk, Netherlands &middot; <a href="/?p=about">Our Story</a> &middot; <a href="/shipping.html">Shipping</a> &middot; <a href="/refund.html">Returns</a></footer>
+<script>
+// Links from a sold shirt fill in club, season and size (?club=&season=&size=&similar=).
+(function(){
+  try {
+    var q = new URLSearchParams(location.search);
+    function put(id, v){ var el = document.getElementById(id); if (el && v && !el.value) el.value = String(v).slice(0, 120); }
+    put('f-club', q.get('club')); put('f-season', q.get('season')); put('f-size', q.get('size'));
+    var sim = q.get('similar');
+    if (sim) put('f-notes', 'Similar to: ' + sim);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

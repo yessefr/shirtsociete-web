@@ -3205,6 +3205,7 @@
     addUrl(base + '/de/matchworn-trikots.html', 'monthly', '0.65');
     addUrl(base + '/sell-your-shirt.html', 'monthly', '0.6');
     addUrl(base + '/want-list.html', 'monthly', '0.6');
+    addUrl(base + '/size-guide.html', 'monthly', '0.5');
     ['match-worn-football-shirts','vintage-club-shirts','national-team-shirts','vintage-football-shirts']
       .forEach(function(sl) { addUrl(base + '/collections/' + sl + '/', 'weekly', '0.85'); });
     (function() {
@@ -4398,7 +4399,7 @@
       + '<nav class="sst-nav">'
       +   '<a href="/">Home</a><a href="/?p=shop">Shop</a><a href="/?p=shop&amp;sort=new">New Added</a>'
       +   '<a href="/?p=archive">Shirt Soci&eacute;t&eacute; Archive</a><a href="/journal/">Journal</a>'
-      +   '<a href="/sell-your-shirt.html">Sell Your Shirt</a><a href="/want-list.html">Want List</a><a href="/?p=about">Our Story</a>'
+      +   '<a href="/sell-your-shirt.html">Sell Your Shirt</a><a href="/want-list.html">Want List</a><a href="/size-guide.html">Size Guide</a><a href="/?p=about">Our Story</a>'
       +   (extra || '')
       + '</nav></header>\n';
   }
@@ -5849,7 +5850,7 @@
       meas = '<section class="meas"><h2>Measurements</h2><ul>' +
         (s.width_cm ? '<li>Width (pit to pit): ' + htmlEscape(s.width_cm) + ' cm</li>' : '') +
         (s.length_cm ? '<li>Length (shoulder to hem): ' + htmlEscape(s.length_cm) + ' cm</li>' : '') +
-        '</ul></section>';
+        '</ul><p class="meas-note"><a href="/size-guide.html">How to measure and compare with your own shirt</a></p></section>';
     }
 
     // gallery: one big main photo + clickable thumbnail strip, like the shop.
@@ -5984,12 +5985,18 @@
     // ── NOTIFY ME FOR SIMILAR SHIRTS (audit 31.1) ──
     // On every product page, not only sold ones: someone looking at a shirt
     // that is not quite right is exactly who should join the want list.
+    var wantUrl = '/want-list.html?' + [
+        s.club ? 'club=' + encodeURIComponent(s.club) : '',
+        s.season ? 'season=' + encodeURIComponent(s.season) : '',
+        s.size ? 'size=' + encodeURIComponent(s.size) : '',
+        'similar=' + encodeURIComponent(s.title || '')
+      ].filter(Boolean).join('&amp;');
     var notifyHtml = '<section class="notify">'
       + '<h2>Not quite the one?</h2>'
       + '<p class="notify-text">Every shirt here is a single piece. Tell us what you are after '
       +   'and we will get in touch when a match comes in, usually before it goes online.</p>'
       + '<div class="notify-links">'
-      +   '<a class="cta-alt" href="/want-list.html">Add to my want list</a>'
+      +   '<a class="cta-alt" href="' + wantUrl + '">Add to my want list</a>'
       +   (s.club ? '<a class="cta-alt" href="/' + (s.category === 'national' ? 'national-teams' : 'clubs') + '/' + ssSlugify(s.club) + '/">More ' + htmlEscape(s.club) + ' shirts</a>' : '')
       +   '<a class="cta-alt" href="/collections/vintage-football-shirts/">Browse the collection</a>'
       + '</div>'
@@ -6294,7 +6301,7 @@
           ? '      <div class="soldbox">This shirt has been sold.</div>\n'
             + '      <div style="margin-top:14px">'
             +   '<a class="cta-alt" href="/?p=shop' + (s.club ? '&q=' + encodeURIComponent(s.club) : '') + '">Find a similar shirt</a> '
-            +   '<a class="cta-alt" href="/?p=shop#drop-signup">Notify me when another arrives</a>'
+            +   '<a class="cta-alt" href="' + wantUrl + '">Tell me when a similar shirt arrives</a>'
             + '</div>\n'
           : '      <button type="button" class="cta" onclick="ssAddToCart()">Add to cart &rarr;</button>\n'
             + '      <a class="cta-alt" href="/products/' + slug + '.html">View in shop</a>\n')
