@@ -19,6 +19,7 @@ Disallow: /*?*condition=
 Disallow: /*?*price=
 Disallow: /*?*q=
 Disallow: /*?*add=
+Disallow: /*?*buy=
 Disallow: /*?*ssr=
 # Cart, checkout, profile and wishlist are NOT blocked here on purpose: they
 # serve a noindex tag instead. A blocked page can never be read, so Google

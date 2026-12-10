@@ -2544,6 +2544,22 @@
       letter-spacing: 1.6px; text-transform: uppercase; cursor: pointer;
     }
     .m-buybar button:disabled { background: var(--surf-2); color: var(--text-muted); }
+    /* two actions: "Add to cart" as the quiet one, "Buy now" as the gold one */
+    .m-buybar { gap: 10px; }
+    .m-buybar-price { flex: 1 1 auto; }
+    .m-buybar-price em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 1px; font-size: 10px; }
+    .m-buybar button { padding: 15px 16px; font-size: 11.5px; letter-spacing: 1.1px; }
+    .m-buybar button.ss-buy-secondary { background: transparent; color: #c8a950; border: 1px solid rgba(200,169,80,.65); }
+    .m-buybar button.ss-buy-secondary:disabled { background: transparent; color: var(--text-muted); border-color: var(--surf-2); }
+    /* desktop: the buy box sits right under the price, so nobody has to scroll to buy */
+    .ss-buybox { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 26px; }
+    .ss-buybox .detail-add-btn { width: auto; flex: 1 1 190px; padding: 17px 20px; }
+    .ss-buybox .ss-buy-secondary { background: transparent; color: var(--gold); border: 1px solid rgba(200,169,80,.65); }
+    .ss-buybox .ss-buy-secondary:hover { background: rgba(200,169,80,.12); }
+    .ss-buybox .ss-buy-secondary:disabled { background: transparent; color: var(--text-muted); border-color: var(--surf-2); box-shadow: none; transform: none; }
+    .ss-buybox .ss-sold-cta { flex-basis: 100%; }
+    html[data-theme="light"] .ss-buybox .ss-buy-secondary { color: #7a5a12; border-color: rgba(122,90,18,.55); }
+    html[data-theme="light"] .m-buybar button.ss-buy-secondary { color: #7a5a12; border-color: rgba(122,90,18,.55); }
     /* the page needs room so the bar never covers the last line */
     #screen-detail { padding-bottom: 150px !important; }
 
@@ -4092,7 +4108,8 @@
       <span id="m-buybar-amount"></span>
       <em id="m-buybar-size"></em>
     </div>
-    <button type="button" id="m-buybar-btn" onclick="document.getElementById('m-detail-add-btn').click()">Add to cart</button>
+    <button type="button" id="m-buybar-btn" class="ss-buy-secondary" onclick="document.getElementById('m-detail-add-btn').click()">Add to cart</button>
+    <button type="button" id="m-buybar-buy" onclick="buyNowFromDetail()">Buy now</button>
   </div>
 </div>
 
@@ -4785,11 +4802,14 @@
           <div id="d-detail-club" class="detail-club"></div>
           <div id="d-detail-price" class="detail-price"></div>
           <div class="ss-buy-assure">Shipping from &euro;5.95 &middot; Free in the EU over &euro;150 &middot; <a href="/refund.html" target="_blank" rel="noopener">14-day returns</a> &middot; Pay with iDEAL, card or Apple Pay</div>
+          <div class="ss-buybox" id="d-buybox">
+            <button id="d-detail-buy-btn" class="detail-add-btn" onclick="buyNowFromDetail()">Buy now</button>
+            <button id="d-detail-add-btn" class="detail-add-btn ss-buy-secondary" onclick="addToCartFromDetail()">Add to Cart</button>
+            <a class="ss-sold-cta" id="d-sold-cta" href="/want-list.html" hidden>Tell me when a similar shirt arrives</a>
+          </div>
           <div id="d-detail-specs" class="detail-specs"></div>
           <p id="d-detail-desc" class="detail-desc"></p>
           <div id="d-detail-measurements"></div>
-          <button id="d-detail-add-btn" class="detail-add-btn" onclick="addToCartFromDetail()">Add to Cart</button>
-          <a class="ss-sold-cta" id="d-sold-cta" href="/want-list.html" hidden>Tell me when a similar shirt arrives</a>
 
           <!-- expandable info -->
           <div class="detail-accordion">
@@ -7743,6 +7763,9 @@ as a personal collection quickly grew into something bigger: a curated platform 
           if (wantAdd && bySlug.available !== false && typeof addToCart === 'function') {
             setTimeout(function(){ addToCart(bySlug); }, 400);
           }
+          if (new URLSearchParams(window.location.search).get('buy') && bySlug.available !== false) {
+            setTimeout(function(){ buyNowFromDetail(); }, 400);
+          }
           return true;
         }
       }
@@ -7792,6 +7815,11 @@ as a personal collection quickly grew into something bigger: a curated platform 
       if (!shirt) return false;
       if (window.innerWidth >= 768) { dGoTo('shop'); openDetail(shirt.id, 'd'); }
       else { mGoTo('shop'); openDetail(shirt.id, 'm'); }
+      // from a product page: "Buy now" goes straight to checkout, "Add to cart" adds it
+      if (shirt.available !== false) {
+        if (params.get('buy')) setTimeout(function () { buyNowFromDetail(); }, 350);
+        else if (params.get('add')) setTimeout(function () { addToCart(shirt); }, 350);
+      }
       if (history.replaceState) history.replaceState({ shirt: shirt.id }, '', shirtPath(shirt));
       return true;
     } catch (e) { return false; }
@@ -7945,6 +7973,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       btn.style.opacity = soldOut ? '.5' : '';
       btn.style.cursor = soldOut ? 'not-allowed' : '';
       mSyncBuyBar(shirt);
+      ssSyncBuyNow(shirt);
       ssSoldCta(shirt, 'm');
       mGoTo('detail');
     } else {
@@ -7969,6 +7998,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       btn.disabled = soldOut || inCart;
       btn.style.opacity = soldOut ? '.5' : '';
       btn.style.cursor = soldOut ? 'not-allowed' : '';
+      ssSyncBuyNow(shirt);
       ssSoldCta(shirt, 'd');
       dGoTo('detail');
     }
@@ -8483,6 +8513,21 @@ as a personal collection quickly grew into something bigger: a curated platform 
     mSyncBuyBar();
     document.querySelectorAll('#m-detail-add-btn, #d-detail-add-btn').forEach(btn => {
       btn.textContent = 'Added to Cart ✓'; btn.disabled = true;
+    });
+  }
+
+  // Buy now: put the shirt in the cart (if it is not there yet) and go straight to checkout.
+  function buyNowFromDetail() {
+    if (!currentShirt || currentShirt.available === false) return;
+    if (!cart.some(function (c) { return c.id === currentShirt.id; })) addToCart(currentShirt);
+    if (window.innerWidth >= 768) { dGoTo('checkout'); } else { mGoTo('checkout'); }
+    buildCheckoutForms();
+  }
+  // Sold shirts have no buy buttons; everything else shows both.
+  function ssSyncBuyNow(shirt) {
+    var sold = shirt && shirt.available === false;
+    ['d-detail-buy-btn', 'm-buybar-buy'].forEach(function (id) {
+      var b = document.getElementById(id); if (b) b.style.display = sold ? 'none' : '';
     });
   }
 
