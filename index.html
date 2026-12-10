@@ -11274,6 +11274,21 @@ as a personal collection quickly grew into something bigger: a curated platform 
 </div>
 
 <script>
+  // ── WHATSAPP CHANNEL ──
+  // Paste the invite link of the Shirt Société WhatsApp Channel between the quotes
+  // (WhatsApp > Updates > Channels > + > Create channel > share link, looks like https://whatsapp.com/channel/...).
+  // While it is empty, the follow buttons stay hidden. No phone numbers are collected: people just follow the channel.
+  var SS_WHATSAPP_CHANNEL = '';
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!/^https:\/\/(www\.)?(whatsapp\.com\/channel\/|wa\.me\/channel\/)/i.test(SS_WHATSAPP_CHANNEL)) return;
+    var boxes = document.querySelectorAll('.ss-wa');
+    for (var i = 0; i < boxes.length; i++) {
+      var a = boxes[i].querySelector('[data-wa]');
+      if (a) a.href = SS_WHATSAPP_CHANNEL;
+      boxes[i].classList.add('on');
+    }
+  });
+
   // ── LIGHT / DARK THEME TOGGLE ──
   function applyThemeIcons(mode) {
     var dDark = document.getElementById('d-theme-icon-dark'), dLight = document.getElementById('d-theme-icon-light');
@@ -11291,21 +11306,6 @@ as a personal collection quickly grew into something bigger: a curated platform 
   }
   document.addEventListener('DOMContentLoaded', function() {
     applyThemeIcons(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
-  });
-
-  // ── WHATSAPP CHANNEL ──
-  // Paste the invite link of the Shirt Société WhatsApp Channel between the quotes
-  // (WhatsApp > Updates > Channels > + > Create channel > share link, looks like https://whatsapp.com/channel/...).
-  // While it is empty, the follow buttons stay hidden. No phone numbers are collected: people just follow the channel.
-  var SS_WHATSAPP_CHANNEL = '';
-  document.addEventListener('DOMContentLoaded', function () {
-    if (!/^https:\/\/(www\.)?(whatsapp\.com\/channel\/|wa\.me\/channel\/)/i.test(SS_WHATSAPP_CHANNEL)) return;
-    var boxes = document.querySelectorAll('.ss-wa');
-    for (var i = 0; i < boxes.length; i++) {
-      var a = boxes[i].querySelector('[data-wa]');
-      if (a) a.href = SS_WHATSAPP_CHANNEL;
-      boxes[i].classList.add('on');
-    }
   });
 
   // ── ARCHIVE SHIRT INQUIRY MODAL ──
