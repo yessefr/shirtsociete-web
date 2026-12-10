@@ -3511,7 +3511,12 @@
       name: 'Gacha Cultured \u00b7 First Contact', go: 'Tickets', href: 'https://cc001-firstcontact.eventsquare.store/',
       photo: '',
       takeover: { title: 'We\u2019re at Gacha Cultured, Genk',
-        body: 'Shirt Soci\u00e9t\u00e9 is at Gacha Cultured \u00b7 First Contact in Genk, Belgium today (Hangar 58, Bokrijk). Come find our stand and see the shirts in person.' } }
+        body: 'Shirt Soci\u00e9t\u00e9 is at Gacha Cultured \u00b7 First Contact in Genk, Belgium today (Hangar 58, Bokrijk). Come find our stand and see the shirts in person.' } },
+    { iso: '2027-01-30', city: 'Stuttgart', short: '30-01', long: '30 January 2027',
+      name: 'Vintage Fu\u00dfballb\u00f6rse', go: '@vintagefussball', href: 'https://www.instagram.com/vintagefussball/',
+      photo: '',
+      takeover: { title: 'We\u2019re at the Vintage Fu\u00dfballb\u00f6rse, Stuttgart',
+        body: 'Shirt Soci\u00e9t\u00e9 is at the Vintage Fu\u00dfballb\u00f6rse in Stuttgart, Germany today. Come find our stand and see the shirts in person.' } }
   ];
   var SS_FAIR_DAYS = {};
   SS_EVENTS.forEach(function (e) {
@@ -5001,7 +5006,7 @@
         <!-- Horizontal Timeline -->
         <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:16px">
           <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:500">Event Timeline</div>
-          <div style="font-size:12px;color:var(--text-muted)">2026</div>
+          <div style="font-size:12px;color:var(--text-muted)">2026 to 2027</div>
         </div>
         <div style="background:var(--surf-1);border:1px solid var(--surf-2);border-left:3px solid var(--gold);border-radius:2px;padding:20px 24px;margin-bottom:28px">
           <div onclick="var b=document.getElementById('vfb-body');var ic=document.getElementById('vfb-ic');var open=b.style.display!=='none';b.style.display=open?'none':'block';ic.style.transform=open?'rotate(0deg)':'rotate(45deg)';" style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer">
@@ -5024,9 +5029,9 @@
         </div>
 
         <div style="overflow-x:auto;padding-bottom:8px">
-          <div style="min-width:1240px">
+          <div style="min-width:1480px">
             <!-- Month labels -->
-                <div style="display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-bottom:8px;padding:0 4px">
+                <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-bottom:8px;padding:0 4px">
                   <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">February</div>
                   <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">May</div>
                   <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">June</div>
@@ -5035,12 +5040,13 @@
                   <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">October</div>
                   <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">November</div>
                   <div style="grid-column:span 2;text-align:center;font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-weight:600">December</div>
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">January 2027</div>
                 </div>
             <!-- Horizontal line -->
-            <div style="height:3px;background:linear-gradient(to right,#c8a950 74%,rgba(200,169,80,.18) 100%);border-radius:2px;margin:0 12px 0"></div>
+            <div style="height:3px;background:linear-gradient(to right,#c8a950 77%,rgba(200,169,80,.18) 100%);border-radius:2px;margin:0 12px 0"></div>
 
             <!-- Events row: every card opens its photos or details -->
-            <div style="display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:0;padding:0 4px">
+            <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:0;padding:0 4px">
 
               <div style="text-align:center">
                 <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
@@ -5132,6 +5138,18 @@
                   <div style="font-size:19px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Amsterdam</div>
                   <div style="font-size:13px;color:var(--text-muted)">Pop-up store</div>
                   <div class="ev-cue">View details &rsaquo;</div>
+                </div>
+              </div>
+
+              <div style="text-align:center">
+                <div class="ev-dot" style="width:14px;height:14px;margin-top:-8px"></div>
+                <div class="ev-card ev-link" data-ev-iso="2027-01-30" role="button" tabindex="0" onclick="window.open('https://www.instagram.com/vintagefussball/','_blank','noopener')" style="margin-top:12px">
+                  <div class="ev-badge b-next">Next fair</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px">30.01 · 🇩🇪</div>
+                  <div style="font-size:22px;font-weight:900;color:#f5f0e8;margin-bottom:6px">Stuttgart</div>
+                  <div style="font-size:13px;color:var(--text-muted)">Vintage Fußballbörse</div>
+                  <div class="ev-cnt" data-ev="next-count"></div>
+                  <div class="ev-cue">Follow the fair &rsaquo;</div>
                 </div>
               </div>
 
@@ -5556,6 +5574,14 @@ as a personal collection quickly grew into something bigger: a curated platform 
           <div style="font-size:17px;font-weight:700;color:#f5f0e8">Amsterdam</div>
           <div style="font-size:12px;color:var(--text-muted)">Pop-up store · Prinsengracht 234</div>
           <div class="ev-cue" style="margin-top:8px">View details &rsaquo;</div>
+        </div>
+        <div class="ev-card ev-m ev-link" data-ev-iso="2027-01-30" role="button" tabindex="0" onclick="window.open('https://www.instagram.com/vintagefussball/','_blank','noopener')">
+          <div class="ev-badge b-next">Next fair</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px">30.01.2027 · 🇩🇪</div>
+          <div style="font-size:17px;font-weight:700;color:#f5f0e8">Stuttgart</div>
+          <div style="font-size:12px;color:var(--text-muted)">Vintage Fußballbörse</div>
+          <div class="ev-cnt" data-ev="next-count"></div>
+          <div class="ev-cue" style="margin-top:8px">Follow the fair &rsaquo;</div>
         </div>
       </div>
 
