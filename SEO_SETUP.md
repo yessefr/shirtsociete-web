@@ -249,3 +249,23 @@ to the score. Nothing is emailed automatically; you decide who to contact.
 
 Set `status` to `matched` or `closed` in Supabase once a request is handled, so
 it drops out of the report.
+
+---
+
+## 9. Gevonden worden buiten de site (checklist voor Yesse)
+
+Controle van 10 december 2026: titels, beschrijvingen, canonical, hreflang (EN/DE), sitemap (176 URL's),
+robots.txt en de productschema's (Product, Offer, verzending, retour, breadcrumbs) staan goed. Verkochte
+shirts verwijzen bewust door naar `/sold-football-shirts/`. `size-guide.html` komt in de sitemap zodra de
+nachtelijke pull request "Ververs site-bestanden" is gemerged.
+
+Wat alleen jij kunt doen, in volgorde van effect:
+
+1. **Search Console**: domein verifiëren, `sitemap.xml` indienen (zie sectie 2). Zonder dit weet je niet wat Google ziet.
+2. **Merchant Center**: feed `products.xml` koppelen (sectie 3). Dit geeft gratis vermeldingen in Google Shopping en het tabblad Winkelen.
+3. **Bing Webmaster Tools** (bing.com/webmasters): "Importeer uit Google Search Console", één klik. Bing voedt ook DuckDuckGo en Ecosia.
+4. **Trustpilot**: elke koper na verzending om een review vragen (link: https://www.trustpilot.com/evaluate/shirtsociete.com). Sterren in Google komen alleen via Trustpilot zelf, niet via onze site.
+5. **Bio-links**: Instagram, TikTok, Pinterest en het WhatsApp-kanaal linken allemaal naar `https://shirtsociete.com/`. Pinterest-borden staan in `social/pinterest-boards.md`.
+6. **Pinterest**: bevestig het domein (Instellingen > Geclaimde accounts) en koppel `pinterest.xml` als productcatalogus.
+7. **Vermeldingen op andere sites**: Kick Off Vintage, voetbalshirt-forums, Reddit (r/footballshirts) en beursorganisaties (Gacha Cultured, Vintage Fußballbörse) mogen naar je site linken. Eerlijke vermeldingen, geen gekochte links.
+8. **Google Bedrijfsprofiel**: alleen zinvol met een openbaar adres. Voor een webshop zonder winkel kan het niet; de pop-up in Amsterdam is een tijdelijke locatie.
