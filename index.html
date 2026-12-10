@@ -3964,6 +3964,7 @@
       </div>
       <div id="m-drop-email-confirm" style="display:none;font-size:13px;color:var(--gold);padding:10px 0">You're on the list. You'll see the next collection first.</div>
       <p style="font-size:10.5px;color:rgba(var(--on-photo-rgb),.65);margin-top:14px">Only when a new collection goes live. No discounts.</p>
+      <p class="ss-wa-line" style="display:none;font-size:11.5px;margin-top:10px;"><a data-wa href="#" target="_blank" rel="noopener" style="color:#c8a950;text-decoration:underline;text-underline-offset:3px">Prefer WhatsApp? Follow our channel</a></p>
     </div>
   </section>
 </div>
@@ -4654,6 +4655,7 @@
     </div>
     <div id="drop-email-confirm" style="display:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--gold);padding:12px 0">You're on the list. You'll see the next collection first.</div>
     <p style="font-size:11px;color:rgba(var(--on-photo-rgb),.65);margin-top:16px;line-height:1.6">Only when a new collection goes live. No discounts.</p>
+    <p class="ss-wa-line" style="display:none;font-size:12px;margin-top:10px;text-align:center;"><a data-wa href="#" target="_blank" rel="noopener" style="color:#c8a950;text-decoration:underline;text-underline-offset:3px">Prefer WhatsApp? Follow our channel</a></p>
   </div>
 </section>
 
@@ -11243,6 +11245,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       <div id="da-confirm" class="da-confirm" style="display:none">You&rsquo;re on the list. You&rsquo;ll see the next collection first.</div>
 
       <p class="da-fine">Only when a new collection goes live. No discounts.</p>
+      <p class="ss-wa-line" style="display:none;font-size:11.5px;margin:10px 0 0;"><a data-wa href="#" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;text-underline-offset:3px">Prefer WhatsApp? Follow our channel</a></p>
     </div>
   </div>
 </div>
@@ -11311,7 +11314,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
   // Paste the invite link of the Shirt Société WhatsApp Channel between the quotes
   // (WhatsApp > Updates > Channels > + > Create channel > share link, looks like https://whatsapp.com/channel/...).
   // While it is empty, the follow buttons stay hidden. No phone numbers are collected: people just follow the channel.
-  var SS_WHATSAPP_CHANNEL = '';
+  var SS_WHATSAPP_CHANNEL = 'https://whatsapp.com/channel/0029VbDqbl2LCoX3kAeh7j2M';
   document.addEventListener('DOMContentLoaded', function () {
     if (!/^https:\/\/(www\.)?(whatsapp\.com\/channel\/|wa\.me\/channel\/)/i.test(SS_WHATSAPP_CHANNEL)) return;
     var boxes = document.querySelectorAll('.ss-wa');
@@ -11319,6 +11322,12 @@ as a personal collection quickly grew into something bigger: a curated platform 
       var a = boxes[i].querySelector('[data-wa]');
       if (a) a.href = SS_WHATSAPP_CHANNEL;
       boxes[i].classList.add('on');
+    }
+    var lines = document.querySelectorAll('.ss-wa-line');
+    for (var j = 0; j < lines.length; j++) {
+      var b = lines[j].querySelector('[data-wa]');
+      if (b) b.href = SS_WHATSAPP_CHANNEL;
+      lines[j].style.display = '';
     }
   });
 
