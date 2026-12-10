@@ -21,7 +21,7 @@ Dit bestand lezen alle agents eerst. Het project is **Shirt Société** (shirtso
 - JavaScript: elk `<script>` (zonder `ld+json`) moet syntactisch kloppen (`node --check`).
 - HTML: aantal `<div` en `</div>` moet gelijk zijn in het gewijzigde bestand.
 - Houd mobiel (smal scherm) en laptop beide in de gaten, en light en dark mode.
-- Staat er een kaart of pagina met teksten over beurzen? Controleer data: Leipzig (04-10-2026), STANDS Hamburg (26-09-2026) en Essen (14-11-2026) zijn geweest; volgende is **Gacha Cultured, Genk (België), 13-12-2026**, daarna de **pop-up in Amsterdam, 26-29 december 2026** (Prinsengracht 234). De datums staan in `SS_EVENTS` in `index.html`.
+- Staat er een kaart of pagina met teksten over beurzen? Controleer data: Leipzig (04-10-2026), STANDS Hamburg (26-09-2026) en Essen (14-11-2026) zijn geweest; volgende is **Gacha Cultured, Genk (België), 13-12-2026**, daarna de **pop-up in Amsterdam, 26-29 december 2026** (Prinsengracht 234), daarna de **Vintage Fußballbörse in Stuttgart, 30-01-2027**. De datums staan in `SS_EVENTS` in `index.html`.
 
 ## Wie doet wat (agents)
 | Agent | Taak | Voorstel |
