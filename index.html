@@ -1692,6 +1692,19 @@
     /* everything sits low, so the clip has the whole upper two thirds */
     .m-hero.has-video { justify-content: center; padding-bottom: 66px; }
 
+    /* Phone hero as a still poster: the photo fills the screen, the words sit low
+       on a clean gradient so the picture stays clear above them. */
+    @media (max-width: 767px) {
+      .m-hero { min-height: calc(100vh - 58px); min-height: calc(100svh - 58px); justify-content: flex-end; padding-bottom: 74px; }
+      .m-hero-bg { animation: none; background-position: center 22%; }
+      .m-hero-bg::after {
+        background: linear-gradient(180deg, rgba(10,9,5,.5) 0%, rgba(10,9,5,.08) 22%, rgba(10,9,5,0) 40%, rgba(10,9,5,.38) 62%, rgba(10,9,5,.94) 100%);
+      }
+      .m-hero .m-hero-eyebrow, .m-hero .m-hero-rule { display: none; }
+      .m-hero .m-hero-title { text-shadow: 0 2px 16px rgba(0,0,0,.45); }
+      .m-hero .m-hero-sub { color: rgba(245,240,232,.9); text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+    }
+
       .m-hero-eyebrow {
         font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold);
         margin-bottom: 20px; font-weight: 500;
@@ -3904,17 +3917,7 @@
     <div class="news-grid"></div>
   </section>
 
-  <section class="ss-reels-sec m-block-alt" id="m-reels-sec" style="display:none">
-    <div class="ss-reels-head">
-      <div>
-        <div class="ss-reels-eyebrow">@shirtsociete</div>
-        <h2 class="ss-reels-title">The shirts, on film</h2>
-        <p class="ss-reels-sub">Close-ups of the details a photograph flattens: the weave, the flock printing, the wear.</p>
-      </div>
-      <a href="https://www.instagram.com/shirtsociete/" target="_blank" rel="noopener" style="flex-shrink:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(200,169,80,.35);padding-bottom:3px">Follow on Instagram</a>
-    </div>
-    <div class="ss-reels-row" id="m-reels-row"></div>
-  </section>
+  <!-- phone: no autoplaying reels on the home page, the photo up front is the point -->
 
 
 
@@ -6062,7 +6065,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
     if (!reels || !reels.length) return;
     var r = reels[0];   // the first reel of "The shirts, on film" below = the newest one on Instagram
     var calm = false; try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    ['d-highlights', 'm-highlights'].forEach(function (id) {
+    ['d-highlights'].forEach(function (id) {   // phone shows no autoplaying reel
       var sec = document.getElementById(id); if (!sec) return;
       var box = sec.querySelector('.hl-grid');
       var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -11602,8 +11605,10 @@ as a personal collection quickly grew into something bigger: a curated platform 
 
     Keep each clip under about 8 seconds and 3 MB.                          */
 var SS_MOBILE_HERO_VIDEOS = [];   // fallback only; upload clips in the admin instead
+var SS_MOBILE_HERO_VIDEO_ON = false;   // the phone hero is a still photo; set to true to bring the moving clips back
 
 (function () {
+  if (!SS_MOBILE_HERO_VIDEO_ON) return;
   // The clips now come from the admin (Site Photos → "Phone hero videos").
   // Wait for that list (max 4 s); the list above is only a fallback.
   // A cached list from the last visit starts the clip straight away; only the
@@ -12276,7 +12281,6 @@ var SS_BEHOLD_JSON_FEED = '';   // optional fallback, leave empty if unused
       window.ssReelsData = reels; window.ssOpenReel = openReel;
       try { ssHlRender(); } catch (e) {}
       renderReels('d-reels-row', reels);
-      renderReels('m-reels-row', reels);
     }
     return norm.followers !== null || (norm.reels && norm.reels.length > 0);
   }
