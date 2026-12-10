@@ -44,6 +44,6 @@ Eerst de boards aanmaken met EXACT de namen uit de tabel, anders landt een pin n
 2. **Alle andere shirts hebben 3 tot 11 foto's.** Zorg dat bij elk shirt minimaal: voorkant, achterkant, label, badge/sponsor en een slijtage- of detailfoto zit. Zo kunnen losse pins (achterkant, details) later worden gemaakt zonder opnieuw te fotograferen.
 3. **Verticale foto's (2:3, bijv. 1000 × 1500 px)** presteren het best op Pinterest. Fotografeer of snijd per shirt minstens één verticale foto voor de beste 10 shirts (Bayern, match worn, de mooiste jaren-90-shirts).
 4. **Educatieve foto's voor boards 6 en 7:** een rij binnenlabels (verschillende merken/jaren), een close-up van wastekst, van stiknaden en van badge-achterkant. Zonder merknaam-claims over echtheid; toon alleen wat je ziet.
-5. **Beursfoto's** (Leipzig, Hamburg STANDS, volgende: Essen 14-11-2026): een foto van je stand met shirts erop werkt goed voor board 1.
+5. **Beursfoto's** (Leipzig, Hamburg STANDS, volgende: Genk 13-12-2026, daarna de pop-up in Amsterdam 26-29-12-2026): een foto van je stand met shirts erop werkt goed voor board 1.
 
 Voeg foto's toe in de admin bij het shirt (niet in Pinterest): dan loopt alles automatisch door naar site, feed en pins.
