@@ -1,0 +1,45 @@
+# Dagelijkse betaalcontrole: draait scripts/betaalcontrole.js (geen echte betaling, geen order).
+# Bij een fout opent of werkt deze Action EEN issue "Betaalcontrole (automatisch)" bij; wordt het weer
+# goed, dan sluit hij het issue. Schrijft nooit naar main.
+name: Betaalcontrole
+
+on:
+  schedule:
+    - cron: '27 6 * * *'          # elke ochtend, ongeveer 07:27 Nederlandse tijd
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Betaalcontrole
+        id: check
+        run: |
+          set +e
+          node scripts/betaalcontrole.js | tee uitslag.txt
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Issue bijwerken
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Betaalcontrole (automatisch)"
+          NUM=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number')
+          if [ "${{ steps.check.outputs.code }}" != "0" ]; then
+            { echo "De betaalcontrole van $(date -u +%F) heeft een fout gevonden. Er is niets gewijzigd en er is geen betaling gedaan."; echo; echo '```'; cat uitslag.txt; echo '```'; echo; echo "Bron: .github/workflows/betaalcontrole.yml"; } > body.md
+            if [ -n "$NUM" ]; then gh issue comment "$NUM" --body-file body.md; else gh issue create --title "$TITLE" --body-file body.md; fi
+            exit 1
+          elif [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "Weer in orde op $(date -u +%F). Issue gesloten."
+            gh issue close "$NUM"
+          fi
