@@ -1129,7 +1129,8 @@
     /* Trustpilot: two plain links always work; the live TrustBox widget is added on top when allowed */
     .ss-tp { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--surf-2); }
     .ss-tp-box { flex: 1 1 260px; min-width: 220px; min-height: 24px; display: flex; align-items: center; }
-    .ss-tp-box > a { font-size: 12px; letter-spacing: .4px; color: var(--text-muted-2); text-decoration: none; }
+    .ss-tp-box a { font-size: 12px; letter-spacing: .4px; color: var(--text-muted-2); text-decoration: none; }
+    .ss-tp-box a:hover { color: var(--gold); }
     .ss-tp-links { display: flex; gap: 10px; flex-wrap: wrap; }
     .ss-tp-links a {
       font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; text-decoration: none;
@@ -3463,6 +3464,29 @@
       .news-t { font-size: 15px; }
     }
     @media (min-width: 768px) and (max-width: 1100px) { .sx-dark-grid { grid-template-columns: 1fr; gap: 28px; } .news-grid { grid-template-columns: repeat(2, 1fr); } .hl-grid { grid-template-columns: 240px minmax(0, 1fr); gap: 32px; } .sx { padding: 56px 32px; } }
+
+    /* ─── BUTTONS: one rounded style across the site ───
+       Fully rounded ends, the same gold, letter-spaced capitals and soft lift on hover.
+       Kept in one block at the end so every button follows it; change --btn-r to adjust all at once. */
+    :root { --btn-r: 999px; }
+    .btn-primary, .cin-cta, #cin-btns a, .m-hero-alt, .foot-drop-btn, .ss-wa-btn, .ss-tp-links a,
+    .detail-add-btn, .cart-checkout-btn, .ss-sold-cta, .pay-btn, .m-buybar button, .m-sheet-actions button,
+    .m-sheet-apply, .m-sheet-clear, .contact-cta, .prof-save, .da-btn, .sx-btn, .ss-popup .sp-btn, .sp-btn,
+    .ss-next-fair .nf-cta, .filter-btn, .m-filter-btn, .m-chip, .m-chip2, .ss-chip, .pay-chip, .ss-reel-lb-btn,
+    .ss-acct button, .m-newin-all, .m-band-link, .sa-ghost,
+    button[style*="border-radius:2px"], button[style*="border-radius: 2px"],
+    button[style*="border-radius:3px"], button[style*="border-radius: 3px"],
+    button[style*="border-radius:4px"], button[style*="border-radius: 4px"],
+    a[style*="border-radius:2px"], a[style*="border-radius: 2px"] { border-radius: var(--btn-r) !important; }
+    .btn-primary, .foot-drop-btn, .detail-add-btn, .cart-checkout-btn, .da-btn, .pay-btn, .contact-cta, .prof-save,
+    .m-sheet-apply, .sx-btn, .ss-next-fair .nf-cta {
+      transition: background .2s, transform .15s, box-shadow .2s;
+    }
+    .btn-primary:hover, .foot-drop-btn:hover, .detail-add-btn:hover, .cart-checkout-btn:hover, .da-btn:hover,
+    .contact-cta:hover, .prof-save:hover, .m-sheet-apply:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(200,169,80,.28); }
+    .btn-primary:active, .detail-add-btn:active, .cart-checkout-btn:active, .da-btn:active, .pay-btn:active { transform: scale(.98); box-shadow: none; }
+    /* text fields that sit next to a rounded button get the same shape, so a row reads as one piece */
+    .da-input:not(.da-input-sm), #m-drop-email-input, #drop-email-input { border-radius: 999px !important; padding-left: 22px; padding-right: 22px; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
