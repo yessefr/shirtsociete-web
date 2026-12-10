@@ -4504,7 +4504,7 @@
       "@context": "https://schema.org/", "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://shirtsociete.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Shop", "item": "https://shirtsociete.com/?p=shop" },
+        { "@type": "ListItem", "position": 2, "name": "Shop", "item": "https://shirtsociete.com/collections/" },
         { "@type": "ListItem", "position": 3, "name": name, "item": url }
       ]
     }];
@@ -4591,7 +4591,7 @@
       if (!items.length) return;
       var url = base + '/collections/' + c.slug + '/';
       var avail = items.filter(function(s) { return s.available !== false; });
-      var body = '<div class="crumb"><a href="/">Home</a> / <a href="/?p=shop">Shop</a> / ' + htmlEscape(c.name) + '</div>'
+      var body = '<div class="crumb"><a href="/">Home</a> / <a href="/collections/">Shop</a> / ' + htmlEscape(c.name) + '</div>'
         + '<div class="eyebrow">Collection</div>'
         + '<h1>' + c.h1 + '</h1>'
         + '<p class="intro">' + c.intro + '</p>'
@@ -4668,7 +4668,7 @@
         var intro = String(customIntro).trim() || ('Vintage and match worn ' + name + ' shirts, each one a single piece with its own '
           + 'documented history. Every shirt is checked on labels, stitching and badges before it is listed.');
 
-        var body = '<div class="crumb"><a href="/">Home</a> / <a href="/?p=shop">Shop</a> / ' + htmlEscape(name) + '</div>'
+        var body = '<div class="crumb"><a href="/">Home</a> / <a href="/collections/">Shop</a> / ' + htmlEscape(name) + '</div>'
           + '<div class="eyebrow">' + label + '</div>'
           + '<h1>' + htmlEscape(name) + ' Vintage &amp; Match Worn Shirts</h1>'
           + '<p class="intro">' + htmlEscape(intro) + '</p>'
@@ -6104,7 +6104,7 @@
       "@context": "https://schema.org/", "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": base + "/" },
-        { "@type": "ListItem", "position": 2, "name": "Shop", "item": base + "/?p=shop" },
+        { "@type": "ListItem", "position": 2, "name": "Shop", "item": base + "/collections/" },
         { "@type": "ListItem", "position": 3, "name": s.title || '', "item": url }
       ]
     };
@@ -6239,7 +6239,7 @@
       )
 
       + '<div class="wrap">\n'
-      + '  <div class="crumb"><a href="/">Home</a> / <a href="/?p=shop">Shop</a> / ' + htmlEscape(s.title) + '</div>\n'
+      + '  <div class="crumb"><a href="/">Home</a> / <a href="/collections/">Shop</a> / ' + htmlEscape(s.title) + '</div>\n'
       + '  <div class="detail">\n'
       /* left: photos */
       + '    <div>' + (galleryHtml ? '<div class="gallery">' + galleryHtml + '</div>' : '') + '</div>\n'
