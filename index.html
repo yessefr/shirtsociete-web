@@ -1555,6 +1555,24 @@
     .pay-btn:hover { background: var(--gold-light); }
     .pay-btn:disabled { background: var(--line-soft); color: var(--text-muted); cursor: not-allowed; }
 
+
+    /* ─── RECENTLY VIEWED + SOLD CTA ─── */
+    .ss-recent { margin: 40px 0 8px; padding: 0 48px; }
+    .ss-recent[hidden] { display: none; }
+    .ss-recent h3 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin: 0 0 14px; font-weight: 500; }
+    .ss-recent-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+    .ss-recent-card { flex: 0 0 150px; scroll-snap-align: start; cursor: pointer; }
+    .ss-recent-card .rimg { aspect-ratio: 4/5; background: var(--surf-2); overflow: hidden; border-radius: 2px; }
+    .ss-recent-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ss-recent-card .rt { font-size: 12px; line-height: 1.35; color: var(--white); margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ss-recent-card .rp { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .ss-recent-card.is-sold .rimg { opacity: .55; }
+    #screen-shop .ss-recent { padding: 0 16px; margin: 28px 0 24px; }
+    .ss-sold-cta { display: block; text-align: center; margin-top: 12px; padding: 13px 16px; border: 1px solid var(--gold); border-radius: 2px; color: var(--gold);
+      font-size: 12px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; }
+    .ss-sold-cta[hidden] { display: none; }
+    .ss-size-link { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+
     /* ─── PROFILE ─── */
     .profile-wrap { padding: 48px; max-width: 600px; }
     .profile-header { margin-bottom: 32px; }
@@ -3653,6 +3671,7 @@
     <a href="/collections/">Collections</a>
     <a href="/sell-your-shirt.html">Sell your shirt</a>
     <a href="/want-list.html">Want list</a>
+    <a href="/size-guide.html">Size guide</a>
     <a href="/faq.html">FAQ</a>
     <a href="/?p=wishlist" onclick="mMenuGo(function(){mGoTo('wishlist')});return false;">Saved shirts</a>
     <button type="button" onclick="mMenuGo(function(){mGoTo('shop');setTimeout(function(){var i=document.getElementById('m-search-input');if(i)i.focus();},80)})">Search</button>
@@ -3953,6 +3972,7 @@
   </div>
 
   <div id="m-shirt-grid" class="m-shirt-grid"><div class="loading" style="grid-column:1/-1">Loading...</div></div>
+  <div class="ss-recent" id="m-recent" hidden></div>
 </div>
 
 <!-- MOBILE DETAIL -->
@@ -3985,6 +4005,7 @@
     <div id="m-detail-measurements" style="margin-bottom:24px"></div>
     <!-- the in-page button stays for the flow of the page, but the real one
          is the pinned bar below, which is always within thumb reach -->    <button id="m-detail-add-btn" style="width:100%;padding:16px;background: var(--gold-bg, var(--gold));color:var(--ink);border:none;border-radius:2px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;letter-spacing:1px;text-transform:uppercase" onclick="addToCartFromDetail()">Add to Cart</button>
+    <a class="ss-sold-cta" id="m-sold-cta" href="/want-list.html" hidden>Tell me when a similar shirt arrives</a>
   </div>
 
   <!-- ── PINNED BUY BAR ──
@@ -4656,6 +4677,7 @@
       <div id="d-result-count" style="padding:16px 48px 0;font-size:12px;letter-spacing:.5px;color:var(--text-muted)"></div>
       <div id="d-shirt-grid" class="shirt-grid"><div class="loading" style="grid-column:1/-1">Loading collection...</div></div>
       <div id="d-pagination"></div>
+      <div class="ss-recent" id="d-recent" hidden></div>
     </div>
 
     <!-- DETAIL -->
@@ -4688,6 +4710,7 @@
           <p id="d-detail-desc" class="detail-desc"></p>
           <div id="d-detail-measurements"></div>
           <button id="d-detail-add-btn" class="detail-add-btn" onclick="addToCartFromDetail()">Add to Cart</button>
+          <a class="ss-sold-cta" id="d-sold-cta" href="/want-list.html" hidden>Tell me when a similar shirt arrives</a>
 
           <!-- expandable info -->
           <div class="detail-accordion">
@@ -5311,6 +5334,7 @@
           <a href="/journal/">Journal</a>
           <a href="/sell-your-shirt.html">Sell your shirt</a>
           <a href="/want-list.html">Want list</a>
+          <a href="/size-guide.html">Size guide</a>
         </div>
         <div class="foot-col">
           <div class="foot-head">Categories</div>
@@ -5679,6 +5703,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       <a href="/journal/">Journal</a>
       <a href="/sell-your-shirt.html">Sell your shirt</a>
       <a href="/want-list.html">Want list</a>
+      <a href="/size-guide.html">Size guide</a>
       <a href="/faq.html">FAQ</a>
     </div>
 
@@ -5879,6 +5904,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       });
       allShirts = await res.json();
       renderAll();
+      try { ssRenderRecent(); } catch (e) { console.error(e); }
       try { ssRenderOnPitch(); } catch (e) { console.error(e); }
       setTimeout(initScrollAnimations, 100);
     } catch (err) {
@@ -7730,10 +7756,59 @@ as a personal collection quickly grew into something bigger: a curated platform 
   }
   document.addEventListener('DOMContentLoaded', ssTrackPurchaseOnReturn);
 
+
+  // ── RECENTLY VIEWED (stored in this browser only) ──
+  var SS_RECENT_KEY = 'ss_recent', SS_RECENT_MAX = 8;
+  function ssRecentGet() {
+    try { var a = JSON.parse(localStorage.getItem(SS_RECENT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function ssRecentAdd(id) {
+    try {
+      var a = ssRecentGet().filter(function (x) { return x !== id; });
+      a.unshift(id);
+      localStorage.setItem(SS_RECENT_KEY, JSON.stringify(a.slice(0, SS_RECENT_MAX)));
+    } catch (e) {}
+  }
+  function ssRenderRecent() {
+    var ids = ssRecentGet();
+    var pool = (typeof allShirts !== 'undefined' && allShirts) ? allShirts : [];
+    var items = ids.map(function (id) { return pool.find(function (s) { return s.id === id; }); }).filter(Boolean);
+    ['d', 'm'].forEach(function (c) {
+      var box = document.getElementById(c + '-recent');
+      if (!box) return;
+      if (!items.length) { box.hidden = true; box.innerHTML = ''; return; }
+      box.innerHTML = '<h3>Recently viewed</h3><div class="ss-recent-row">' + items.map(function (s) {
+        var img = '';
+        try { img = getThumb(s, 400); } catch (e) { img = (s.images && s.images[0]) || ''; }
+        var sold = s.available === false;
+        var t = String(s.title || '').replace(/</g, '&lt;');
+        return '<div class="ss-recent-card' + (sold ? ' is-sold' : '') + '" onclick="openDetail(\'' + String(s.id).replace(/'/g, '') + '\',\'' + c + '\')">'
+          + '<div class="rimg">' + (img ? '<img src="' + img + '" alt="' + t + '" loading="lazy">' : '') + '</div>'
+          + '<div class="rt">' + t + '</div>'
+          + '<div class="rp">' + (sold ? 'Sold' : '&euro;' + (parseFloat(s.price) || 0).toFixed(0)) + '</div></div>';
+      }).join('') + '</div>';
+      box.hidden = false;
+    });
+  }
+  // Link from a sold shirt to the want list, with club, season and size filled in.
+  function ssSoldCta(shirt, ctx) {
+    var a = document.getElementById(ctx + '-sold-cta');
+    if (!a) return;
+    if (!shirt || shirt.available !== false) { a.hidden = true; return; }
+    var q = [];
+    if (shirt.club) q.push('club=' + encodeURIComponent(shirt.club));
+    if (shirt.season) q.push('season=' + encodeURIComponent(shirt.season));
+    if (shirt.size) q.push('size=' + encodeURIComponent(shirt.size));
+    q.push('similar=' + encodeURIComponent(shirt.title || ''));
+    a.href = '/want-list.html?' + q.join('&');
+    a.hidden = false;
+  }
+
   function openDetail(id, ctx) {
     const shirt = allShirts.find(s => s.id === id);
     if (!shirt) return;
     currentShirt = shirt;
+    ssRecentAdd(shirt.id);
     const images = ssGalleryImages(shirt);
     injectProductSchema(shirt, images);
     pushShirtUrl(shirt);
@@ -7761,6 +7836,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       btn.style.opacity = soldOut ? '.5' : '';
       btn.style.cursor = soldOut ? 'not-allowed' : '';
       mSyncBuyBar(shirt);
+      ssSoldCta(shirt, 'm');
       mGoTo('detail');
     } else {
       currentImages = images;
@@ -7784,6 +7860,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       btn.disabled = soldOut || inCart;
       btn.style.opacity = soldOut ? '.5' : '';
       btn.style.cursor = soldOut ? 'not-allowed' : '';
+      ssSoldCta(shirt, 'd');
       dGoTo('detail');
     }
   }
@@ -7979,7 +8056,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       +     '<div style="display:flex;flex-direction:column;gap:10px">'
       +       '<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);min-width:56px">Length</span><span style="font-size:17px;font-weight:600;color:var(--cream)">' + lTxt + '</span></div>'
       +       '<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);min-width:56px">Width</span><span style="font-size:17px;font-weight:600;color:var(--cream)">' + wTxt + '</span></div>'
-      +       '<div style="font-size:11px;color:var(--text-muted-2);line-height:1.5;max-width:230px">Laid flat, measured shoulder to hem (length) and pit to pit (width).</div>'
+      +       '<div style="font-size:11px;color:var(--text-muted-2);line-height:1.5;max-width:230px">Laid flat, measured shoulder to hem (length) and pit to pit (width). <a class="ss-size-link" href="/size-guide.html">How to measure and compare</a></div>'
       +     '</div>'
       +   '</div>'
       + '</div>';
@@ -8673,6 +8750,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
     if (screen === 'shop' && typeof ssMaybeShowCookies === 'function') ssMaybeShowCookies();
     if (screen === 'shop' && typeof setShopMeta === 'function') setShopMeta();
     if (screen === 'shop' && typeof ssShopBannerRefresh === 'function') ssShopBannerRefresh();
+    if (screen === 'shop' && typeof ssRenderRecent === 'function') { try { ssRenderRecent(); } catch (e) {} }
     if (screen === 'home' && typeof restoreDefaultMeta === 'function') restoreDefaultMeta();
     if (screen === 'cart') renderMobileCart();
     if (screen === 'checkout') buildCheckoutForms();
@@ -8795,6 +8873,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       ssTrack('view_cart', { currency: 'EUR', value: ssCartValue(cart), items: cart.map(function(c) { return ssItem(c); }) });
     }
     if (screen === 'checkout') buildCheckoutForms();
+    if (screen === 'shop') { try { ssRenderRecent(); } catch (e) {} }
     if (screen === 'wishlist') renderWishlist();
     if (screen === 'profile') initProfile();
     if (screen === 'archive') renderArchive();
