@@ -1555,6 +1555,24 @@
     .pay-btn:hover { background: var(--gold-light); }
     .pay-btn:disabled { background: var(--line-soft); color: var(--text-muted); cursor: not-allowed; }
 
+
+    /* ─── PAY BLOCK (express buttons + main button) ─── */
+    .pay-block { margin-top: 18px; }
+    .pay-x-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pay-x { flex: 1 1 0; min-width: 110px; height: 50px; border-radius: 999px; cursor: pointer; background: #fff; color: #1b1b1b;
+      border: 1px solid rgba(0,0,0,.18); box-shadow: 0 1px 2px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: .2px; transition: transform .15s, box-shadow .2s; padding: 0 14px; }
+    .pay-x:hover { box-shadow: 0 4px 14px rgba(0,0,0,.22); transform: translateY(-1px); }
+    .pay-x:active { transform: none; }
+    .pay-x[hidden] { display: none; }
+    .pay-x:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .pay-x-ideal { font-weight: 800; letter-spacing: -.2px; }
+    .pay-x-ideal::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: #cc0066; margin-right: 8px; vertical-align: 1px; }
+    .pay-x-apple { -webkit-appearance: -apple-pay-button; appearance: -apple-pay-button; -apple-pay-button-type: buy; -apple-pay-button-style: white-outline; border-radius: 999px; }
+    .pay-or { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; font-size: 11px; letter-spacing: .5px; color: var(--text-muted); text-transform: uppercase; }
+    .pay-or::before, .pay-or::after { content: ''; flex: 1; height: 1px; background: var(--line-soft); }
+    .pay-note { margin-top: 12px; text-align: center; font-size: 11px; line-height: 1.5; color: var(--text-muted); }
+
     /* ─── PROFILE ─── */
     .profile-wrap { padding: 48px; max-width: 600px; }
     .profile-header { margin-bottom: 32px; }
@@ -4017,16 +4035,19 @@
     <div class="mco-sub">Enter your address to continue</div>
     <div id="m-checkout-form"></div>
     <div id="m-checkout-summary" class="mco-summary"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-      <span class="payment-method">iDEAL</span>
-      <span class="payment-method">Credit Card</span>
-      <span class="payment-method">Apple Pay</span>
-      <span class="payment-method">Google Pay</span>
+    <div class="pay-block" id="m-pay-block">
+      <div class="pay-x-row" id="m-pay-x-row">
+        <button type="button" class="pay-x" id="m-pay-ideal" onclick="submitPayment('m','ideal')" aria-label="Pay with iDEAL"><span class="pay-x-ideal">iDEAL</span></button>
+        <button type="button" class="pay-x pay-x-apple" id="m-pay-apple" onclick="submitPayment('m','applepay')" aria-label="Pay with Apple Pay" hidden></button>
+        <button type="button" class="pay-x" id="m-pay-google" onclick="submitPayment('m','googlepay')" aria-label="Pay with Google Pay" hidden><span class="pay-x-gpay">Google Pay</span></button>
+      </div>
+      <div class="pay-or"><span>or pay with card or another method</span></div>
+      <button class="pay-btn" id="m-pay-btn" onclick="submitPayment('m')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Pay securely
+      </button>
+      <div class="pay-note">Secure payment via Mollie. iDEAL, cards, Apple Pay and Google Pay.</div>
     </div>
-    <button class="pay-btn" id="m-pay-btn" onclick="submitPayment('m')">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-      Pay with Mollie
-    </button>
   </div>
 </div>
 
@@ -4746,16 +4767,19 @@
           </div>
           <div>
             <div class="order-summary" id="d-order-summary"></div>
-            <div class="payment-methods" style="margin-top:16px">
-              <span class="payment-method">iDEAL</span>
-              <span class="payment-method">Credit Card</span>
-              <span class="payment-method">Apple Pay</span>
-              <span class="payment-method">Google Pay</span>
-            </div>
-            <button class="pay-btn" id="d-pay-btn" onclick="submitPayment('d')">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-              Pay with Mollie
-            </button>
+            <div class="pay-block" id="d-pay-block" style="margin-top:16px">
+      <div class="pay-x-row" id="d-pay-x-row">
+        <button type="button" class="pay-x" id="d-pay-ideal" onclick="submitPayment('d','ideal')" aria-label="Pay with iDEAL"><span class="pay-x-ideal">iDEAL</span></button>
+        <button type="button" class="pay-x pay-x-apple" id="d-pay-apple" onclick="submitPayment('d','applepay')" aria-label="Pay with Apple Pay" hidden></button>
+        <button type="button" class="pay-x" id="d-pay-google" onclick="submitPayment('d','googlepay')" aria-label="Pay with Google Pay" hidden><span class="pay-x-gpay">Google Pay</span></button>
+      </div>
+      <div class="pay-or"><span>or pay with card or another method</span></div>
+      <button class="pay-btn" id="d-pay-btn" onclick="submitPayment('d')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Pay securely
+      </button>
+      <div class="pay-note">Secure payment via Mollie. iDEAL, cards, Apple Pay and Google Pay.</div>
+    </div>
           </div>
         </div>
       </div>
@@ -8471,6 +8495,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
   `;
 
   function buildCheckoutForms() {
+    if (typeof ssPayButtonsInit === 'function') ssPayButtonsInit();
     document.getElementById('m-checkout-form').innerHTML = checkoutFormHTML;
     document.getElementById('d-checkout-form').innerHTML = checkoutFormHTML;
     renderCheckoutSummary();
@@ -8577,7 +8602,23 @@ as a personal collection quickly grew into something bigger: a curated platform 
     return document.getElementById(id);
   }
 
-  async function submitPayment(ctx) {
+  // Express buttons: show only what this device can use. Apple Pay only where
+  // Safari reports it can pay; Google Pay only in Chrome-based browsers.
+  function ssPayButtonsInit() {
+    var apple = false;
+    try { apple = !!(window.ApplePaySession && window.ApplePaySession.canMakePayments()); } catch (e) {}
+    var ua = navigator.userAgent || '';
+    var google = /Chrome|CriOS|Android/.test(ua) && !/Edg\/|OPR\//.test(ua);
+    ['m', 'd'].forEach(function (c) {
+      var a = document.getElementById(c + '-pay-apple'), g = document.getElementById(c + '-pay-google');
+      if (a) a.hidden = !apple;
+      if (g) g.hidden = !google;
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ssPayButtonsInit); else ssPayButtonsInit();
+  var SS_PAY_METHODS = ['ideal', 'applepay', 'googlepay'];
+
+  async function submitPayment(ctx, method) {
     const fields = ['f-first','f-last','f-email','f-phone','f-street','f-housenr','f-postal','f-city','f-country'];
     let valid = true;
     fields.forEach(id => {
@@ -8589,9 +8630,12 @@ as a personal collection quickly grew into something bigger: a curated platform 
     if (!valid) { showToast('Please fill in all required fields'); return; }
     if (!cart.length) { showToast('Your cart is empty'); return; }
 
-    const btnId = ctx === 'm' ? 'm-pay-btn' : 'd-pay-btn';
-    const btn = document.getElementById(btnId);
-    btn.disabled = true; btn.innerHTML = 'Processing...';
+    method = SS_PAY_METHODS.indexOf(method) >= 0 ? method : null;
+    const payBtns = Array.prototype.slice.call(document.querySelectorAll('#' + ctx + '-pay-block button'));
+    const btn = document.getElementById(ctx === 'm' ? 'm-pay-btn' : 'd-pay-btn');
+    const btnHtml = btn.innerHTML;
+    payBtns.forEach(function (b) { b.disabled = true; });
+    btn.innerHTML = 'Processing...';
 
     ssTrack('begin_checkout', {
       currency: 'EUR', value: ssCartValue(cart),
@@ -8614,7 +8658,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       const res = await fetch('https://shirtsociete.netlify.app/api/create-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: cart, customer, discountCode: appliedDiscount ? appliedDiscount.code : null })
+        body: JSON.stringify({ items: cart, customer, discountCode: appliedDiscount ? appliedDiscount.code : null, method: method })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Payment failed');
@@ -8625,8 +8669,8 @@ as a personal collection quickly grew into something bigger: a curated platform 
       window.location.href = data.checkoutUrl;
     } catch (err) {
       showToast('Payment error: ' + err.message);
-      btn.disabled = false;
-      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Pay with Mollie';
+      payBtns.forEach(function (b) { b.disabled = false; });
+      btn.innerHTML = btnHtml;
     }
   }
 
