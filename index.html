@@ -117,7 +117,8 @@
     },
     "sameAs": [
       "https://www.instagram.com/shirtsociete/",
-      "https://www.tiktok.com/@shirtsociete"
+      "https://www.tiktok.com/@shirtsociete",
+      "https://www.trustpilot.com/review/shirtsociete.com"
     ],
     "priceRange": "€€€",
     "currenciesAccepted": "EUR",
@@ -1108,6 +1109,18 @@
       background: var(--surf-2); border: 1px solid var(--line);
       padding: 7px 12px; border-radius: 3px; white-space: nowrap;
     }
+    /* Trustpilot: two plain links always work; the live TrustBox widget is added on top when allowed */
+    .ss-tp { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--surf-2); }
+    .ss-tp-box { flex: 1 1 260px; min-width: 220px; min-height: 24px; display: flex; align-items: center; }
+    .ss-tp-box > a { font-size: 12px; letter-spacing: .4px; color: var(--text-muted-2); text-decoration: none; }
+    .ss-tp-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ss-tp-links a {
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; text-decoration: none;
+      color: var(--gold); border: 1px solid rgba(200,169,80,.45); border-radius: 3px; padding: 9px 14px; white-space: nowrap;
+    }
+    .ss-tp-links a:hover, .ss-tp-links a:active { background: rgba(200,169,80,.12); }
+    html[data-theme="light"] .ss-tp-links a { color: #7a5a12; border-color: rgba(122,90,18,.5); }
+    .m-foot .ss-tp { border-top: 1px solid var(--surf-2); margin-top: 22px; padding: 18px 0 0; }
     .foot-bottom {
       display: flex; align-items: center; justify-content: space-between;
       gap: 20px; flex-wrap: wrap;
@@ -5399,6 +5412,14 @@
         </div>
       </div>
 
+      <div class="ss-tp" id="d-tp">
+        <div class="ss-tp-box"><div class="trustpilot-widget" data-locale="en-US" data-template-id="5419b6ffb0d04a076446a9af" data-businessunit-id="6a426ead0cbc94262ed436e8" data-style-height="24px" data-style-width="100%" data-theme="dark" data-text-color="auto"><a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">See our reviews on Trustpilot</a></div></div>
+        <div class="ss-tp-links">
+          <a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">Read our reviews</a>
+          <a href="https://www.trustpilot.com/evaluate/shirtsociete.com" target="_blank" rel="noopener">Write a review</a>
+        </div>
+      </div>
+
       <div class="foot-bottom">
         <span>&copy; 2026 Shirt Société</span>
         <span class="foot-tagline">Timeless. Original. Rare.</span>
@@ -5748,6 +5769,14 @@ as a personal collection quickly grew into something bigger: a curated platform 
       <a href="/de/vintage-fussballtrikots.html" hreflang="de">Deutsch</a>
     </div>
   </div>
+
+  <div class="ss-tp" id="m-tp">
+        <div class="ss-tp-box"><div class="trustpilot-widget" data-locale="en-US" data-template-id="5419b6ffb0d04a076446a9af" data-businessunit-id="6a426ead0cbc94262ed436e8" data-style-height="24px" data-style-width="100%" data-theme="dark" data-text-color="auto"><a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">See our reviews on Trustpilot</a></div></div>
+        <div class="ss-tp-links">
+          <a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">Read our reviews</a>
+          <a href="https://www.trustpilot.com/evaluate/shirtsociete.com" target="_blank" rel="noopener">Write a review</a>
+        </div>
+      </div>
 
   <div class="m-foot-legal">
     Shirt Soci&eacute;t&eacute; &middot; Harderwijk, Netherlands<br>
@@ -11037,6 +11066,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       if (typeof ssLoadAnalytics === 'function') ssLoadAnalytics();
     }
     if (ssConsent.marketing && typeof ssLoadPinterest === 'function') ssLoadPinterest();
+    if (ssConsent.marketing && typeof ssTpInit === 'function') ssTpInit();
   }
   function ssCookieDismiss() {
     // closing without choosing = only required cookies (nothing extra loads)
@@ -11261,10 +11291,41 @@ as a personal collection quickly grew into something bigger: a curated platform 
     else document.documentElement.removeAttribute('data-theme');
     try { localStorage.setItem('ss-theme', next); } catch (e) {}
     applyThemeIcons(next);
+    if (typeof ssTpInit === 'function') ssTpInit();
   }
   document.addEventListener('DOMContentLoaded', function() {
     applyThemeIcons(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   });
+
+  // ── TRUSTPILOT WIDGET ──
+  // The two links in the footer always work. The live TrustBox (real score and review count, straight from Trustpilot)
+  // is only loaded once the visitor has allowed marketing cookies, because it makes requests to Trustpilot.
+  function ssTpInit() {
+    try {
+      var c = JSON.parse(localStorage.getItem('ss_cookie_consent') || 'null');
+      if (!c || !c.marketing) return;
+    } catch (e) { return; }
+    var boxes = document.querySelectorAll('.trustpilot-widget');
+    if (!boxes.length) return;
+    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    var paint = function () {
+      for (var i = 0; i < boxes.length; i++) {
+        if (boxes[i].offsetParent === null || boxes[i].getAttribute('data-ss-tp') === (light ? 'light' : 'dark')) continue;
+        boxes[i].setAttribute('data-theme', light ? 'light' : 'dark');
+        boxes[i].setAttribute('data-ss-tp', light ? 'light' : 'dark');
+        try { window.Trustpilot.loadFromElement(boxes[i], true); } catch (e) {}
+      }
+    };
+    if (window.Trustpilot) { paint(); return; }
+    if (document.getElementById('ss-tp-script')) return;
+    var sc = document.createElement('script');
+    sc.id = 'ss-tp-script'; sc.async = true;
+    sc.src = 'https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js';
+    sc.onload = paint;
+    document.head.appendChild(sc);
+  }
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(ssTpInit, 1200); });
+  window.addEventListener('resize', function () { clearTimeout(window.__ssTpT); window.__ssTpT = setTimeout(function () { if (window.Trustpilot) ssTpInit(); }, 400); });
 
   // ── ARCHIVE SHIRT INQUIRY MODAL ──
   // Reuses the same /api/contact pipeline as the general contact form, but
