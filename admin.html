@@ -5566,7 +5566,7 @@
 
       lines.push('    <item>');
       lines.push(tag('g:id', String(s.id)));
-      lines.push(tag('g:title', s.title || 'Football shirt'));
+      lines.push(tag('g:title', String(ssSeoTitle(s) || s.title || 'Football shirt').slice(0, 150)));
       lines.push(tag('g:description', desc));
       lines.push(tag('g:link', url));
       lines.push(tag('g:image_link', img));
@@ -5754,7 +5754,58 @@
   // Search titles follow one template: the size is dropped because it already
   // sits in the page, the Product schema, the feed and the filters, and it only
   // pushes the words people actually search on further back (audit point 11).
+  // One fixed pattern for every shirt, built from the structured fields so the words people
+  // actually search on (player, club, season, kit, classification, brand) are always in the title:
+  //   match worn:  <Player> <Club> <Season> <Kit> <Classification> Shirt — <Brand>, <Sleeve>
+  //   other:       <Club> <Season> <Kit> Vintage Football Shirt — <Brand>, <Sleeve>
+  // The shop's own title (and so the URL) is never changed; this only feeds the <title>, og:title,
+  // meta description and the Merchant feed. Kit, brand and sleeve are read from the shop title.
+  var SS_BRANDS = ['adidas','Nike','Puma','Umbro','Kappa','Lotto','Diadora','Reebok','Le Coq Sportif','Hummel','Fila','Macron',
+    'Asics','New Balance','Errea','Admiral','Mitre','Joma','Uhlsport','Erima','Patrick','Ennerre','Topper','Penalty','Champion',
+    'Score Draw','Bukta','Matchwinner','Airness','Lotto','Starter','O\u2019Neills','Canterbury','Under Armour','Jako','Select','Spall','Garman'];
+  function ssSeoFacts(s) {
+    var t = String(s.title || '');
+    var kitM = t.match(/\b(home|away|third|3rd|fourth|goalkeeper|gk|training|warm[- ]?up|pre[- ]?match|special edition|anniversary|centenary)\b/i);
+    var kit = '';
+    if (kitM) {
+      var k = kitM[1].toLowerCase();
+      kit = k === '3rd' ? 'Third' : k === 'gk' ? 'Goalkeeper' : k.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
+    var brand = '';
+    for (var i = 0; i < SS_BRANDS.length; i++) {
+      var re = new RegExp('(^|[^a-z])' + SS_BRANDS[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)', 'i');
+      if (re.test(t)) { brand = SS_BRANDS[i]; break; }
+    }
+    var sleeve = /long[- ]?sleeve/i.test(t) ? 'Long Sleeve' : (/short[- ]?sleeve/i.test(t) ? '' : '');
+    var nounM = t.match(/\b(jacket|track ?top|tracksuit|hoodie|polo|shorts|scarf|shell suit)\b/i);
+    var noun = nounM ? nounM[1].replace(/\b\w/g, function (c) { return c.toUpperCase(); }) : 'Shirt';
+    return { kit: kit, brand: brand, sleeve: sleeve, noun: noun };
+  }
+  function ssSeoHead(s) {
+    if (!s.club || !s.season) return '';
+    var f = ssSeoFacts(s);
+    var isWorn = s.category === 'match_worn';
+    var parts = [];
+    if (isWorn && s.mw_player) parts.push(String(s.mw_player).trim());
+    parts.push(String(s.club).trim(), ssSeason(s.season));
+    if (f.kit) parts.push(f.kit);
+    if (isWorn) {
+      var cls = String(s.mw_type || '').trim() || 'Match Worn';
+      parts.push(cls, f.noun);
+    } else {
+      parts.push('Vintage Football ' + f.noun);
+    }
+    return { head: parts.join(' ').replace(/\s+/g, ' ').trim(), facts: f };
+  }
   function ssSeoTitle(s) {
+    var tpl = ssSeoHead(s);
+    if (tpl && tpl.head) {
+      var tail = [tpl.facts.brand, tpl.facts.sleeve].filter(Boolean);
+      return tpl.head + (tail.length ? ' \u2014 ' + tail.join(', ') : '');
+    }
+    return ssSeoTitleLegacy(s);
+  }
+  function ssSeoTitleLegacy(s) {
     var t = String(s.title || '').trim();
     // strip a trailing ", Size XL" / " - size l" / " (size M)" from the title
     t = t.replace(/[\s,\u2013\u2014\-\(]+size\s*[:\s]*\s*(xxxl|xxl|xl|l|m|s|xs)\s*\)?\s*$/i, '').trim();
@@ -5803,8 +5854,18 @@
     var cat = s.category === 'match_worn'
             ? (String(s.mw_type || '').trim() || 'Match Worn / Issued')
             : s.category === 'national' ? 'International' : 'Club';
-    var metaDesc = (s.description ? String(s.description).replace(/\s+/g, ' ').trim().slice(0, 155)
-                   : (s.title + ' — original vintage football shirt at Shirt Société.'));
+    var metaDesc = (function () {
+      var tpl = ssSeoHead(s);
+      var lead = tpl && tpl.head
+        ? tpl.head + (tpl.facts.brand ? ' by ' + tpl.facts.brand : '') + (s.size ? ', size ' + String(s.size).trim() : '') + '. '
+        : '';
+      var body = s.description ? String(s.description).replace(/\s+/g, ' ').trim()
+                 : (tpl && tpl.head ? 'Photos, details and condition at Shirt Société, shipped from the Netherlands.' : s.title + ' \u2014 Vintage football shirt at Shirt Société, shipped from the Netherlands.');
+      var full = lead + body;
+      if (full.length <= 158) return full;
+      var cut = full.slice(0, 158), sp = cut.lastIndexOf(' ');
+      return (sp > 100 ? cut.slice(0, sp) : cut).replace(/[\s,.;:\u2014-]+$/, '') + '\u2026';
+    })();
 
     // provenance rows (only the filled ones) — full dossier order
     // Passport rows follow the audit's field order. Empty rows are dropped
@@ -6153,7 +6214,7 @@
       + '<link rel="canonical" href="' + url + '">\n'
       + '<meta property="og:type" content="product">\n'
       + '<meta property="og:site_name" content="Shirt Société">\n'
-      + '<meta property="og:title" content="' + htmlEscape(s.title) + '">\n'
+      + '<meta property="og:title" content="' + htmlEscape(ssSeoTitle(s)) + '">\n'
       + '<meta property="og:description" content="' + htmlEscape(metaDesc) + '">\n'
       + '<meta property="og:url" content="' + url + '">\n'
       + (img ? '<meta property="og:image" content="' + htmlEscape(img) + '">\n' : '')
@@ -6385,7 +6446,7 @@
     };
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
       + '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
-      + '<title>' + htmlEscape(s.title) + ' | Shirt Société Archive</title>\n'
+      + '<title>' + htmlEscape((ssSeoHead(s) && ssSeoHead(s).head) ? ssSeoTitle(s) : s.title) + ' | Archive | Shirt Société</title>\n'
       + '<meta name="description" content="' + htmlEscape(metaDesc) + '">\n'
       + '<link rel="canonical" href="' + url + '">\n'
       + '<meta property="og:type" content="website">\n'
