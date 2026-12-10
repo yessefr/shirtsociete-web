@@ -13,7 +13,7 @@ on:
   workflow_dispatch: {}          # handmatig starten via het tabblad Actions
   push:
     branches: [main]
-    paths: ['admin.html', 'scripts/site-generate.js']
+    paths: ['admin.html', 'scripts/site-generate.js', 'journal-data.html']
 
 permissions:
   contents: write
@@ -50,7 +50,7 @@ jobs:
       - name: Controle op wijzigingen
         id: diff
         run: |
-          git add -A sitemap.xml products.xml pinterest.xml social/pinterest-pins.csv products collections clubs national-teams sold-football-shirts 2>/dev/null || true
+          git add -A sitemap.xml products.xml pinterest.xml social/pinterest-pins.csv products collections clubs national-teams sold-football-shirts journal 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Geen wijzigingen."
@@ -72,7 +72,7 @@ jobs:
           git commit -m "Ververs site-bestanden ($(date -u +%F))" -m "Automatisch gegenereerd met scripts/site-generate.js uit de generators in admin.html."
           git push --force origin "$BRANCH"
 
-          BODY="Automatisch ververste site-bestanden: productpagina's, collecties, sitemap.xml, products.xml (Merchant-feed) en pinterest.xml (Pinterest-feed).
+          BODY="Automatisch ververste site-bestanden: productpagina's, collecties, Journal-pagina's, sitemap.xml, products.xml (Merchant-feed) en pinterest.xml (Pinterest-feed).
 
           Gemaakt met scripts/site-generate.js. Dat draait de echte generators uit admin.html op de actuele shirts uit Supabase.
           Er worden nooit bestanden verwijderd. Controle: de Action schrijft niets bij een fout of verdacht klein resultaat.
