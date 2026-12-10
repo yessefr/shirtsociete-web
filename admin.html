@@ -4873,6 +4873,32 @@
       + '</div>';
   }
 
+  // "Available now" block under a Journal article: up to 4 shirts that are for sale, preferably the
+  // clubs and topics the article is about, otherwise the newest. Uses the shirts the generator already has
+  // (allShirts); when there are none (or none for sale) the block is left out. Nothing here is invented.
+  function ssAvailableNow(p) {
+    var list = (typeof allShirts !== 'undefined' && allShirts) ? allShirts : [];
+    var avail = list.filter(function (s) {
+      return s && s.available && !s.is_draft && s.images && s.images[0] && s.price != null && !isNaN(parseFloat(s.price));
+    });
+    if (!avail.length) return '';
+    var hay = (p.title + ' ' + p.excerpt + ' ' + String(p.body || '').replace(/<[^>]+>/g, ' ')).toLowerCase();
+    var titleHay = (p.title + ' ' + p.excerpt).toLowerCase();
+    var scored = avail.map(function (s, i) {
+      var sc = 0, club = String(s.club || '').toLowerCase().trim();
+      if (club && club.length > 2 && hay.indexOf(club) !== -1) sc += 2;
+      if (club && club.length > 2 && titleHay.indexOf(club) !== -1) sc += 3;
+      if (/match worn/i.test(String(s.mw_type || s.category || '')) && /match worn/.test(hay)) sc += 1;
+      return { s: s, sc: sc, i: i };      // i keeps the newest-first order of allShirts
+    });
+    scored.sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+    var picks = scored.slice(0, 4).map(function (x) { return x.s; });
+    var related = scored[0].sc > 0;
+    return '<div class="avail"><h2>' + (related ? 'Available now' : 'New in the shop') + '</h2>'
+      + '<div class="grid">' + picks.map(ssCard).join('') + '</div>'
+      + '<p class="avail-more"><a href="/collections/">See all shirts for sale</a></p></div>';
+  }
+
   function ssBuildJournal() {
     // Articles live in journal-data.html (noindex). blog.html is the index and
     // no longer carries the bodies, so it is regenerated here rather than read.
@@ -4956,6 +4982,7 @@
             + '<div class="art-meta">' + htmlEscape([p.date, p.read].filter(Boolean).join(' &middot; ')).replace(/&amp;middot;/g, '&middot;') + '</div>'
             + (p.hero === 'flip' && p.front && img ? ssFlipHero(p, p.front, img) : (img ? '<div class="art-hero"><img src="' + htmlEscape(img) + '" alt="' + htmlEscape(p.title) + '" width="1000" height="667"></div>' : ''))
             + '<article class="art-body">' + p.body + '</article>'
+            + ssAvailableNow(p)
             + '<div class="art-cta">'
             +   '<a class="cta-alt" href="/collections/vintage-football-shirts/">Browse the collection</a>'
             +   '<a class="cta-alt" href="/want-list.html">Looking for something specific?</a>'
@@ -4982,6 +5009,7 @@
               + '.art-body blockquote{border-left:3px solid var(--gold);padding-left:18px;margin:24px 0;font-style:italic;color:var(--muted)}'
               + '.art-body img,.art-body video{max-width:100%;border-radius:3px;display:block;margin:22px 0}'
               + '.art-body figcaption{font-size:12px;color:var(--muted);text-align:center;margin-top:-14px;margin-bottom:22px}'
+              + '.avail{max-width:760px;margin-top:10px}.avail-more{margin-top:14px;font-size:13px}.avail-more a{color:var(--gold)}'
               + '.art-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:38px;padding-top:26px;border-top:1px solid var(--line)}'
               + '.art-nav{display:flex;justify-content:space-between;gap:16px;margin-top:26px;font-size:13px}'
               + '.art-nav a{text-decoration:none;max-width:46%}'
