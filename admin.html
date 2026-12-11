@@ -6272,7 +6272,7 @@
       +   '.meas li{list-style:none;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:14px}'
       +   '.cta{display:inline-block;background:var(--gold);color:var(--ink);padding:15px 32px;border-radius:999px;text-decoration:none;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin:8px 10px 8px 0;transition:opacity .2s;border:none;cursor:pointer;font-family:inherit}'
       +   '.cta:hover{opacity:.88}'
-      +   '.cta-alt{display:inline-block;background:transparent;color:var(--gold);border:1px solid var(--gold);padding:15px 32px;border-radius:999px;text-decoration:none;font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin:8px 0}'
+      +   '.cta-alt{display:inline-block;background:transparent;color:var(--gold);border:1px solid var(--gold);padding:15px 32px;border-radius:999px;text-decoration:none;font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin:8px 10px 8px 0;cursor:pointer;font-family:inherit}'
       +   '.soldbox{display:inline-block;background:var(--surf-2);color:var(--muted);padding:15px 32px;border-radius:999px;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin:8px 0}'
       +   '.shipbox{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}'
       +   '.pinsave{display:inline-flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:12px;letter-spacing:.5px;color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}'
@@ -6364,7 +6364,8 @@
             +   '<a class="cta-alt" href="/?p=shop' + (s.club ? '&q=' + encodeURIComponent(s.club) : '') + '">Find a similar shirt</a> '
             +   '<a class="cta-alt" href="' + wantUrl + '">Tell me when a similar shirt arrives</a>'
             + '</div>\n'
-          : '      <button type="button" class="cta" onclick="ssAddToCart()">Add to cart &rarr;</button>\n'
+          : '      <button type="button" class="cta" onclick="ssBuyNow()">Buy now</button>\n'
+            + '      <button type="button" class="cta-alt" onclick="ssAddToCart()">Add to cart</button>\n'
             + '      <a class="cta-alt" href="/products/' + slug + '.html">View in shop</a>\n')
       + '      <div class="shipbox">'
       +   '<div class="shipline"><strong>Shipping</strong> Fully tracked and insured, sent within 2 business days. Signature required for high-value orders.</div>'
@@ -6397,6 +6398,7 @@
       /* Cart is triggered as a button, not an ?add=1 link, so no extra
          indexable URL is ever created for Google to crawl (audit point 5). */
       +   'function ssAddToCart(){location.href="/?shirt=" + encodeURIComponent(' + JSON.stringify(String(s.id)) + ') + "&add=1";}\n'
+      +   'function ssBuyNow(){location.href="/?shirt=" + encodeURIComponent(' + JSON.stringify(String(s.id)) + ') + "&buy=1";}\n'
       +   'function ssApplyIcons(mode){var d=document.getElementById("ss-ic-dark"),l=document.getElementById("ss-ic-light");if(d)d.style.display=mode==="light"?"none":"block";if(l)l.style.display=mode==="light"?"block":"none";}\n'
       +   'function ssToggleTheme(){var isL=document.documentElement.getAttribute("data-theme")==="light";var next=isL?"dark":"light";if(next==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("ss-theme",next);}catch(e){}ssApplyIcons(next);}\n'
       +   'ssApplyIcons(document.documentElement.getAttribute("data-theme")==="light"?"light":"dark");\n'
