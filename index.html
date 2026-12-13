@@ -3628,6 +3628,7 @@
         body: 'Shirt Soci\u00e9t\u00e9 is at the Vintage Fu\u00dfballb\u00f6rse in Essen, Germany today. Come find our stand and see the shirts in person.' } },
     { iso: '2026-12-13', city: 'Genk', flag: '\ud83c\udde7\ud83c\uddea', short: '13-12', long: '13 December 2026',
       name: 'Gacha Cultured \u00b7 First Contact', go: 'Tickets', href: 'https://cc001-firstcontact.eventsquare.store/',
+      about: { label: '@gachacultured', href: 'https://www.instagram.com/gachacultured/' },
       photo: '',
       takeover: { title: 'We\u2019re at Gacha Cultured, Genk',
         body: 'Shirt Soci\u00e9t\u00e9 is at Gacha Cultured \u00b7 First Contact in Genk, Belgium today (Hangar 58, Bokrijk). Come find our stand and see the shirts in person.' } },
@@ -3637,9 +3638,15 @@
       takeover: { title: 'We\u2019re at the Vintage Fu\u00dfballb\u00f6rse, Stuttgart',
         body: 'Shirt Soci\u00e9t\u00e9 is at the Vintage Fu\u00dfballb\u00f6rse in Stuttgart, Germany today (Wolff & M\u00fcller Forum, Mercedesstra\u00dfe 73D). Come find our stand and see the shirts in person.' } }
   ];
+  // Instagram (or other) link for "About the fair": the organiser's own
+  // account. Events without their own `about` use go/href (Vintage Fußballbörse).
+  function ssFairAbout(e) {
+    return e.about || { label: e.go, href: e.href };
+  }
+  window.ssFairAbout = ssFairAbout;
   var SS_FAIR_DAYS = {};
   SS_EVENTS.forEach(function (e) {
-    if (e.takeover) SS_FAIR_DAYS[e.iso] = { eyebrow: 'On the road today', title: e.takeover.title, body: e.takeover.body };
+    if (e.takeover) SS_FAIR_DAYS[e.iso] = { eyebrow: 'On the road today', title: e.takeover.title, body: e.takeover.body, about: ssFairAbout(e) };
   });
 
   // "Today" in the shop's own timezone, not the visitor's device timezone —
@@ -3666,6 +3673,11 @@
     document.getElementById('ss-fairday-eyebrow').textContent = todayEvent.eyebrow;
     document.getElementById('ss-fairday-title').innerHTML = todayEvent.title;
     document.getElementById('ss-fairday-body').textContent = todayEvent.body;
+    var aboutBtn = document.getElementById('ss-fairday-event');
+    if (aboutBtn && todayEvent.about && /^https?:/.test(todayEvent.about.href || '')) {
+      aboutBtn.href = todayEvent.about.href;
+      aboutBtn.textContent = 'About the fair \u00b7 ' + todayEvent.about.label;
+    }
     document.getElementById('ss-fairday-closed').textContent = 'The webshop is closed for the whole day \u2014 back online tomorrow. Orders and payments are paused until then. You can still read our story or browse the archive.';
     document.getElementById('ss-fairday-banner-text').textContent = todayEvent.title.replace(/<[^>]+>/g, '') + ' — the shop is closed today.';
   }
@@ -4533,12 +4545,12 @@
      destinations the old static banner pointed to. -->
 <div class="ss-ticker" data-ev-show="next">
   <div class="ss-ticker-track">
-    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
-    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a data-ev-ig href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a data-ev-ig href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item"><i></i><a href="/?p=about" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a data-ev-ig href="https://www.instagram.com/vintagefussball/" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a data-ev-ig href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a data-ev-ig href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
+    <span class="ss-ticker-item" aria-hidden="true"><i></i><a href="/?p=about" tabindex="-1" onclick="dGoTo('about');return false;"><span data-ev="next-ticker">Next fair &middot; Gacha Cultured Genk 13/12/2026</span></a> <b>&middot;</b> <a data-ev-ig href="https://www.instagram.com/vintagefussball/" tabindex="-1" target="_blank" rel="noopener">@vintagefussball</a></span>
     </div>
 </div>
 
@@ -9844,6 +9856,10 @@ as a personal collection quickly grew into something bigger: a curated platform 
       set('next-name', e.name.replace(/\u00b7.*$/, '').trim() === '' ? 'Vintage Fu&szlig;ballb&ouml;rse' : e.name.replace(/&/g, '&amp;'));
       var days = Math.round((new Date(e.iso + 'T00:00:00') - new Date(t + 'T00:00:00')) / 86400000);
       set('next-count', days <= 0 ? 'Today' : '<b>' + days + '</b> ' + (days === 1 ? 'day' : 'days') + ' to go');
+      var ab = ssFairAbout(e);
+      if (/^https?:/.test(ab.href || '') && ab.label.charAt(0) === '@') {
+        document.querySelectorAll('[data-ev-ig]').forEach(function (a) { a.href = ab.href; a.textContent = ab.label; });
+      }
       document.querySelectorAll('.nf-cta').forEach(function (a) { a.href = e.href; a.innerHTML = e.go.replace(/&/g, '&amp;') + ' &rsaquo;'; });
     } else {
       set('next-sentence', 'Follow @shirtsociete for the next fair.');
