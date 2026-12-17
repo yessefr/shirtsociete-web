@@ -2115,47 +2115,6 @@
 
 
 
-    /* ── Our Story in the Fair Wrapped house style (Dec 2026) ── */
-    .ow-hero { background: radial-gradient(120% 80% at 70% 0%, #2a2110 0%, #0a0905 62%); border: 1px solid rgba(200,169,80,.28); }
-    .ow-bands { display: none; }
-    .ow-shade { background: linear-gradient(180deg, rgba(10,9,5,0) 0%, rgba(10,9,5,.15) 38%, rgba(10,9,5,.92) 72%, #0a0905 100%); }
-    .ow-pics img { filter: sepia(.15) saturate(.9); }
-    .ow-kick { font: 700 10px/1 'DM Sans', sans-serif; letter-spacing: 3.5px; color: #c8a950; }
-    .ow-title { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 900; font-stretch: normal; text-transform: none; line-height: .95; letter-spacing: -.01em; color: #f5f0e8; }
-    .ow-hero.m .ow-title { font-size: min(64px, 16vw); }
-    .ow-hero.d .ow-title { font-size: 88px; }
-    .ow-sub { color: #d8d0c0; }
-    .ow-btn { background: #c8a950; color: #0a0905; font: 700 12px/1 'DM Sans', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; box-shadow: 0 12px 34px rgba(200,169,80,.3); }
-    .ow-play { background: #0a0905; color: #c8a950; }
-    .ow-hero:focus-visible { outline-color: #c8a950; }
-    /* the page title without its photo */
-    #screen-about .pg-hero, #d-screen-about .pg-hero { min-height: 0 !important; background: none !important; padding: 26px 0 6px; margin: 0 !important; }
-    #screen-about .pg-hero-bg, #d-screen-about .pg-hero-bg { display: none !important; }
-    #screen-about .pg-hero-in, #d-screen-about .pg-hero-in { position: static; padding: 0; color: var(--white); }
-    #d-screen-about .pg-hero-in { padding: 10px 48px 0; }
-    #screen-about .pg-hero-title, #d-screen-about .pg-hero-title { color: var(--white); text-shadow: none; }
-    #screen-about .pg-hero-sub, #d-screen-about .pg-hero-sub { display: none; }
-    #screen-about .pg-hero::before, #screen-about .pg-hero::after, #d-screen-about .pg-hero::before, #d-screen-about .pg-hero::after { display: none !important; }
-    .os-lead { font-size: 16px !important; line-height: 1.7 !important; color: var(--text-muted-2); max-width: 520px; margin: 0 0 22px !important; }
-    /* followers, founded, fairs: a dark band like the Wrapped slides */
-    .story-figures { background: radial-gradient(120% 100% at 50% 0%, #2a2110, #0a0905 70%) !important; border: 1px solid rgba(200,169,80,.28) !important; border-radius: 22px !important; overflow: hidden; }
-    .story-fig { background: transparent !important; border-color: rgba(200,169,80,.18) !important; }
-    .story-fig-n, .story-fig-n .ss-followers { font-family: 'Playfair Display', Georgia, serif !important; font-style: italic !important; font-weight: 900 !important; color: #c8a950 !important; }
-    .story-fig-l { color: #f5f0e8 !important; letter-spacing: 2px; text-transform: uppercase; font-size: 10.5px !important; font-weight: 700; }
-    .story-fig-s, .live-src, .live-src a { color: #a39a88 !important; }
-    #screen-about .story-figures { margin: 6px 0 22px !important; }
-    #screen-about .story-figures { display: grid !important; grid-template-columns: repeat(3, 1fr); }
-    #screen-about .story-fig { padding: 20px 8px !important; text-align: center; border-bottom: 0 !important; border-right: 1px solid rgba(200,169,80,.18) !important; }
-    #screen-about .story-fig:last-child { border-right: 0 !important; }
-    #screen-about .story-fig-n { font-size: 28px !important; justify-content: center; }
-    #screen-about .story-fig .live-tag, #screen-about .story-fig .live-src, #screen-about .story-fig-s { display: none !important; }
-    #screen-about .story-fig-l { font-size: 9px !important; letter-spacing: 1.4px; margin-top: 6px; }
-    .os-follow { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; padding: 11px 16px; border-radius: 999px; border: 1px solid rgba(200,169,80,.5); color: var(--white); font-size: 12.5px; text-decoration: none; margin: 0 0 26px; order: 4; }
-    #screen-about > div > a.os-follow { order: 4; }
-    .os-follow b { color: var(--gold); font-weight: 700; }
-    .os-follow svg { color: var(--gold); }
-    .purpose-h { margin-bottom: 0 !important; }
-
     /* Native momentum scrolling, and a bounce that stops at the page edge
        instead of dragging the whole document with it. */
     @media (max-width: 767px) {
@@ -2485,6 +2444,47 @@
     .screen#screen-cart.active ~ .drop-alert-fab,
     .screen#screen-checkout.active ~ .drop-alert-fab,
     .screen#screen-home.active ~ .drop-alert-fab { display: none; }
+
+    /* ── Our Story in the Fair Wrapped house style (Dec 2026) ── */
+    .ow-hero { background: radial-gradient(120% 80% at 70% 0%, #2a2110 0%, #0a0905 62%); border: 1px solid rgba(200,169,80,.28); }
+    .ow-bands { display: none; }
+    .ow-shade { background: linear-gradient(180deg, rgba(10,9,5,0) 0%, rgba(10,9,5,.15) 38%, rgba(10,9,5,.92) 72%, #0a0905 100%); }
+    .ow-pics img { filter: sepia(.15) saturate(.9); }
+    .ow-kick { font: 700 10px/1 'DM Sans', sans-serif; letter-spacing: 3.5px; color: #c8a950; }
+    .ow-title { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 900; font-stretch: normal; text-transform: none; line-height: .95; letter-spacing: -.01em; color: #f5f0e8; }
+    .ow-hero.m .ow-title { font-size: min(64px, 16vw); }
+    .ow-hero.d .ow-title { font-size: 88px; }
+    .ow-sub { color: #d8d0c0; }
+    .ow-btn { background: #c8a950; color: #0a0905; font: 700 12px/1 'DM Sans', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; box-shadow: 0 12px 34px rgba(200,169,80,.3); }
+    .ow-play { background: #0a0905; color: #c8a950; }
+    .ow-hero:focus-visible { outline-color: #c8a950; }
+    /* the page title without its photo */
+    #screen-about .pg-hero, #d-screen-about .pg-hero { min-height: 0 !important; background: none !important; padding: 26px 0 6px; margin: 0 !important; }
+    #screen-about .pg-hero-bg, #d-screen-about .pg-hero-bg { display: none !important; }
+    #screen-about .pg-hero-in, #d-screen-about .pg-hero-in { position: static; padding: 0; color: var(--white); }
+    #d-screen-about .pg-hero-in { padding: 10px 48px 0; }
+    #screen-about .pg-hero-title, #d-screen-about .pg-hero-title { color: var(--white); text-shadow: none; }
+    #screen-about .pg-hero-sub, #d-screen-about .pg-hero-sub { display: none; }
+    #screen-about .pg-hero::before, #screen-about .pg-hero::after, #d-screen-about .pg-hero::before, #d-screen-about .pg-hero::after { display: none !important; }
+    .os-lead { font-size: 16px !important; line-height: 1.7 !important; color: var(--text-muted-2); max-width: 520px; margin: 0 0 22px !important; }
+    /* followers, founded, fairs: a dark band like the Wrapped slides */
+    .story-figures { background: radial-gradient(120% 100% at 50% 0%, #2a2110, #0a0905 70%) !important; border: 1px solid rgba(200,169,80,.28) !important; border-radius: 22px !important; overflow: hidden; }
+    .story-fig { background: transparent !important; border-color: rgba(200,169,80,.18) !important; }
+    .story-fig-n, .story-fig-n .ss-followers { font-family: 'Playfair Display', Georgia, serif !important; font-style: italic !important; font-weight: 900 !important; color: #c8a950 !important; }
+    .story-fig-l { color: #f5f0e8 !important; letter-spacing: 2px; text-transform: uppercase; font-size: 10.5px !important; font-weight: 700; }
+    .story-fig-s, .live-src, .live-src a { color: #a39a88 !important; }
+    #screen-about .story-figures { margin: 6px 0 22px !important; }
+    #screen-about .story-figures { display: grid !important; grid-template-columns: repeat(3, 1fr); }
+    #screen-about .story-fig { padding: 20px 8px !important; text-align: center; border-bottom: 0 !important; border-right: 1px solid rgba(200,169,80,.18) !important; }
+    #screen-about .story-fig:last-child { border-right: 0 !important; }
+    #screen-about .story-fig-n { font-size: 28px !important; justify-content: center; }
+    #screen-about .story-fig .live-tag, #screen-about .story-fig .live-src, #screen-about .story-fig-s { display: none !important; }
+    #screen-about .story-fig-l { font-size: 9px !important; letter-spacing: 1.4px; margin-top: 6px; }
+    .os-follow { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; padding: 11px 16px; border-radius: 999px; border: 1px solid rgba(200,169,80,.5); color: var(--white); font-size: 12.5px; text-decoration: none; margin: 0 0 26px; order: 4; }
+    #screen-about > div > a.os-follow { order: 4; }
+    .os-follow b { color: var(--gold); font-weight: 700; }
+    .os-follow svg { color: var(--gold); }
+    .purpose-h { margin-bottom: 0 !important; }
 
     .ss-wordmark { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; letter-spacing: .2px; line-height: 1; white-space: nowrap; display: block; }
     .topbar-logo .ss-wordmark { font-size: 31px; color: var(--gold); text-shadow: 0 1px 6px rgba(0,0,0,.55); }
