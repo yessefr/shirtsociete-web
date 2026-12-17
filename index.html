@@ -2387,7 +2387,8 @@
        of the visitor. */
     .screen#screen-detail.active ~ .drop-alert-fab,
     .screen#screen-cart.active ~ .drop-alert-fab,
-    .screen#screen-checkout.active ~ .drop-alert-fab { display: none; }
+    .screen#screen-checkout.active ~ .drop-alert-fab,
+    .screen#screen-home.active ~ .drop-alert-fab { display: none; }
 
     .ss-wordmark { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; letter-spacing: .2px; line-height: 1; white-space: nowrap; display: block; }
     .topbar-logo .ss-wordmark { font-size: 31px; color: var(--gold); text-shadow: 0 1px 6px rgba(0,0,0,.55); }
@@ -11613,6 +11614,9 @@ as a personal collection quickly grew into something bigger: a curated platform 
   // just letting it show all count as seen). The footer button and the mobile
   // button still open it whenever someone wants. Never on top of checkout.
   function ssMaybeAutoDropPopup() {
+    // Switched off (Dec 2026): the homepage stays clean. The Collector List is
+    // still one tap away in the footer, the menu and on the other screens.
+    return;
     try {
       var seen = false;
       try { seen = !!localStorage.getItem('ss-drop-popup-seen'); } catch (e) { seen = !!sessionStorage.getItem('ss-drop-popup-seen'); }
@@ -12712,6 +12716,251 @@ var SS_BEHOLD_JSON_FEED = '';   // optional fallback, leave empty if unused
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
+<!-- ═══ SIMILAR SHIRT ALERT ═══
+     "Tell me when a similar shirt arrives": a sheet on the phone, a card on a
+     laptop. The shirt's own club, era and size are ticked already, so most
+     people only type their email. Stored in want_list (same table as
+     /want-list.html) and emailed to the shop, exactly like the Want List. -->
+<style id="ssa-css">
+  .ssa-back { position: fixed; inset: 0; z-index: 9700; background: rgba(6,5,4,.66); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .ssa-back.on { opacity: 1; pointer-events: auto; }
+  .ssa { position: fixed; z-index: 9701; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+         background: #12100c; color: #f5f0e8; border-radius: 22px 22px 0 0; border-top: 1px solid rgba(200,169,80,.35);
+         transform: translateY(104%); transition: transform .34s cubic-bezier(.2,.8,.2,1); font-family: 'DM Sans', sans-serif;
+         padding: 10px 22px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(0,0,0,.5); }
+  .ssa.on { transform: none; }
+  @media (min-width: 768px) { .ssa { left: 50%; right: auto; bottom: auto; top: 50%; width: 480px; border-radius: 20px; border: 1px solid rgba(200,169,80,.35); transform: translate(-50%, -46%) scale(.96); opacity: 0; transition: transform .25s, opacity .25s; pointer-events: none; padding: 26px 30px 28px; }
+                              .ssa.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; } .ssa-grab { display: none; } }
+  .ssa-grab { display: flex; justify-content: center; padding: 2px 0 12px; } .ssa-grab i { width: 40px; height: 4px; border-radius: 4px; background: rgba(245,240,232,.25); }
+  .ssa-x { position: absolute; right: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(245,240,232,.08); color: #f5f0e8; cursor: pointer; display: grid; place-items: center; }
+  .ssa-x svg { width: 16px; height: 16px; }
+  .ssa-head { display: flex; gap: 14px; align-items: center; margin: 4px 40px 16px 0; }
+  .ssa-thumb { width: 62px; height: 76px; border-radius: 10px; object-fit: cover; background: #1a1815; flex: none; border: 1px solid rgba(245,240,232,.12); }
+  .ssa-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 2.4px; text-transform: uppercase; color: #c8a950; font-weight: 700; margin-bottom: 5px; }
+  .ssa-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #1ed760; box-shadow: 0 0 0 0 rgba(30,215,96,.6); animation: ssaPulse 1.8s infinite; }
+  @keyframes ssaPulse { 70% { box-shadow: 0 0 0 8px rgba(30,215,96,0); } 100% { box-shadow: 0 0 0 0 rgba(30,215,96,0); } }
+  .ssa h3 { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; font-size: 24px; line-height: 1.12; margin: 0; color: #f5f0e8; }
+  .ssa-intro { font-size: 13.5px; line-height: 1.6; color: #cfc8bc; margin: 0 0 18px; }
+  .ssa-lab { font-size: 10.5px; letter-spacing: 1.8px; text-transform: uppercase; color: #9a917f; font-weight: 700; margin: 0 0 9px; }
+  .ssa-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .ssa-chip { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(245,240,232,.2); background: transparent; color: #f5f0e8; font: 600 13px/1 'DM Sans', sans-serif; cursor: pointer; transition: background .15s, border-color .15s; }
+  .ssa-chip small { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #9a917f; font-weight: 700; }
+  .ssa-chip .ck { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(245,240,232,.35); display: grid; place-items: center; flex: none; }
+  .ssa-chip .ck svg { width: 10px; height: 10px; opacity: 0; }
+  .ssa-chip[aria-pressed="true"] { background: rgba(200,169,80,.14); border-color: #c8a950; }
+  .ssa-chip[aria-pressed="true"] .ck { background: #c8a950; border-color: #c8a950; color: #0a0905; }
+  .ssa-chip[aria-pressed="true"] .ck svg { opacity: 1; }
+  .ssa-field { position: relative; margin-bottom: 12px; }
+  .ssa-field input, .ssa-field textarea { width: 100%; box-sizing: border-box; background: #1a1815; border: 1px solid rgba(245,240,232,.16); border-radius: 14px; color: #f5f0e8; font: 500 16px/1.4 'DM Sans', sans-serif; padding: 15px 16px; outline: none; transition: border-color .15s; }
+  .ssa-field textarea { min-height: 70px; resize: vertical; font-size: 15px; }
+  .ssa-field input:focus, .ssa-field textarea:focus { border-color: #c8a950; }
+  .ssa-field.bad input { border-color: #e05555; }
+  .ssa-opt { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: #cfc8bc; margin: 4px 0 18px; cursor: pointer; }
+  .ssa-opt input { width: 18px; height: 18px; accent-color: #c8a950; margin-top: 1px; flex: none; }
+  .ssa-go { width: 100%; min-height: 54px; border: 0; border-radius: 999px; background: #c8a950; color: #0a0905; font: 800 13px/1 'DM Sans', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+  .ssa-go[disabled] { opacity: .6; cursor: default; }
+  .ssa-note { font-size: 11.5px; color: #9a917f; text-align: center; margin-top: 12px; line-height: 1.5; }
+  .ssa-err { display: none; font-size: 13px; color: #ff8a7a; margin: -4px 0 12px; }
+  .ssa-done { display: none; text-align: center; padding: 18px 0 6px; }
+  .ssa.sent .ssa-form { display: none; } .ssa.sent .ssa-done { display: block; }
+  .ssa-tick { width: 74px; height: 74px; border-radius: 50%; background: #1ed760; color: #04150a; display: grid; place-items: center; margin: 0 auto 16px; animation: ssaPop .45s cubic-bezier(.2,.9,.3,1.4); }
+  .ssa-tick svg { width: 34px; height: 34px; }
+  @keyframes ssaPop { from { transform: scale(.3); opacity: 0; } }
+  .ssa-done h3 { margin-bottom: 8px; }
+  .ssa-done p { font-size: 14px; line-height: 1.6; color: #cfc8bc; margin: 0 0 18px; }
+  .ssa-sum { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 20px; }
+  .ssa-sum span { padding: 6px 11px; border-radius: 999px; background: rgba(200,169,80,.14); border: 1px solid rgba(200,169,80,.5); font-size: 12px; font-weight: 600; }
+  .ssa-alt { width: 100%; min-height: 50px; border-radius: 999px; border: 1px solid rgba(245,240,232,.3); background: transparent; color: #f5f0e8; font: 700 12px/1 'DM Sans', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; cursor: pointer; margin-top: 10px; }
+  @media (min-width: 768px) { .ssa .ssa-grab { display: none; } }
+  .ssa :focus-visible { outline: 2px solid #c8a950; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .ssa, .ssa-back { transition: none; } .ssa-tick, .ssa-eyebrow i { animation: none; } }
+</style>
+<div class="ssa-back" id="ssa-back"></div>
+<div class="ssa" id="ssa" role="dialog" aria-modal="true" aria-labelledby="ssa-title" aria-hidden="true">
+  <div class="ssa-grab" aria-hidden="true"><i></i></div>
+  <button type="button" class="ssa-x" id="ssa-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="ssa-form">
+    <div class="ssa-head">
+      <img class="ssa-thumb" id="ssa-thumb" alt="" hidden>
+      <div><div class="ssa-eyebrow"><i></i>Shirt alert</div><h3 id="ssa-title">Tell me when a similar shirt arrives</h3></div>
+    </div>
+    <p class="ssa-intro" id="ssa-intro">Leave your email and we will let you know as soon as a shirt like this comes in.</p>
+    <div class="ssa-lab" id="ssa-chips-lab">What should we look for?</div>
+    <div class="ssa-chips" id="ssa-chips"></div>
+    <div class="ssa-field" id="ssa-email-f"><input id="ssa-email" type="email" inputmode="email" autocomplete="email" placeholder="Your email address" aria-label="Your email address" required></div>
+    <div class="ssa-field"><textarea id="ssa-notes" placeholder="Anything specific? Player, home or away, long sleeve, budget (optional)" aria-label="Anything specific (optional)"></textarea></div>
+    <div class="ssa-err" id="ssa-err" role="alert"></div>
+    <label class="ssa-opt"><input type="checkbox" id="ssa-cl"> <span>Also put me on the Collector List: an email when new shirts drop.</span></label>
+    <button type="button" class="ssa-go" id="ssa-go">Notify me</button>
+    <div class="ssa-note">We only use your email for this request.</div>
+  </div>
+  <div class="ssa-done" aria-live="polite">
+    <div class="ssa-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg></div>
+    <h3>You are on the list</h3>
+    <p id="ssa-done-txt">We will email you when a similar shirt arrives.</p>
+    <div class="ssa-sum" id="ssa-sum"></div>
+    <button type="button" class="ssa-go" id="ssa-more" hidden></button>
+    <button type="button" class="ssa-alt" id="ssa-close2">Keep browsing</button>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var TICK = '<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg></span>';
+  var el = document.getElementById('ssa'), back = document.getElementById('ssa-back');
+  var cur = null, lastFocus = null;
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function era(s) { var y = (String(s.season || '').match(/(19|20)\d{2}/) || [])[0]; return y ? (Math.floor(+y / 10) * 10) + 's' : ''; }
+  function size(s) { try { return sizeDisplay(s) || ''; } catch (e) { return s.size || ''; } }
+
+  function chips(s) {
+    var c = [];
+    if (s) {
+      if (s.club) c.push({ k: 'club', l: s.category === 'national' ? 'Team' : 'Club', v: s.club, on: true });
+      if (era(s)) c.push({ k: 'era', l: 'Era', v: era(s), on: true });
+      if (s.season) c.push({ k: 'season', l: 'Season', v: String(s.season).replace(/^season\s+/i, ''), on: false });
+      if (size(s)) c.push({ k: 'size', l: 'Size', v: size(s), on: true });
+      if (s.category === 'match_worn') c.push({ k: 'mw', l: '', v: s.mw_type || 'Match worn', on: true });
+    }
+    $('ssa-chips').innerHTML = c.map(function (x) {
+      return '<button type="button" class="ssa-chip" aria-pressed="' + x.on + '" data-k="' + x.k + '" data-v="' + esc(x.v) + '">' + TICK + (x.l ? '<small>' + esc(x.l) + '</small>' : '') + esc(x.v) + '</button>';
+    }).join('');
+    $('ssa-chips').hidden = $('ssa-chips-lab').hidden = !c.length;
+  }
+  $('ssa-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.ssa-chip'); if (!b) return;
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  });
+  function picked() {
+    var o = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#ssa-chips .ssa-chip[aria-pressed="true"]'), function (b) { o[b.dataset.k] = b.dataset.v; });
+    return o;
+  }
+
+  function open(s) {
+    cur = s || null;
+    lastFocus = document.activeElement;
+    el.classList.remove('sent');
+    $('ssa-err').style.display = 'none';
+    $('ssa-email-f').classList.remove('bad');
+    $('ssa-notes').value = '';
+    var sold = s && s.available === false;
+    $('ssa-title').textContent = 'Tell me when a similar shirt arrives';
+    $('ssa-intro').textContent = !s ? 'Tell us what you are looking for and we will email you when it comes in.'
+      : sold ? 'This one has found a new owner. Leave your email and we will let you know as soon as a shirt like it comes in.'
+             : 'Not quite the one? Leave your email and we will let you know when a shirt like this comes in.';
+    var th = $('ssa-thumb');
+    if (s) { try { th.src = getThumb(s, 200); th.hidden = false; } catch (e) { th.hidden = true; } } else th.hidden = true;
+    chips(s);
+    var em = '';
+    try { em = localStorage.getItem('ss-alert-email') || ''; } catch (e) {}
+    try { if (!em && window.ssAcct && ssAcct.user() && ssAcct.user().email) em = ssAcct.user().email; } catch (e) {}
+    $('ssa-email').value = em;
+    back.classList.add('on'); el.classList.add('on'); el.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { try { (em ? $('ssa-go') : $('ssa-email')).focus({ preventScroll: true }); } catch (e) {} }, 320);
+    try { ssTrack('similar_alert_open', { item_id: s ? s.id : '' }); } catch (e) {}
+  }
+  function close() {
+    back.classList.remove('on'); el.classList.remove('on'); el.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  async function send() {
+    var email = $('ssa-email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      $('ssa-email-f').classList.add('bad'); $('ssa-err').textContent = 'Please enter a valid email address.'; $('ssa-err').style.display = 'block'; $('ssa-email').focus(); return;
+    }
+    var p = picked(), s = cur, notes = $('ssa-notes').value.trim();
+    var btn = $('ssa-go'); btn.disabled = true; btn.textContent = 'Sending...';
+    var yr = p.season ? String(p.season).match(/(19|20)\d{2}/g) : null;
+    var from = yr ? Math.min.apply(null, yr.map(Number)) : (p.era ? parseInt(p.era, 10) : null);
+    var to = yr ? Math.max.apply(null, yr.map(Number)) : (p.era ? parseInt(p.era, 10) + 9 : null);
+    var similar = s ? 'Similar to: ' + (s.title || '') + ' (id ' + s.id + ')' : '';
+    var row = {
+      email: email, club: p.club || null, season_text: p.season || p.era || null, season_from: from, season_to: to,
+      size: p.size || null, match_worn_pref: p.mw ? 'Match worn or issued' : null,
+      notes: [similar, notes].filter(Boolean).join(' | ') || null, status: 'open'
+    };
+    var stored = false, mailed = false;
+    try {
+      var r1 = await fetch(dbHost + '/rest/v1/want_list', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: dbToken, Authorization: 'Bearer ' + dbToken, Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+      stored = r1.ok;
+    } catch (e) {}
+    var lines = ['Email: ' + email, 'Club or country: ' + (p.club || '-'), 'Era / season: ' + (p.season || p.era || '-'), 'Size: ' + (p.size || '-'), 'Match worn: ' + (p.mw ? 'yes' : '-'), 'Notes: ' + (notes || '-'), similar, s ? 'Link: ' + (function () { try { return shirtUrl(s); } catch (e) { return ''; } })() : ''].filter(Boolean);
+    try {
+      var r2 = await fetch('https://shirtsociete.netlify.app/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Similar shirt alert', email: email, subject: 'Similar shirt alert' + (p.club ? ': ' + p.club : ''), message: lines.join('\n') }) });
+      mailed = r2.ok;
+    } catch (e) {}
+    if ($('ssa-cl').checked) {
+      try { await fetch('https://shirtsociete.netlify.app/api/drop-signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, drop: 'Collector List | via similar shirt alert' + (p.club ? ' | collects: ' + p.club : '') }) });
+            try { localStorage.setItem('ss-drop-signed-up', '1'); } catch (e) {} } catch (e) {}
+    }
+    btn.disabled = false; btn.textContent = 'Notify me';
+    if (!stored && !mailed) { $('ssa-err').textContent = 'Something went wrong. Please try again, or email info@shirtsociete.com.'; $('ssa-err').style.display = 'block'; return; }
+    try { localStorage.setItem('ss-alert-email', email); } catch (e) {}
+    try { ssTrack('generate_lead', { lead_source: 'similar_shirt_alert' }); } catch (e) {}
+    var sum = [p.club, p.era, p.season, p.size ? 'Size ' + p.size : '', p.mw].filter(Boolean);
+    $('ssa-sum').innerHTML = sum.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+    $('ssa-done-txt').textContent = 'We will email ' + email + ' when a similar shirt arrives.';
+    var more = $('ssa-more'), inStock = 0;
+    try { if (p.club) inStock = allShirts.filter(function (x) { return x.available !== false && x.club === p.club && (!s || x.id !== s.id); }).length; } catch (e) {}
+    more.hidden = !inStock;
+    if (inStock) { more.textContent = 'See ' + inStock + ' ' + p.club + ' shirt' + (inStock === 1 ? '' : 's') + ' in stock'; more.onclick = function () { close(); try { if (typeof ssMegaGo === 'function' && window.innerWidth >= 768) { dGoTo('shop'); setTimeout(function () { var i = document.getElementById('d-search-input'); if (i) { i.value = p.club; dFilterShirts(); } }, 60); } else { mGoTo('shop'); setTimeout(function () { var i = document.getElementById('m-search-input'); if (i) { i.value = p.club; } if (typeof mFilterShirts === 'function') mFilterShirts(); }, 60); } } catch (e) {} }; }
+    el.classList.add('sent');
+    setTimeout(function () { try { $('ssa-close2').focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+
+  $('ssa-go').addEventListener('click', send);
+  $('ssa-email').addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+  $('ssa-x').addEventListener('click', close);
+  $('ssa-close2').addEventListener('click', close);
+  back.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (!el.classList.contains('on')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') {
+      var f = Array.prototype.filter.call(el.querySelectorAll('button, input, textarea'), function (x) { return x.offsetParent !== null && !x.disabled; });
+      if (!f.length) return; var i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  // swipe the sheet down to close it (phone)
+  var y0 = 0;
+  el.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', function (e) { if (e.changedTouches[0].clientY - y0 > 90 && el.scrollTop <= 0) close(); }, { passive: true });
+
+  window.ssOpenSimilar = open;
+  // The buttons on a shirt page open the sheet instead of leaving the shop.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('#m-sold-cta, #d-sold-cta, [data-similar]');
+    if (!a) return;
+    e.preventDefault();
+    var s = null;
+    try { s = (typeof currentShirt !== 'undefined' && currentShirt) || null; } catch (er) {}
+    var id = a.getAttribute('data-similar');
+    if (id) try { s = allShirts.find(function (x) { return x.id === id; }) || s; } catch (er) {}
+    open(s);
+  });
+  // /?similar=<shirt id> (used by the shirt pages) opens it straight away
+  (function () {
+    var id = new URLSearchParams(location.search).get('similar');
+    if (!id) return;
+    var n = 0;
+    (function wait() {
+      var list = []; try { list = allShirts || []; } catch (e) {}
+      if (!list.length && ++n < 60) return setTimeout(wait, 250);
+      var s = null; for (var i = 0; i < list.length; i++) if (String(list[i].id) === id) { s = list[i]; break; }
+      try { var q = new URLSearchParams(location.search); q.delete('similar'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) {}
+      open(s);
+    })();
+  })();
+})();
+</script>
+<!-- ═══ /SIMILAR SHIRT ALERT ═══ -->
 <!-- ═══ SHIRT STORIES ═══
      Instagram-style stories for the shirts that are for sale. Rings (New in,
      Match worn, decades, clubs ...) are built from the live stock, so a ring
