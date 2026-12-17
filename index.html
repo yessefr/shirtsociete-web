@@ -284,7 +284,8 @@
       .like-btn, .sold-overlay, .m-fair-card::after, .ss-reel-badge, .m-newin-all, .m-band-link, .ss-ticker, .ss-ticker-track, .m-shop-hero-in .btn, .m-hero-social a {
         -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
       }
-      .like-btn { background: rgba(20,18,16,.9); }
+      .like-btn, .mpc-heart, .m-heart-btn { display: none !important; }
+    .like-btn { background: rgba(20,18,16,.9); }
       .m-swipe.m-swipe { touch-action: pan-y; }
       .m-shirt-card img, .m-swipe img { -webkit-touch-callout: none; }
     }
@@ -2114,6 +2115,24 @@
     @media (prefers-reduced-motion: reduce) { .ow-bands i, .ow-pics img { animation: none; } }
 
 
+
+    /* Add to bag + Buy now on the home cards */
+    .qb { display: flex; gap: 6px; margin-top: 10px; }
+    .qb button { flex: 1; min-height: 38px; border-radius: 999px; font: 700 10.5px/1 'DM Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; padding: 0 8px; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+    .qb button:active { transform: scale(.96); }
+    .qb-add { background: transparent; border: 1px solid var(--line); color: var(--white); }
+    .qb-add.in { border-color: var(--gold); color: var(--gold); }
+    .qb-buy { background: var(--gold-bg, var(--gold)); border: 1px solid var(--gold-bg, var(--gold)); color: var(--ink, #0a0905); }
+    @media (max-width: 767px) { .m-newin-card .qb { flex-direction: column; gap: 6px; } .m-newin-card .qb button { min-height: 36px; } }
+    @media (min-width: 768px) { .la-card .qb button { min-height: 42px; font-size: 11px; } }
+
+
+    /* Shorter homepage (Dec 2026): shirts first, no repeats of what the shop,
+       Our Story and the footer already show. */
+    #cin-dolly-pin, #drop-signup-section, #d-reels-sec,
+    #cin-featured section:has(#nat-header), #cin-featured section:has(#cl-header),
+    #screen-home .m-fairs, #screen-home #m-band-story, #screen-home .ss-signup { display: none !important; }
+
     /* Native momentum scrolling, and a bounce that stops at the page edge
        instead of dragging the whole document with it. */
     @media (max-width: 767px) {
@@ -3810,10 +3829,6 @@
       <svg id="m-theme-icon-dark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
       <svg id="m-theme-icon-light" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
     </button>
-    <button type="button" class="m-heart-btn" id="m-head-saved" onclick="mGoTo('wishlist')" aria-label="Saved shirts">
-      <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.4 4.8 6.7 4.8c2 0 3.5 1.1 5.3 3.1 1.8-2 3.3-3.1 5.3-3.1 3.3 0 5.2 3.2 4 6.5-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
-      <span class="m-head-badge" id="m-head-wishlist">0</span>
-    </button>
     <button type="button" class="m-bag" onclick="mGoTo('cart')" aria-label="Bag">Bag: <span id="m-head-cart">0</span></button>
   </div>
 </header>
@@ -3842,7 +3857,6 @@
     <a href="/want-list.html">Want list</a>
     <a href="/size-guide.html">Size guide</a>
     <a href="/faq.html">FAQ</a>
-    <a href="/?p=wishlist" onclick="mMenuGo(function(){mGoTo('wishlist')});return false;">Saved shirts</a>
     <button type="button" onclick="mMenuGo(function(){mGoTo('shop');setTimeout(function(){var i=document.getElementById('m-search-input');if(i)i.focus();},80)})">Search</button>
     <button type="button" onclick="toggleSiteTheme()">Light / dark</button>
   </nav>
@@ -4328,11 +4342,6 @@
     <span class="cart-badge" id="cart-badge">0</span>
     Cart
   </div>
-  <div class="tab" onclick="mGoTo('wishlist')" id="m-tab-wishlist">
-    <svg id="wishlist-tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="transition:all 0.3s"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-    <span class="cart-badge" id="wishlist-badge" style="right:calc(50% - 20px)">0</span>
-    Saved
-  </div>
   <div class="tab" onclick="mGoTo('profile')" id="m-tab-profile">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     More
@@ -4370,10 +4379,6 @@
           <svg id="d-theme-icon-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
           <svg id="d-theme-icon-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
-        <div class="nav-item" onclick="dGoTo('wishlist')" id="d-nav-wishlist" title="Saved">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-          <span class="icon-badge" id="d-wishlist-count" style="background:var(--grey-light,var(--line-soft));color:var(--text-muted)"></span>
-        </div>
         <div class="nav-item" onclick="dGoTo('cart')" id="d-nav-cart" title="Cart">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
           <span class="icon-badge" id="d-cart-count" style="background: var(--gold-bg, var(--gold));color:var(--ink)"></span>
@@ -6451,9 +6456,9 @@ as a personal collection quickly grew into something bigger: a curated platform 
   function renderNewIn() {
     var el = document.getElementById('m-newin-grid');
     if (!el || !allShirts) return;
-    var list = allShirts.slice().sort(function (a, b) {
+    var list = allShirts.filter(function (s) { return s.available !== false; }).sort(function (a, b) {
       return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-    }).slice(0, 24);
+    }).slice(0, 16);
 
     if (!list.length) {
       el.innerHTML = '<div style="grid-column:1/-1;padding:20px;color:var(--text-muted);font-size:13px">Nothing here yet.</div>';
@@ -6470,8 +6475,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       if (s.season) bits.push(String(s.season).replace(/^season\s*/i, ''));
       var premium = !sold && s.category === 'match_worn';
       var sub = [s.club, s.season].filter(Boolean).join(' · ');
-      var heart = '<button type="button" class="mpc-heart' + (isLiked ? ' on' : '') + '" aria-label="' + (isLiked ? 'Remove from saved' : 'Save this shirt') + '" aria-pressed="' + (isLiked ? 'true' : 'false') + '" onclick="event.stopPropagation();toggleLike(\'' + s.id + '\')">'
-        + '<svg viewBox="0 0 24 24" width="20" height="20" fill="' + (isLiked ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.4 4.8 6.7 4.8c2 0 3.5 1.1 5.3 3.1 1.8-2 3.3-3.1 5.3-3.1 3.3 0 5.2 3.2 4 6.5-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button>';
+      var heart = '';
       return '<div class="m-newin-card mpc-ni' + (sold ? ' is-sold' : '') + (premium ? ' mpc-premium' : '') + '" onclick="openDetail(\'' + s.id + '\',\'m\')">'
         + '<div class="mpc-frame"><div class="m-newin-img">'
         +   (sold ? '<div class="m-newin-sold">Sold</div>' : '')
@@ -6483,11 +6487,12 @@ as a personal collection quickly grew into something bigger: a curated platform 
         + (sub ? '<div class="mpc-sub">' + sub + '</div>' : '')
         + '<div class="mpc-pl">' + (sold ? 'Status' : 'Price') + '</div>'
         + '<div class="m-newin-price">' + (sold ? '<span class="m-card-sold">Sold</span>' : mPriceFmt(s.price)) + '</div>'
+        + ssQuickBtns(s)
         + '</div></div>';
     });
     // six shirts per page; swipe sideways for the next six
     var pages = [];
-    for (var i = 0; i < cardsHtml.length; i += 6) pages.push(cardsHtml.slice(i, i + 6).join(''));
+    for (var i = 0; i < cardsHtml.length; i += 4) pages.push(cardsHtml.slice(i, i + 4).join(''));
     el.classList.add('is-pager');
     el.innerHTML = pages.map(function (h) { return '<div class="m-newin-page">' + h + '</div>'; }).join('');
     var dots = document.getElementById('m-newin-dots');
@@ -6533,17 +6538,14 @@ as a personal collection quickly grew into something bigger: a curated platform 
         +   (sold ? '<div class="sold-overlay">Sold</div>' : '')
         +   '<img src="' + getThumb(s, 900) + '" alt="' + String(s.title || '').replace(/"/g, '&quot;') + '" loading="lazy" decoding="async">'
         +   (catLabel(s) ? '<div class="shirt-cat-badge">' + catLabel(s) + '</div>' : '')
-        +   '<button type="button" class="like-btn ' + (isLiked ? 'liked' : '') + '" aria-label="' + (isLiked ? 'Remove from saved' : 'Save this shirt') + '" aria-pressed="' + (isLiked ? 'true' : 'false') + '" onclick="event.stopPropagation();toggleLike(\'' + s.id + '\')" style="top:10px;right:10px;width:32px;height:32px;z-index:3">'
-        +     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="' + (isLiked ? 'var(--gold)' : 'rgba(var(--on-photo-rgb),.9)') + '" stroke="' + (isLiked ? 'var(--gold)' : 'var(--on-photo)') + '" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>'
-        +   '</button>'
+        
         + '</div>'
         + '<div class="m-mw-cap">'
         +   (s.club ? '<div class="m-shirt-card-club">' + s.club + '</div>' : '')
         +   '<div class="m-mw-title">' + s.title + '</div>'
         +   (meta ? '<div class="m-mw-meta">' + meta + '</div>' : '')
         +   '<div class="m-mw-foot"><div class="m-shirt-card-price">\u20ac' + parseFloat(s.price).toFixed(2) + '</div>'
-        +   (sold ? '' : (inCart ? '<span style="font-size:11px;color:var(--text-muted)">In cart \u2713</span>' : '<button class="m-add-btn" onclick="event.stopPropagation();quickAdd(\'' + s.id + '\', event)">+</button>'))
-        +   '</div>'
+        +   '</div>' + ssQuickBtns(s)
         + '</div></div>';
     }).join('') + '<a class="m-mw-end" href="/?p=shop&cat=match_worn" onclick="event.preventDefault();mShopCategory(\'match_worn\')">See all<br>match worn<br>&amp; issued &rarr;</a>';
     var cnt = document.getElementById('m-mw-count');
@@ -6568,9 +6570,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       <div class="m-shirt-card-sm mpc-sm${s.category === 'match_worn' && s.available !== false ? ' mpc-premium' : ''}" onclick="openDetail('${s.id}','m')">
         <div class="mpc-frame"><div class="mpc-imgbox">
           <img src="${getThumb(s, 500)}" alt="${s.title}" loading="lazy">
-          <button type="button" class="mpc-heart${isLiked ? ' on' : ''}" aria-label="${isLiked ? 'Remove from saved' : 'Save this shirt'}" aria-pressed="${isLiked ? 'true' : 'false'}" onclick="event.stopPropagation();toggleLike('${s.id}')">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.4 4.8 6.7 4.8c2 0 3.5 1.1 5.3 3.1 1.8-2 3.3-3.1 5.3-3.1 3.3 0 5.2 3.2 4 6.5-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
-          </button>
+          
         </div></div>
         <div class="m-shirt-card-sm-info">
           ${mChips(s, false, false)}
@@ -7017,9 +7017,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
           <div class="mpc-frame"><div class="shirt-card-img">
             ${sold ? '<div class="sold-overlay">Sold</div>' : ''}
             ${mSwipeStrip(s)}
-            <button type="button" class="mpc-heart${isLiked ? ' on' : ''}" aria-label="${isLiked ? 'Remove from saved' : 'Save this shirt'}" aria-pressed="${isLiked ? 'true' : 'false'}" onclick="event.stopPropagation();toggleLike('${s.id}')">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.4 4.8 6.7 4.8c2 0 3.5 1.1 5.3 3.1 1.8-2 3.3-3.1 5.3-3.1 3.3 0 5.2 3.2 4 6.5-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
-            </button>
+            
             ${sold ? '' : (inCart ? '<span class="m-card-add in" aria-label="In your bag">\u2713</span>' : `<button type="button" class="m-card-add" aria-label="Add to bag" onclick="event.stopPropagation();quickAdd('${s.id}', event)">+</button>`)}
           </div></div>
           <div class="m-shirt-card-body">
@@ -7097,6 +7095,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
         +       '<span class="la-price">&euro;' + parseFloat(s.price).toFixed(2) + '</span>'
         +       '<span class="la-view">View shirt &rarr;</span>'
         +     '</div>'
+        +     ssQuickBtns(s)
         +   '</div>'
         + '</a>';
     }).join('');
@@ -7211,9 +7210,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
           <img class="img-main" src="${getThumb(s, 700)}" alt="${s.title}" loading="lazy">
           ${img2 ? `<img class="img-hover" src="${img2}" alt="${s.title}" loading="lazy">` : ''}
           ${catLabel(s) ? `<div class="shirt-cat-badge">${catLabel(s)}</div>` : ''}
-          <button type="button" class="like-btn ${isLiked ? 'liked' : ''}" aria-label="${isLiked ? 'Remove from saved' : 'Save this shirt'}" aria-pressed="${isLiked ? 'true' : 'false'}" onclick="event.stopPropagation();toggleLike('${s.id}')" style="top:8px;right:8px;width:28px;height:28px;z-index:3">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${isLiked ? 'var(--gold)' : 'rgba(var(--on-photo-rgb),.9)'}" stroke="${isLiked ? 'var(--gold)' : 'var(--on-photo)'}" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-          </button>
+          
         </div>
         <div class="shirt-card-sm-info">
           <div class="shirt-card-sm-club">${s.club||''}</div>
@@ -7656,9 +7653,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
             <img class="img-main" src="${getThumb(s, 700)}" alt="${s.title}" loading="lazy">
             ${img2 ? `<img class="img-hover" src="${img2}" alt="${s.title}" loading="lazy">` : ''}
             ${catLabel(s) ? `<div class="shirt-cat-badge">${catLabel(s)}</div>` : ''}
-            <button type="button" class="like-btn ${isLiked ? 'liked' : ''}" aria-label="${isLiked ? 'Remove from saved' : 'Save this shirt'}" aria-pressed="${isLiked ? 'true' : 'false'}" onclick="event.stopPropagation();toggleLike('${s.id}')" title="Save shirt" style="top:8px;right:8px;width:30px;height:30px;z-index:3">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${isLiked ? 'var(--gold)' : 'rgba(var(--on-photo-rgb),.9)'}" stroke="${isLiked ? 'var(--gold)' : 'var(--on-photo)'}" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-            </button>
+            
           </div>
           <div class="shirt-card-body">
             <div class="shirt-card-club">${s.club||''}</div>
@@ -8666,6 +8661,28 @@ as a personal collection quickly grew into something bigger: a curated platform 
     renderMobileGrid(); renderDesktopGrid();
   }
 
+  // Two buttons on the home cards: Add to bag (keep shopping) and Buy now
+  // (straight to paying, for when you want to be first).
+  function ssQuickBtns(s) {
+    if (!s || s.available === false) return '';
+    var inB = cart.some(function (c) { return c.id === s.id; });
+    return '<div class="qb" onclick="event.stopPropagation()">'
+      + '<button type="button" class="qb-add' + (inB ? ' in' : '') + '" data-qb="' + s.id + '" onclick="event.preventDefault();event.stopPropagation();ssQuickAdd(\'' + s.id + '\')">' + (inB ? 'In bag \u2713' : 'Add to bag') + '</button>'
+      + '<button type="button" class="qb-buy" onclick="event.preventDefault();event.stopPropagation();ssQuickBuy(\'' + s.id + '\')">Buy now</button></div>';
+  }
+  function ssQuickAdd(id) {
+    var s = allShirts.find(function (x) { return x.id === id; }); if (!s) return;
+    if (cart.some(function (c) { return c.id === id; })) { if (window.innerWidth >= 768) dGoTo('cart'); else mGoTo('cart'); return; }
+    addToCart(s);
+    document.querySelectorAll('.qb-add[data-qb="' + id + '"]').forEach(function (b) { b.classList.add('in'); b.textContent = 'In bag \u2713'; });
+  }
+  function ssQuickBuy(id) {
+    var s = allShirts.find(function (x) { return x.id === id; }); if (!s || s.available === false) return;
+    if (!cart.some(function (c) { return c.id === id; })) addToCart(s);
+    if (window.innerWidth >= 768) dGoTo('checkout'); else mGoTo('checkout');
+    try { buildCheckoutForms(); } catch (e) {}
+  }
+
   function quickAdd(id, ev) {
     const s = allShirts.find(x => x.id === id);
     if (!s) return;
@@ -9035,6 +9052,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
 
   // ── MOBILE NAV ──
   function mGoTo(screen) {
+    if (screen === 'wishlist') screen = 'shop';   // saved shirts are gone (Dec 2026)
     mCloseMenu();
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -9151,6 +9169,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
 
   // ── DESKTOP NAV ──
   function dGoTo(screen) {
+    if (screen === 'wishlist') screen = 'shop';   // saved shirts are gone (Dec 2026)
     var target = document.getElementById('d-screen-'+screen);
     if (!target) return;
     document.querySelectorAll('.dscreen').forEach(s => s.classList.remove('active'));
@@ -12740,7 +12759,7 @@ var SS_BEHOLD_JSON_FEED = '';   // optional fallback, leave empty if unused
       return '<div class="ss-acct">'
         + '<h3>Join Shirt Soci&eacute;t&eacute;</h3>'
         + '<div class="sa-sub">Create a free account with just your e-mail. No password needed.</div>'
-        + '<ul><li>Saved shirts on every device</li><li>Your details kept for a faster checkout</li><li>First to hear about new drops</li></ul>'
+        + '<ul><li>Your details kept for a faster checkout</li><li>First to hear about new drops</li></ul>'
         + '<div class="sa-row"><input type="email" id="sa-email-%K%" placeholder="your@email.com" autocomplete="email">'
         + '<button type="button" onclick="ssAcct.login(\'%K%\')"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Sending...' : 'Send me a login link') + '</button></div>'
         + (msg ? '<div class="sa-msg' + (msgErr ? ' err' : '') + '">' + esc(msg) + '</div>' : '')
@@ -13473,7 +13492,6 @@ var SS_BEHOLD_JSON_FEED = '';   // optional fallback, leave empty if unused
       + '<div class="sst-btns">'
       +   (had ? '<button type="button" class="sst-btn done" data-a="bag">In your bag \u2713</button><button type="button" class="sst-btn pri" data-a="checkout">Checkout</button>'
                 : '<button type="button" class="sst-btn pri" data-a="add">Add to bag</button><button type="button" class="sst-btn" data-a="buy">Buy now</button>')
-      +   '<button type="button" class="sst-btn sst-sq' + (liked(s) ? ' on' : '') + '" data-a="like" aria-label="' + (liked(s) ? 'Remove from saved' : 'Save shirt') + '" aria-pressed="' + liked(s) + '">' + ICON.heart + '</button>'
       +   '<button type="button" class="sst-btn sst-sq" data-a="share" aria-label="Share shirt">' + ICON.share + '</button>'
       + '</div>'
       + '<div class="sst-foot"><button type="button" class="sst-link" data-a="details">' + ICON.up + 'Details &amp; measurements</button>'
