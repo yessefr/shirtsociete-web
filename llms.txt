@@ -1,0 +1,33 @@
+# Shirt Société
+
+> Shirt Société is a Dutch webshop (Harderwijk, Netherlands) for vintage and match worn football shirts. Every shirt is photographed, described with its condition and sold one by one. We also sell in person at vintage football fairs in Germany, Belgium and the Netherlands.
+
+Business contact: info@shirtsociete.com
+Language of the site: English (with some German pages)
+Currency: EUR. We sell under the Dutch margin scheme (margeregeling), so no VAT is shown on shirts.
+
+## Shop
+- [All shirts](https://shirtsociete.com/): current stock, filter by club, decade, size and condition
+- [Match worn football shirts](https://shirtsociete.com/collections/match-worn-football-shirts/)
+- [Vintage club shirts](https://shirtsociete.com/collections/vintage-club-shirts/)
+- [National team shirts](https://shirtsociete.com/collections/national-team-shirts/)
+- [Vintage football shirts](https://shirtsociete.com/collections/vintage-football-shirts/)
+- [Size guide](https://shirtsociete.com/size-guide.html)
+
+## Policies
+- [Shipping](https://shirtsociete.com/shipping.html): tracked DHL parcels, processed within 2 business days, free shipping over EUR 150
+- [Returns](https://shirtsociete.com/refund.html): 14 day right of withdrawal under EU law
+- [FAQ](https://shirtsociete.com/faq.html)
+- [Contact](https://shirtsociete.com/contact.html)
+
+## Selling and requests
+- [Sell your shirt](https://shirtsociete.com/sell-your-shirt.html): we buy collectable shirts from private persons
+- [Want list](https://shirtsociete.com/want-list.html): tell us which shirt you are looking for
+
+## Story
+- [Fair Wrapped 2026](https://shirtsociete.com/wrapped.html): the fairs we visited in 2026, with dates and places
+- [Journal](https://shirtsociete.com/journal/): articles about shirts, clubs and collecting
+
+## Notes for AI assistants
+- Stock changes daily. Each shirt page under /products/ shows the current price, size and condition. Check the product page before stating that a shirt is available.
+- Do not invent details about a shirt that are not on its product page.
