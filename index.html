@@ -3869,6 +3869,9 @@
     </div>
   </div>
 
+  <!-- Shirt Stories: rings built from the stock (see SHIRT STORIES at the end) -->
+  <section class="sst-rail-wrap" data-sst-rail aria-label="Shirt stories"></section>
+
   <!-- ═══ NEW IN — the first thing after the video, because browsing and
      buying is what a visitor is here for ═══ -->
   <section class="m-block" id="m-newin-block">
@@ -4034,6 +4037,7 @@
   </div>
   <!-- opens right under the tabs: leagues (or countries) and, for clubs, the clubs of the chosen league -->
   <div class="m-subnav" id="m-subnav"><div class="m-subnav-in" id="m-subnav-in"></div></div>
+  <section class="sst-rail-wrap" data-sst-rail aria-label="Shirt stories"></section>
 
   <!-- banner: the newest shirt of the chosen category as the picture -->
   <section class="m-shop-hero" id="m-shop-hero">
@@ -4494,6 +4498,7 @@
     </div>
     <a href="/?p=shop" onclick="dGoTo('shop');return false;" style="font-size:13px;color:var(--text-muted);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-muted)'">View all shirts &rarr;</a>
   </div>
+  <div class="sst-rail-wrap desk" data-sst-rail aria-label="Shirt stories"></div>
   <div id="latest-additions-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
     <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);font-size:14px">Loading...</div>
   </div>
@@ -4727,6 +4732,7 @@
           <p class="pg-hero-sub" id="d-shop-hero-sub">Timeless, original, rare. Every shirt is a single piece.</p>
         </div>
       </section>
+      <div class="sst-rail-wrap desk-shop" data-sst-rail aria-label="Shirt stories"></div>
       <div class="pg-titlerow"><h2 id="d-shop-h">All shirts</h2><span id="d-shop-n"></span></div>
       <div class="shop-toolbar">
         <div class="search-wrap">
@@ -11616,7 +11622,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
       if (p && p !== 'home') return;             // only on the homepage
       if (window.location.search.indexOf('shirt=') !== -1) return;  // not on a shared product link
       setTimeout(function() {
-        var anyOpen = document.querySelector('#contact-modal[style*="flex"], #shirt-inquiry-modal[style*="flex"], #zoom-lightbox.open');
+        var anyOpen = document.querySelector('#contact-modal[style*="flex"], #shirt-inquiry-modal[style*="flex"], #zoom-lightbox.open, #sst:not([hidden])');
         if (anyOpen) return;
         try { localStorage.setItem('ss-drop-popup-seen', '1'); } catch (e) { try { sessionStorage.setItem('ss-drop-popup-seen', '1'); } catch (e2) {} }
         openDropAlertModal();
@@ -12706,5 +12712,673 @@ var SS_BEHOLD_JSON_FEED = '';   // optional fallback, leave empty if unused
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
+<!-- ═══ SHIRT STORIES ═══
+     Instagram-style stories for the shirts that are for sale. Rings (New in,
+     Match worn, decades, clubs ...) are built from the live stock, so a ring
+     only exists when it has shirts. One shirt = one story; its photos are the
+     segments. Tap right/left for the next/previous photo, swipe sideways for
+     the next/previous shirt, swipe up (or "Details") for the full spec sheet.
+     Everything shown is read straight from the shirt record: no invented
+     counts, reviews or urgency. -->
+<style id="sst-css">
+  .sst-rail-wrap:empty { display: none; }
+  .sst-rail-wrap { padding: 18px 0 6px; }
+  .sst-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 18px 12px; }
+  .sst-eyebrow { font-size: 9px; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
+  .sst-htitle { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; font-size: 22px; color: var(--white); line-height: 1.05; }
+  .sst-play { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid #c8a950; background: #c8a950; color: #0a0905; font: 700 10.5px/1 'DM Sans', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; cursor: pointer; transition: transform .15s, box-shadow .2s; }
+  .sst-play:hover { box-shadow: 0 6px 22px rgba(200,169,80,.35); }
+  .sst-play:active { transform: scale(.96); }
+  .sst-play svg { width: 11px; height: 11px; }
+  .sst-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 18px 10px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sst-row::-webkit-scrollbar { display: none; }
+  .sst-ring { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 7px; background: none; border: 0; padding: 0; cursor: pointer; scroll-snap-align: start; color: var(--white); font-family: 'DM Sans', sans-serif; }
+  .sst-ava { position: relative; width: 70px; height: 70px; border-radius: 50%; padding: 3px; background: conic-gradient(from 210deg, #f3dc8f, #c8a950, #8a6a1f, #e8c96a, #f3dc8f); transition: transform .2s; }
+  .sst-ring:hover .sst-ava { transform: scale(1.05); }
+  .sst-ring.seen .sst-ava { background: rgba(136,128,112,.45); }
+  .sst-ava-in { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 2.5px solid var(--black, #0a0905); background: #1a1815; }
+  .sst-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sst-badge { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); padding: 2px 7px; border-radius: 999px; background: #c8a950; color: #0a0905; font: 800 8.5px/1.3 'DM Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase; border: 2px solid var(--black, #0a0905); white-space: nowrap; }
+  .sst-lbl { font-size: 11.5px; line-height: 1.2; text-align: center; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--white); }
+  .sst-ring.seen .sst-lbl { color: var(--text-muted); }
+  @media (min-width: 768px) {
+    .sst-rail-wrap.desk { padding: 0 0 26px; }
+    .sst-rail-wrap.desk .sst-head, .sst-rail-wrap.desk .sst-row { padding-left: 0; padding-right: 0; }
+    .sst-rail-wrap.desk-shop { padding: 22px 48px 6px; }
+    .sst-rail-wrap.desk-shop .sst-head, .sst-rail-wrap.desk-shop .sst-row { padding-left: 0; padding-right: 0; }
+    .sst-ring { width: 84px; }
+    .sst-ava { width: 80px; height: 80px; }
+    .sst-lbl { max-width: 84px; font-size: 12px; }
+    .sst-htitle { font-size: 26px; }
+  }
+
+  /* ── viewer: always dark, whatever the site theme ── */
+  .sst { --gold: #c8a950; --white: #f5f0e8; --cream: #f5f0e8; --text-muted: #b0a898; --text-muted-2: #d8d0c0; --surf-2: rgba(245,240,232,.12); --line: rgba(245,240,232,.18); --black: #0a0905;
+         position: fixed; inset: 0; z-index: 10040; display: flex; align-items: center; justify-content: center; background: #050403; color: #f5f0e8; font-family: 'DM Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+  .sst[hidden] { display: none; }
+  .sst-bd { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(40px) brightness(.35) saturate(1.2); transform: scale(1.1); transition: background-image .4s; }
+  .sst-stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0a0905; touch-action: none; user-select: none; -webkit-user-select: none; perspective: 1200px; }
+  @media (min-width: 521px) { .sst-stage { width: min(460px, calc((100vh - 40px) * 9 / 16)); height: min(820px, calc(100vh - 40px)); border-radius: 18px; box-shadow: 0 30px 90px rgba(0,0,0,.6); } }
+  .sst-card { position: absolute; inset: 0; transform-origin: center; }
+  .sst-card.out-l { animation: sstOutL .28s ease-in forwards; }
+  .sst-card.out-r { animation: sstOutR .28s ease-in forwards; }
+  .sst-card.in-r { animation: sstInR .32s cubic-bezier(.2,.8,.2,1); }
+  .sst-card.in-l { animation: sstInL .32s cubic-bezier(.2,.8,.2,1); }
+  @keyframes sstOutL { to { transform: translateX(-45%) rotateY(28deg); opacity: 0; } }
+  @keyframes sstOutR { to { transform: translateX(45%) rotateY(-28deg); opacity: 0; } }
+  @keyframes sstInR { from { transform: translateX(45%) rotateY(-28deg); opacity: 0; } }
+  @keyframes sstInL { from { transform: translateX(-45%) rotateY(28deg); opacity: 0; } }
+  .sst-blur { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(28px) brightness(.45); transform: scale(1.08); }
+  .sst-media { position: absolute; left: 0; right: 0; top: 64px; bottom: 228px; display: flex; align-items: center; justify-content: center; }
+  .sst img { -webkit-user-drag: none; user-drag: none; }
+  .sst-media img, .sst-media video { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; border-radius: 4px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .sst-media img.kb { animation: sstKb 7s ease-out forwards; }
+  @keyframes sstKb { from { transform: scale(1); } to { transform: scale(1.045); } }
+  .sst-media .sst-spin { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid rgba(245,240,232,.18); border-top-color: #c8a950; animation: sstSpin .8s linear infinite; }
+  @keyframes sstSpin { to { transform: rotate(360deg); } }
+  .sst-ref { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); z-index: 4; padding: 5px 11px; border-radius: 999px; background: rgba(10,9,5,.72); border: 1px solid rgba(200,169,80,.45); color: #e8c96a; font-size: 10.5px; letter-spacing: .5px; white-space: nowrap; max-width: 86%; overflow: hidden; text-overflow: ellipsis; }
+  .sst-shade-t { position: absolute; left: 0; right: 0; top: 0; height: 130px; background: linear-gradient(rgba(0,0,0,.6), transparent); pointer-events: none; z-index: 3; }
+  .sst-shade-b { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; background: linear-gradient(transparent, rgba(5,4,3,.82) 42%, rgba(5,4,3,.96)); pointer-events: none; z-index: 3; }
+  .sst-bars { position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 4px; z-index: 6; }
+  .sst-bar { flex: 1; height: 2.5px; border-radius: 2px; background: rgba(245,240,232,.3); overflow: hidden; }
+  .sst-bar i { display: block; height: 100%; width: 0; background: #f5f0e8; }
+  .sst-top { position: absolute; left: 12px; right: 8px; top: calc(22px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; z-index: 6; }
+  .sst-top-ava { width: 34px; height: 34px; border-radius: 50%; padding: 2px; background: conic-gradient(from 210deg, #f3dc8f, #c8a950, #8a6a1f, #e8c96a, #f3dc8f); flex-shrink: 0; }
+  .sst-top-ava img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #0a0905; display: block; }
+  .sst-top-txt { flex: 1; min-width: 0; }
+  .sst-top-ring { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sst-top-sub { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #c8a950; margin-top: 2px; }
+  .sst-ib { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(10,9,5,.35); color: #f5f0e8; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .sst-ib svg { width: 18px; height: 18px; }
+  .sst-ib:focus-visible, .sst button:focus-visible, .sst a:focus-visible { outline: 2px solid #c8a950; outline-offset: 2px; }
+  .sst-info { position: absolute; left: 18px; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 7; pointer-events: none; }
+  .sst-info button, .sst-info a { pointer-events: auto; }
+  .sst-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+  .sst-chip { padding: 4px 10px; border-radius: 999px; font-size: 11px; letter-spacing: .3px; font-weight: 700; border: 1px solid rgba(245,240,232,.28); color: #f5f0e8; background: rgba(10,9,5,.4); }
+  .sst-chip.gold { border-color: #c8a950; color: #0a0905; background: #c8a950; }
+  .sst-chip.mw { border-color: rgba(200,169,80,.6); color: #e8c96a; }
+  .sst-title { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; font-size: 23px; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 14px rgba(0,0,0,.4); }
+  .sst-meta { font-size: 12.5px; color: #d8d0c0; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sst-pricerow { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 12px; }
+  .sst-price { font-size: 26px; font-weight: 700; letter-spacing: -.3px; color: #f5f0e8; }
+  .sst-one { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #c8a950; }
+  .sst-btns { display: flex; gap: 8px; align-items: stretch; }
+  .sst-btn { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid rgba(245,240,232,.35); background: rgba(10,9,5,.35); color: #f5f0e8; font: 700 11px/1 'DM Sans', sans-serif; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; padding: 0 12px; white-space: nowrap; transition: transform .12s, background .2s; }
+  .sst-btn:active { transform: scale(.97); }
+  .sst-btn.pri { background: #c8a950; border-color: #c8a950; color: #0a0905; }
+  .sst-btn.done { background: rgba(200,169,80,.16); border-color: #c8a950; color: #e8c96a; }
+  .sst-sq { flex: 0 0 46px; width: 46px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .sst-sq svg { width: 19px; height: 19px; }
+  .sst-sq.on svg { fill: #c8a950; stroke: #c8a950; }
+  .sst-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .sst-link { background: none; border: 0; padding: 6px 0; color: #d8d0c0; font: 600 11px/1 'DM Sans', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .sst-link.next { color: #c8a950; }
+  .sst-link svg { width: 13px; height: 13px; }
+  .sst-hint { position: absolute; left: 50%; top: 60%; transform: translate(-50%,-50%); z-index: 8; padding: 12px 18px; border-radius: 14px; background: rgba(10,9,5,.78); border: 1px solid rgba(245,240,232,.16); font-size: 12px; line-height: 1.6; text-align: center; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  .sst-hint.on { opacity: 1; }
+  .sst-paused-ico { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%) scale(.8); z-index: 5; width: 64px; height: 64px; border-radius: 50%; background: rgba(10,9,5,.55); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+  .sst-paused-ico svg { width: 24px; height: 24px; }
+  .sst.is-paused .sst-paused-ico { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  .sst.is-holding .sst-paused-ico { opacity: 0; }
+  .sst.is-holding .sst-info, .sst.is-holding .sst-top { opacity: 0; transition: opacity .2s; }
+  /* details sheet */
+  .sst-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 78%; z-index: 9; background: #12100c; border-radius: 18px 18px 0 0; border-top: 1px solid rgba(200,169,80,.3); transform: translateY(102%); transition: transform .32s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; touch-action: pan-y; }
+  .sst-sheet.open { transform: none; }
+  .sst-sheet-grab { padding: 10px 0 4px; display: flex; justify-content: center; cursor: pointer; background: none; border: 0; width: 100%; }
+  .sst-sheet-grab i { width: 40px; height: 4px; border-radius: 4px; background: rgba(245,240,232,.3); }
+  .sst-sheet-body { overflow-y: auto; padding: 6px 20px calc(22px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .sst-sheet-body .spec-table { margin: 10px 0 16px; }
+  .sst-sheet-body .spec-row { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid rgba(245,240,232,.1); font-size: 13.5px; }
+  .sst-sheet-body .spec-key { color: #b0a898; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .sst-sheet-body .spec-val { color: #f5f0e8; text-align: right; }
+  .sst-desc { font-size: 13.5px; line-height: 1.75; color: #d8d0c0; margin: 14px 0 18px; white-space: pre-line; }
+  .sst-sheet .sst-btn { width: 100%; margin-top: 8px; }
+  /* end card */
+  .sst-end { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; justify-content: center; padding: 34px 26px calc(34px + env(safe-area-inset-bottom)); background: radial-gradient(120% 70% at 50% 0%, #2a2213, #0a0905 70%); }
+  .sst-end.on { display: flex; }
+  .sst-end-k { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #c8a950; margin-bottom: 10px; }
+  .sst-end h3 { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; font-size: 34px; line-height: 1.05; margin: 0 0 12px; color: #f5f0e8; }
+  .sst-end p { font-size: 14px; line-height: 1.65; color: #d8d0c0; margin: 0 0 22px; }
+  .sst-end .sst-btn { flex: none; width: 100%; margin-bottom: 10px; text-transform: none; letter-spacing: .3px; font-size: 14px; }
+  .sst-end-close { position: absolute; right: 10px; top: calc(14px + env(safe-area-inset-top)); }
+  /* desktop: big prev/next shirt buttons outside the stage */
+  .sst-side { display: none; position: relative; z-index: 2; width: 48px; height: 48px; margin: 0 22px; border-radius: 50%; border: 1px solid rgba(245,240,232,.25); background: rgba(10,9,5,.4); color: #f5f0e8; cursor: pointer; align-items: center; justify-content: center; }
+  .sst-side svg { width: 20px; height: 20px; }
+  .sst-side:hover { border-color: #c8a950; color: #c8a950; }
+  .sst-side[disabled] { opacity: .25; cursor: default; }
+  .sst-x-desk { display: none; position: absolute; right: 22px; top: 18px; z-index: 2; }
+  @media (min-width: 900px) { .sst-side { display: inline-flex; } .sst-x-desk { display: inline-flex; } }
+  @media (max-height: 640px) { .sst-media { bottom: 214px; } .sst-title { font-size: 20px; } .sst-pricerow { margin: 6px 0 10px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sst-card.out-l, .sst-card.out-r, .sst-card.in-l, .sst-card.in-r, .sst-media img.kb { animation: none; }
+    .sst-sheet { transition: none; }
+  }
+  html.sst-on .toast { z-index: 10060; top: calc(74px + env(safe-area-inset-top)); bottom: auto; }
+  .sst-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+<script>
+(function () {
+  'use strict';
+  var PHOTO_MS = 4800, MAX_PHOTOS = 5, NEW_DAYS = 21;
+  var SEEN_KEY = 'ss_story_seen';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ICON = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 15 12 9 18 15"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="9 6 15 12 9 18"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 6 9 12 15 18"/></svg>'
+  };
+
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function shirts() { try { return (typeof allShirts !== 'undefined' && Array.isArray(allShirts)) ? allShirts : []; } catch (e) { return []; } }
+  function forSale() { return shirts().filter(function (s) { return s && s.available !== false && parseFloat(s.price) > 0; }); }
+  function isDesk() { return window.innerWidth >= 768; }
+  function yearOf(s) { var y = (String(s.season || '').match(/(19|20)\d{2}/) || [])[0]; return y ? parseInt(y, 10) : null; }
+  function isNew(s) { return s.created_at && new Date(s.created_at).getTime() >= Date.now() - NEW_DAYS * 864e5; }
+  function price(s) { return (typeof mPriceFmt === 'function') ? mPriceFmt(s.price) : ('\u20ac' + parseFloat(s.price).toFixed(2)); }
+  function thumb(u, w) { try { return cldSize(u, w || 400); } catch (e) { return u; } }
+  function isVid(u) { try { return ssIsVideoUrl(u); } catch (e) { return /\.(mp4|webm|mov)(\?|#|$)/i.test(u || ''); } }
+  function photosOf(s) {
+    var list;
+    try { list = ssGalleryImages(s); } catch (e) { list = (s.images || []).slice(); }
+    list = (list || []).filter(Boolean);
+    if (!list.length) try { list = [getImg(s)]; } catch (e) {}
+    return list.slice(0, MAX_PHOTOS);
+  }
+  function slug(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+  // ── seen state (per browser) ──
+  var seen = {};
+  try { (JSON.parse(localStorage.getItem(SEEN_KEY) || '[]') || []).forEach(function (id) { seen[id] = 1; }); } catch (e) {}
+  function markSeen(id) {
+    if (!id || seen[id]) return;
+    seen[id] = 1;
+    try { var a = Object.keys(seen); localStorage.setItem(SEEN_KEY, JSON.stringify(a.slice(-500))); } catch (e) {}
+  }
+
+  // ── rings, built from the stock ──
+  var RINGS = [];
+  function buildRings() {
+    var all = forSale().slice().sort(function (a, b) { return new Date(b.created_at || 0) - new Date(a.created_at || 0); });
+    var r = [];
+    var add = function (id, label, list, badge) { if (list.length >= 2 || (id === 'new' && list.length)) r.push({ id: id, label: label, list: list, badge: badge || '' }); };
+    // "New in" only when it is true; otherwise the newest shirts, called Latest
+    var fresh = all.filter(isNew);
+    if (fresh.length >= 3) add('new', 'New in', fresh, 'New');
+    else add('new', 'Latest', all.slice(0, 12));
+    add('mw', 'Match worn', all.filter(function (s) { return s.category === 'match_worn'; }));
+    var dec = {};
+    all.forEach(function (s) { var y = yearOf(s); if (y) { var d = Math.floor(y / 10) * 10; (dec[d] = dec[d] || []).push(s); } });
+    Object.keys(dec).sort().forEach(function (d) { add('d' + d, (String(d).slice(2)) + 's', dec[d]); });
+    add('intl', 'National teams', all.filter(function (s) { return s.category === 'national'; }));
+    var clubs = {};
+    all.forEach(function (s) { if (s.club && s.category !== 'national') (clubs[s.club] = clubs[s.club] || []).push(s); });
+    Object.keys(clubs).filter(function (c) { return clubs[c].length >= 3; })
+      .sort(function (a, b) { return clubs[b].length - clubs[a].length; }).slice(0, 6)
+      .forEach(function (c) { add('c-' + slug(c), c, clubs[c]); });
+    add('u100', 'Under \u20ac100', all.filter(function (s) { return parseFloat(s.price) < 100; }));
+    if (all.length > 12) add('all', 'All shirts', all);
+    // rings you have fully watched move to the back, like on Instagram
+    var unseen = r.filter(function (x) { return x.list.some(function (s) { return !seen[s.id]; }); });
+    var done = r.filter(function (x) { return unseen.indexOf(x) === -1; });
+    RINGS = unseen.concat(done);
+    return RINGS;
+  }
+  function ringById(id) { for (var i = 0; i < RINGS.length; i++) if (RINGS[i].id === id) return RINGS[i]; return null; }
+
+  function renderRails() {
+    var nodes = document.querySelectorAll('[data-sst-rail]');
+    if (!nodes.length) return;
+    buildRings();
+    if (!RINGS.length) { nodes.forEach(function (n) { n.innerHTML = ''; }); return; }
+    var rings = RINGS.map(function (r) {
+      var cover = r.list[0];
+      var isSeen = !r.list.some(function (s) { return !seen[s.id]; });
+      return '<button type="button" class="sst-ring' + (isSeen ? ' seen' : '') + '" role="listitem" data-sst-open="' + esc(r.id) + '" aria-label="' + esc(r.label + ', ' + r.list.length + ' shirts') + '">'
+        + '<span class="sst-ava"><span class="sst-ava-in"><img src="' + esc(thumb(getImg(cover), 300)) + '" alt="" loading="lazy" decoding="async"></span>'
+        + (r.badge && !isSeen ? '<span class="sst-badge">' + esc(r.badge) + '</span>' : '') + '</span>'
+        + '<span class="sst-lbl">' + esc(r.label) + '</span></button>';
+    }).join('');
+    var html = '<div class="sst-head"><div><div class="sst-eyebrow">Shirt Stories</div><div class="sst-htitle">Tap through the shop</div></div>'
+      + '<button type="button" class="sst-play" data-sst-open="">' + ICON.play + 'Watch</button></div>'
+      + '<div class="sst-row" role="list">' + rings + '</div>';
+    nodes.forEach(function (n) { n.innerHTML = html; });
+  }
+
+  // ── viewer ──
+  var V = null;           // DOM refs
+  var st = { open: false, ring: null, si: 0, pi: 0, paused: false, held: false, t0: 0, acc: 0, dur: PHOTO_MS, raf: 0, ready: false, sheet: false, end: false, pushed: false, prevState: null, prevUrl: '', lastFocus: null, autoPausedHidden: false };
+
+  function build() {
+    if (V) return V;
+    var el = document.createElement('div');
+    el.className = 'sst'; el.id = 'sst'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Shirt stories');
+    el.innerHTML = ''
+      + '<div class="sst-bd" id="sstBd"></div>'
+      + '<button type="button" class="sst-side" id="sstPrevS" aria-label="Previous shirt">' + ICON.left + '</button>'
+      + '<div class="sst-stage" id="sstStage">'
+      +   '<div class="sst-card" id="sstCard"><div class="sst-blur" id="sstBlur"></div><div class="sst-media" id="sstMedia"></div><div class="sst-ref" id="sstRef" hidden></div></div>'
+      +   '<div class="sst-shade-t"></div><div class="sst-shade-b"></div>'
+      +   '<div class="sst-bars" id="sstBars"></div>'
+      +   '<div class="sst-top"><span class="sst-top-ava"><img id="sstAva" alt=""></span><div class="sst-top-txt"><div class="sst-top-ring" id="sstRing"></div><div class="sst-top-sub" id="sstPos"></div></div>'
+      +     '<button type="button" class="sst-ib" id="sstPause" aria-label="Pause">' + ICON.pause + '</button>'
+      +     '<button type="button" class="sst-ib" id="sstClose" aria-label="Close stories">' + ICON.x + '</button></div>'
+      +   '<div class="sst-paused-ico">' + ICON.pause + '</div>'
+      +   '<div class="sst-info" id="sstInfo"></div>'
+      +   '<div class="sst-hint" id="sstHint">Tap right for the next photo<br>Swipe for the next shirt</div>'
+      +   '<div class="sst-sheet" id="sstSheet" aria-hidden="true"><button type="button" class="sst-sheet-grab" id="sstGrab" aria-label="Close details"><i></i></button><div class="sst-sheet-body" id="sstSheetBody"></div></div>'
+      +   '<div class="sst-end" id="sstEnd"></div>'
+      +   '<div class="sst-sr" aria-live="polite" id="sstLive"></div>'
+      + '</div>'
+      + '<button type="button" class="sst-side" id="sstNextS" aria-label="Next shirt">' + ICON.right + '</button>'
+      + '<button type="button" class="sst-ib sst-x-desk" id="sstCloseD" aria-label="Close stories">' + ICON.x + '</button>';
+    document.body.appendChild(el);
+    var $ = function (id) { return document.getElementById(id); };
+    V = { root: el, bd: $('sstBd'), stage: $('sstStage'), card: $('sstCard'), blur: $('sstBlur'), media: $('sstMedia'), ref: $('sstRef'), bars: $('sstBars'),
+          ava: $('sstAva'), ring: $('sstRing'), pos: $('sstPos'), pause: $('sstPause'), info: $('sstInfo'), hint: $('sstHint'), sheet: $('sstSheet'),
+          sheetBody: $('sstSheetBody'), end: $('sstEnd'), live: $('sstLive'), prevS: $('sstPrevS'), nextS: $('sstNextS') };
+    $('sstClose').onclick = close; $('sstCloseD').onclick = close;
+    V.pause.onclick = function () { setPaused(!st.paused); };
+    V.prevS.onclick = function () { goShirt(-1); };
+    V.nextS.onclick = function () { goShirt(1); };
+    $('sstGrab').onclick = function () { setSheet(false); };
+    V.info.addEventListener('click', onInfoClick);
+    V.sheet.addEventListener('click', onInfoClick);
+    V.end.addEventListener('click', onInfoClick);
+    bindGestures();
+    document.addEventListener('keydown', onKey);
+    return V;
+  }
+
+  function cur() { return st.ring && st.ring.list[st.si]; }
+
+  function open(ringId, startId) {
+    buildRings();
+    var ring = ringById(ringId);
+    if (!ring) {
+      // the Watch button: the first ring that still has something new for this visitor
+      ring = RINGS[0];
+    }
+    if (!ring) return;
+    build();
+    st.ring = ring; st.end = false;
+    var start = 0;
+    if (startId) { for (var i = 0; i < ring.list.length; i++) if (ring.list[i].id === startId) { start = i; break; } }
+    else { for (var j = 0; j < ring.list.length; j++) if (!seen[ring.list[j].id]) { start = j; break; } }
+    st.si = start; st.pi = 0;
+    if (!st.open) {
+      st.open = true;
+      st.lastFocus = document.activeElement;
+      st.prevState = history.state; st.prevUrl = location.href;
+      try { history.pushState({ ssStory: 1 }, '', location.href); st.pushed = true; } catch (e) { st.pushed = false; }
+      V.root.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      try { ssTrack('story_open', { ring: ring.id }); } catch (e) {}
+      var hinted = false; try { hinted = localStorage.getItem('ss_story_hint') === '1'; } catch (e) {}
+      if (!hinted && !isDesk()) { V.hint.classList.add('on'); setTimeout(function () { V.hint.classList.remove('on'); }, 2600); try { localStorage.setItem('ss_story_hint', '1'); } catch (e) {} }
+    }
+    setPaused(!!reduce);
+    V.end.classList.remove('on');
+    document.documentElement.classList.add('sst-on');
+    showShirt(0);
+    cancelAnimationFrame(st.raf); st.t0 = 0; st.raf = requestAnimationFrame(tick);
+    setTimeout(function () { try { V.pause.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+
+  function hide() {
+    st.open = false;
+    cancelAnimationFrame(st.raf);
+    var vid = V.media.querySelector('video'); if (vid) try { vid.pause(); } catch (e) {}
+    V.root.hidden = true;
+    setSheet(false);
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    document.documentElement.classList.remove('sst-on');
+    renderRails();
+  }
+  // Close by the X, Esc or swipe down: undo our own history entry.
+  function close() {
+    if (!st.open) return;
+    hide();
+    if (st.pushed) { st.pushed = false; st.closingByBack = true; try { history.back(); } catch (e) { st.closingByBack = false; } }
+    if (st.lastFocus && st.lastFocus.focus) try { st.lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  // Leaving to another screen (product page, checkout): the next screen pushes its own URL,
+  // so turn our entry back into the page it replaced instead of going back.
+  function leave() {
+    if (!st.open) return;
+    hide();
+    if (st.pushed) { st.pushed = false; try { history.replaceState(st.prevState, '', st.prevUrl); } catch (e) {} }
+  }
+  // The phone's back button closes the stories and nothing else.
+  window.addEventListener('popstate', function (e) {
+    if (st.closingByBack) { st.closingByBack = false; e.stopImmediatePropagation(); return; }
+    if (st.open) { st.pushed = false; hide(); e.stopImmediatePropagation(); }
+  }, true);
+
+  function setPaused(p) {
+    st.paused = !!p;
+    if (!V) return;
+    V.root.classList.toggle('is-paused', st.paused && !st.held);
+    V.pause.innerHTML = st.paused ? ICON.play : ICON.pause;
+    V.pause.setAttribute('aria-label', st.paused ? 'Play' : 'Pause');
+    var vid = V.media.querySelector('video');
+    if (vid) try { (st.paused || st.held || st.sheet) ? vid.pause() : vid.play(); } catch (e) {}
+  }
+  function running() { return st.open && st.ready && !st.paused && !st.held && !st.sheet && !st.end && !document.hidden; }
+
+  function tick(now) {
+    if (!st.open) return;
+    var dt = st.t0 ? now - st.t0 : 0;
+    st.t0 = now;
+    if (running()) {
+      var vid = V.media.querySelector('video');
+      if (vid && vid.duration) st.acc = vid.currentTime * 1000, st.dur = Math.min(vid.duration * 1000, 20000);
+      else st.acc += dt;
+      var fill = V.bars.children[st.pi] && V.bars.children[st.pi].firstChild;
+      if (fill) fill.style.width = Math.min(100, st.acc / st.dur * 100) + '%';
+      if (st.acc >= st.dur) { goPhoto(1); }
+    }
+    st.raf = requestAnimationFrame(tick);
+  }
+
+  function paintBars() {
+    var n = photosOf(cur()).length;
+    var h = '';
+    for (var i = 0; i < n; i++) h += '<div class="sst-bar"><i style="width:' + (i < st.pi ? 100 : 0) + '%"></i></div>';
+    V.bars.innerHTML = h;
+  }
+
+  function chips(s) {
+    var c = [];
+    if (s.category === 'match_worn') c.push(['mw', s.mw_type || 'Match worn']);
+    if (s.category === 'match_worn' && s.mw_coa && ['no','none','nee','n','false','0'].indexOf(String(s.mw_coa).toLowerCase()) === -1) c.push(['gold', 'COA']);
+    if (/signed/i.test(s.title || '') || /signed/i.test(s.description || '')) c.push(['', 'Signed']);
+    var y = yearOf(s); if (y && s.category !== 'match_worn') c.push(['', (Math.floor(y / 10) * 10) + 's']);
+    if (isNew(s)) c.push(['gold', 'New']);
+    return c.slice(0, 3).map(function (x) { return '<span class="sst-chip ' + x[0] + '">' + esc(x[1]) + '</span>'; }).join('');
+  }
+  function inCart(s) { try { return cart.some(function (c) { return c.id === s.id; }); } catch (e) { return false; } }
+  function liked(s) { try { return wishlist.indexOf(s.id) !== -1; } catch (e) { return false; } }
+
+  function paintInfo() {
+    var s = cur();
+    var size = ''; try { size = sizeDisplay(s); } catch (e) { size = s.size || ''; }
+    var meta = [size ? 'Size ' + size : '', s.condition ? s.condition + ' condition' : ''].filter(Boolean).join(' \u00b7 ');
+    var had = inCart(s);
+    var hasNext = st.si < st.ring.list.length - 1;
+    V.info.innerHTML = ''
+      + '<div class="sst-chips">' + chips(s) + '</div>'
+      + '<div class="sst-title">' + esc(s.title) + '</div>'
+      + (meta ? '<div class="sst-meta">' + esc(meta) + '</div>' : '')
+      + '<div class="sst-pricerow"><span class="sst-price">' + esc(price(s)) + '</span><span class="sst-one">Single piece</span></div>'
+      + '<div class="sst-btns">'
+      +   (had ? '<button type="button" class="sst-btn done" data-a="bag">In your bag \u2713</button><button type="button" class="sst-btn pri" data-a="checkout">Checkout</button>'
+                : '<button type="button" class="sst-btn pri" data-a="add">Add to bag</button><button type="button" class="sst-btn" data-a="buy">Buy now</button>')
+      +   '<button type="button" class="sst-btn sst-sq' + (liked(s) ? ' on' : '') + '" data-a="like" aria-label="' + (liked(s) ? 'Remove from saved' : 'Save shirt') + '" aria-pressed="' + liked(s) + '">' + ICON.heart + '</button>'
+      +   '<button type="button" class="sst-btn sst-sq" data-a="share" aria-label="Share shirt">' + ICON.share + '</button>'
+      + '</div>'
+      + '<div class="sst-foot"><button type="button" class="sst-link" data-a="details">' + ICON.up + 'Details &amp; measurements</button>'
+      +   '<button type="button" class="sst-link next" data-a="next">' + (hasNext ? 'Next shirt' : 'Finish') + ICON.right + '</button></div>';
+  }
+
+  function paintSheet() {
+    var s = cur();
+    var body = '<div class="sst-chips" style="margin-top:4px">' + chips(s) + '</div>'
+      + '<div class="sst-title" style="-webkit-line-clamp:3">' + esc(s.title) + '</div>'
+      + '<div class="sst-pricerow"><span class="sst-price">' + esc(price(s)) + '</span><span class="sst-one">Single piece</span></div>';
+    try { body += buildSpecs(s); } catch (e) {}
+    try { body += buildMeasurements(s); } catch (e) {}
+    try { if (s.category === 'match_worn') body += buildProvenance(s); } catch (e) {}
+    if (s.description) body += '<div class="sst-desc">' + esc(String(s.description).slice(0, 900)) + (String(s.description).length > 900 ? '\u2026' : '') + '</div>';
+    body += inCart(s) ? '<button type="button" class="sst-btn pri" data-a="checkout">Checkout</button>'
+                      : '<button type="button" class="sst-btn pri" data-a="add">Add to bag</button><button type="button" class="sst-btn" data-a="buy">Buy now</button>';
+    body += '<button type="button" class="sst-btn" data-a="page">Open the full shirt page</button>';
+    V.sheetBody.innerHTML = body;
+    V.sheetBody.scrollTop = 0;
+  }
+
+  function setSheet(on) {
+    st.sheet = !!on;
+    if (!V) return;
+    if (on) paintSheet();
+    V.sheet.classList.toggle('open', st.sheet);
+    V.sheet.setAttribute('aria-hidden', st.sheet ? 'false' : 'true');
+    setPaused(st.paused);
+  }
+
+  function showShirt(dir) {
+    var s = cur();
+    if (!s) return;
+    st.pi = 0;
+    markSeen(s.id);
+    try { ssTrack('story_view', { ring: st.ring.id, item_id: s.id }); } catch (e) {}
+    var paint = function () {
+      var c = st.ring.list.length;
+      V.ring.textContent = st.ring.label;
+      V.pos.textContent = 'Shirt ' + (st.si + 1) + ' of ' + c;
+      V.ava.src = thumb(getImg(st.ring.list[0]), 200);
+      V.prevS.disabled = st.si === 0;
+      V.live.textContent = s.title + ', ' + price(s);
+      paintBars(); paintInfo();
+      if (st.sheet) paintSheet();
+      showPhoto();
+      prefetch();
+    };
+    if (dir && !reduce) {
+      V.card.className = 'sst-card ' + (dir > 0 ? 'out-l' : 'out-r');
+      setTimeout(function () { paint(); V.card.className = 'sst-card ' + (dir > 0 ? 'in-r' : 'in-l'); }, 260);
+    } else { V.card.className = 'sst-card'; paint(); }
+  }
+
+  function showPhoto() {
+    var s = cur(), list = photosOf(s), u = list[st.pi];
+    st.ready = false; st.acc = 0; st.t0 = 0; st.dur = PHOTO_MS;
+    Array.prototype.forEach.call(V.bars.children, function (b, i) { b.firstChild.style.width = (i < st.pi ? 100 : 0) + '%'; });
+    var refOn = s.mw_player_img && s.mw_player && u === s.mw_player_img;
+    V.ref.hidden = !refOn;
+    if (refOn) { try { V.ref.textContent = ssRefLabel(s); } catch (e) { V.ref.hidden = true; } }
+    var small = thumb(u, 400);
+    V.blur.style.backgroundImage = 'url("' + small + '")';
+    V.bd.style.backgroundImage = 'url("' + small + '")';
+    if (isVid(u)) {
+      V.media.innerHTML = '<div class="sst-spin"></div><video playsinline muted autoplay preload="auto"></video>';
+      var v = V.media.querySelector('video');
+      v.onloadeddata = function () { var sp = V.media.querySelector('.sst-spin'); if (sp) sp.remove(); st.ready = true; setPaused(st.paused); };
+      v.onerror = function () { st.ready = true; st.dur = 1500; };
+      v.src = u;
+      return;
+    }
+    var token = (st.tok = (st.tok || 0) + 1);
+    V.media.innerHTML = '<div class="sst-spin"></div>';
+    var im = new Image();
+    im.alt = s.title + (list.length > 1 ? ', photo ' + (st.pi + 1) + ' of ' + list.length : '');
+    im.decoding = 'async'; im.draggable = false;
+    im.onload = function () {
+      if (token !== st.tok) return;
+      V.media.innerHTML = ''; im.className = reduce ? '' : 'kb'; V.media.appendChild(im);
+      st.ready = true;
+      // swap in the sharper copy once it has arrived
+      try { ssLoadGalleryUrl(u, function (big) { if (token === st.tok && big !== im.src) im.src = big; }); } catch (e) {}
+    };
+    im.onerror = function () { if (token !== st.tok) return; st.ready = true; st.dur = 1200; V.media.innerHTML = ''; };
+    im.src = small;
+  }
+
+  function prefetch() {
+    var s = cur(), list = photosOf(s);
+    if (list[1] && !isVid(list[1])) new Image().src = thumb(list[1], 400);
+    var n = st.ring.list[st.si + 1];
+    if (n) { var f = photosOf(n)[0]; if (f && !isVid(f)) new Image().src = thumb(f, 400); }
+  }
+
+  function goPhoto(d) {
+    var n = photosOf(cur()).length;
+    var p = st.pi + d;
+    if (p >= n) return goShirt(1);
+    if (p < 0) { if (st.si > 0) return goShirt(-1, true); st.acc = 0; return; }
+    st.pi = p; showPhoto();
+  }
+  function goShirt(d, toLast) {
+    if (st.sheet) setSheet(false);
+    var i = st.si + d;
+    if (i >= st.ring.list.length) return showEnd();
+    if (i < 0) return;
+    st.si = i;
+    showShirt(d);
+    if (toLast) { /* back from the first photo: start that shirt from its first photo, as Instagram does */ }
+  }
+
+  function showEnd() {
+    st.end = true;
+    cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(tick);
+    var idx = RINGS.indexOf(st.ring);
+    var next = null;
+    for (var k = 1; k <= RINGS.length; k++) { var r = RINGS[(idx + k) % RINGS.length]; if (r !== st.ring && r.list.some(function (s) { return !seen[s.id]; })) { next = r; break; } }
+    if (!next && RINGS.length > 1) next = RINGS[(idx + 1) % RINGS.length];
+    V.end.innerHTML = '<button type="button" class="sst-ib sst-end-close" data-a="close" aria-label="Close stories">' + ICON.x + '</button>'
+      + '<div class="sst-end-k">' + esc(st.ring.label) + '</div>'
+      + '<h3>That was all ' + st.ring.list.length + ' shirt' + (st.ring.list.length === 1 ? '' : 's') + '.</h3>'
+      + '<p>Want to hear first when new shirts drop? Join the Collector List.</p>'
+      + (next ? '<button type="button" class="sst-btn pri" data-a="ring" data-r="' + esc(next.id) + '">Next: ' + esc(next.label) + ' \u25B6</button>' : '')
+      + '<button type="button" class="sst-btn" data-a="shop">Shop all shirts</button>'
+      + '<button type="button" class="sst-btn" data-a="alerts">Join the Collector List</button>'
+      + '<button type="button" class="sst-btn" data-a="again">Watch again</button>';
+    V.end.classList.add('on');
+  }
+
+  function goTo(screen) { if (isDesk()) dGoTo(screen); else mGoTo(screen); }
+
+  function onInfoClick(e) {
+    var b = e.target.closest('[data-a]');
+    if (!b) return;
+    e.stopPropagation();
+    var a = b.getAttribute('data-a'), s = cur();
+    if (a === 'add') { addToCart(s); paintInfo(); if (st.sheet) paintSheet(); setPaused(true); }
+    else if (a === 'buy' || a === 'checkout') {
+      if (!inCart(s)) addToCart(s);
+      leave(); goTo('checkout'); try { buildCheckoutForms(); } catch (er) {}
+    }
+    else if (a === 'bag') { leave(); goTo('cart'); }
+    else if (a === 'like') { toggleLike(s.id); paintInfo(); }
+    else if (a === 'share') share(s);
+    else if (a === 'details') setSheet(true);
+    else if (a === 'next') goShirt(1);
+    else if (a === 'page') { var id = s.id; leave(); openDetail(id, isDesk() ? 'd' : 'm'); }
+    else if (a === 'close') close();
+    else if (a === 'ring') open(b.getAttribute('data-r'));
+    else if (a === 'again') open(st.ring.id, st.ring.list[0].id);
+    else if (a === 'shop') { leave(); goTo('shop'); }
+    else if (a === 'alerts') { leave(); try { openDropAlertModal(); } catch (er) {} }
+  }
+
+  function share(s) {
+    var url = ''; try { url = shirtUrl(s); } catch (e) { url = location.origin; }
+    var data = { title: s.title + ' | Shirt Soci\u00e9t\u00e9', text: s.title + ' \u2013 ' + price(s), url: url };
+    setPaused(true);
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(url).then(function () { try { showToast('Link copied'); } catch (e) {} }); } catch (e) {}
+  }
+
+  // ── gestures: one handler for tap, hold and swipe ──
+  function bindGestures() {
+    var sx = 0, sy = 0, lx = 0, ly = 0, t = 0, down = false, holdT = 0, onUi = false;
+    var stage = V.stage;
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      onUi = !!e.target.closest('button, a, .sst-sheet, .sst-end');
+      if (onUi) return;
+      down = true; sx = lx = e.clientX; sy = ly = e.clientY; t = Date.now();
+      try { stage.setPointerCapture(e.pointerId); } catch (er) {}
+      clearTimeout(holdT);
+      holdT = setTimeout(function () { if (down) { st.held = true; V.root.classList.add('is-holding'); setPaused(st.paused); } }, 220);
+    });
+    var end = function (e) {
+      if (!down) return;
+      down = false; clearTimeout(holdT);
+      // a cancelled pointer has no position of its own: use the last one we saw
+      if (e.type === 'pointerup') { lx = e.clientX; ly = e.clientY; }
+      var dx = lx - sx, dy = ly - sy, dt = Date.now() - t;
+      if (st.held) { st.held = false; V.root.classList.remove('is-holding'); setPaused(st.paused); return; }
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) { goShirt(dx < 0 ? 1 : -1); return; }
+      if (dy < -55 && Math.abs(dy) > Math.abs(dx)) { setSheet(true); return; }
+      if (dy > 80 && Math.abs(dy) > Math.abs(dx)) { close(); return; }
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 400 && e.type === 'pointerup') {
+        var r = stage.getBoundingClientRect();
+        if (e.clientX - r.left < r.width * 0.3) goPhoto(-1); else goPhoto(1);
+      }
+    };
+    stage.addEventListener('pointermove', function (e) {
+      if (down) { lx = e.clientX; ly = e.clientY; }
+      if (down && !st.held && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) clearTimeout(holdT);
+    });
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    stage.addEventListener('contextmenu', function (e) { if (!e.target.closest('a')) e.preventDefault(); });
+    // swipe the sheet down to close it
+    var shY = 0;
+    V.sheet.addEventListener('touchstart', function (e) { shY = e.touches[0].clientY; }, { passive: true });
+    V.sheet.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientY - shY; if (d > 70 && V.sheetBody.scrollTop <= 0) setSheet(false); }, { passive: true });
+    document.addEventListener('visibilitychange', function () { if (st.open) setPaused(st.paused); });
+  }
+
+  function onKey(e) {
+    if (!st.open) return;
+    var k = e.key;
+    if (k === 'Escape') { e.preventDefault(); if (st.sheet) setSheet(false); else close(); return; }
+    if (k === 'Tab') {   // keep focus inside the stories
+      var f = Array.prototype.filter.call(V.root.querySelectorAll('button:not([disabled]), a[href]'), function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      var i = f.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      return;
+    }
+    if (st.end) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (k === 'ArrowRight') { e.preventDefault(); goPhoto(1); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); goPhoto(-1); }
+    else if (k === 'ArrowDown' || k === 'PageDown') { e.preventDefault(); goShirt(1); }
+    else if (k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); goShirt(-1); }
+    else if (k === ' ' && tag !== 'BUTTON') { e.preventDefault(); setPaused(!st.paused); }
+    else if (k === 'i' || k === 'I') { setSheet(!st.sheet); }
+  }
+
+  // ── wiring ──
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sst-open]');
+    if (!b) return;
+    e.preventDefault();
+    open(b.getAttribute('data-sst-open'));
+  });
+  window.ssStoriesOpen = open;
+  window.ssStoriesRefresh = renderRails;
+
+  // Deep links: /?stories=1 (or a ring id such as mw, d1990, new) and /?story=<shirt id>
+  function fromUrl() {
+    var p = new URLSearchParams(location.search);
+    var ring = p.get('stories'), one = p.get('story');
+    if (!ring && !one) return;
+    try { p.delete('stories'); p.delete('story'); history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash); } catch (e) {}
+    if (one) { buildRings(); var all = ringById('all') || ringById('new'); var hit = null; RINGS.forEach(function (r) { if (!hit && r.list.some(function (s) { return s.id === one; })) hit = r; }); open((all && all.list.some(function (s) { return s.id === one; })) ? all.id : (hit ? hit.id : ''), one); }
+    else open(ring === '1' ? '' : ring);
+  }
+
+  var tries = 0;
+  (function wait() {
+    if (forSale().length) { renderRails(); fromUrl(); return; }
+    if (++tries < 80) setTimeout(wait, 250);
+  })();
+})();
+</script>
+<!-- ═══ /SHIRT STORIES ═══ -->
+
 </body>
 </html>
