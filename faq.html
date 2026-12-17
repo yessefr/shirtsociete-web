@@ -21,13 +21,13 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230a0905'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='38' fill='%23c8a950' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="/admin-icons/icon-180.png">
 <style>
-  :root{--black:#0a0905;--gold:#c8a950;--cream:#f5f0e8;--muted:rgba(245,240,232,.6)}
+  :root{--black:#0a0905;--gold:#c8a950;--cream:#f5f0e8;--muted:rgba(var(--fg-rgb),.6)}
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:var(--black);color:var(--cream);font-family:'DM Sans',sans-serif;line-height:1.8;font-weight:300}
   .wrap{max-width:820px;margin:0 auto;padding:72px 24px 100px}
   .back{display:inline-flex;align-items:center;gap:8px;color:var(--gold);text-decoration:none;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:48px}
   h1{font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:clamp(38px,7vw,64px);line-height:1.02;margin-bottom:14px}
-  .intro{font-size:15px;color:rgba(245,240,232,.6);margin-bottom:52px;max-width:600px}
+  .intro{font-size:15px;color:rgba(var(--fg-rgb),.6);margin-bottom:52px;max-width:600px}
   .cat{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:44px 0 18px}
   .q{border-top:1px solid #1a1815;cursor:pointer}
   .q:last-of-type{border-bottom:1px solid #1a1815}
@@ -37,15 +37,20 @@
   .q.open .chev{transform:rotate(180deg)}
   .qb{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease;padding:0 2px}
   .q.open .qb{max-height:520px;padding:0 2px 22px}
-  .qb p{font-size:14px;line-height:1.85;color:rgba(245,240,232,.6);margin-bottom:13px}
+  .qb p{font-size:14px;line-height:1.85;color:rgba(var(--fg-rgb),.6);margin-bottom:13px}
   .qb p:last-child{margin-bottom:0}
   .qb a{color:var(--gold)}
   .foot{margin-top:64px;padding:32px;border:1px solid rgba(200,169,80,.2);border-radius:3px;background:rgba(200,169,80,.03);text-align:center}
   .foot-t{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:22px;color:var(--cream);margin-bottom:10px}
-  .foot-s{font-size:14px;color:rgba(245,240,232,.6);margin-bottom:22px}
+  .foot-s{font-size:14px;color:rgba(var(--fg-rgb),.6);margin-bottom:22px}
   .btn{display:inline-block;background:var(--gold);color:var(--black);text-decoration:none;padding:13px 30px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I know a shirt is authentic?", "acceptedAnswer": {"@type": "Answer", "text": "Every shirt is checked by hand before it is listed. We compare the manufacturer tags, stitching, badge application, sponsor print and wash label against the year and edition the shirt claims to be. Details like the tag style and the way a crest is attached changed almost every season, which makes them reliable markers. We only sell originals. If a piece is a later reissue rather than an original of its era, that is stated clearly in the description."}}, {"@type": "Question", "name": "What is the difference between match worn and match issued?", "acceptedAnswer": {"@type": "Answer", "text": "A match worn shirt was actually worn by the player during the game. A match issued shirt was prepared for that specific player for a particular match, but was not worn on the pitch. Keep in mind that a match worn shirt may have been washed after the game, so it does not always carry visible traces of play. Whenever a shirt is worn or issued, we state which one it is in the listing."}}, {"@type": "Question", "name": "Are the shirts in good condition?", "acceptedAnswer": {"@type": "Answer", "text": "Each listing states the condition, and any flaw, repair, fading or loose stitching is photographed and mentioned in the description. These shirts are decades old, so small imperfections are normal and part of their character. If something is not visible in the photos, it is not there. When in doubt, message us and we will take extra pictures."}}, {"@type": "Question", "name": "Is there only one of each shirt?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Almost every piece in the collection is one of one. Once a shirt is sold, that exact shirt is gone. This is why pieces disappear quickly after a drop, and why we recommend saving the ones you like."}}, {"@type": "Question", "name": "How long does delivery take?", "acceptedAnswer": {"@type": "Answer", "text": "Orders are processed within 2 business days. Within the Netherlands delivery takes 3 to 7 business days. International orders take 7 to 21 business days depending on the destination. Shipping is calculated at checkout based on your country. See our Shipping Policy for the details."}}, {"@type": "Question", "name": "Do you ship outside the EU?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, we ship to selected countries worldwide. Please note that customs fees, import taxes or duties charged by your own country are your responsibility, and are not included in the price you pay at checkout."}}, {"@type": "Question", "name": "Which payment methods can I use?", "acceptedAnswer": {"@type": "Answer", "text": "Payments are handled securely through Mollie, which supports iDEAL, credit and debit cards, Apple Pay and Google Pay. We never see or store your card or bank details."}}, {"@type": "Question", "name": "Can I return a shirt?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You have 14 days from receiving your order to request a return, no reason needed. The shirt must come back in the same condition you received it, unworn and unwashed, with any tags still attached. Email us first at info@shirtsociete.com so we can confirm the return address. Full details are in our Refund Policy ."}}, {"@type": "Question", "name": "Who pays for return shipping?", "acceptedAnswer": {"@type": "Answer", "text": "Return postage is at your own cost, unless the shirt arrived damaged or was not as described. In that case we cover it. We recommend sending returns with tracking, since the item is your responsibility until it reaches us."}}, {"@type": "Question", "name": "Where can I see you in person?", "acceptedAnswer": {"@type": "Answer", "text": "We exhibit at Vintage Fußballbörse fairs across Germany. Dates are announced on Instagram and listed on our Our Story page once confirmed."}}]}</script>
+<script>(function(){try{if((localStorage.getItem("ss-theme")||"light")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
+<style>/* light is the default look of the whole site; a visitor who picked dark keeps it */
+html[data-theme="light"]{--black:#efe1c4;--gold:#8a6514;--cream:#241d12;--white:#241d12;--muted:#5f5440;--text-muted:#5f5440;--line:rgba(36,29,18,.16);--surf:rgba(36,29,18,.05);--surf-1:#e6d6b0;--surf-2:#e0cea0;--txt2:#3f3524}
+html[data-theme="light"] body{background:#efe1c4;color:#241d12}</style>
+<style>:root{--fg-rgb:245,240,232;--fg:#f5f0e8;--fg2:#cbc5ba}html[data-theme="light"]{--fg-rgb:36,29,18;--fg:#241d12;--fg2:#3f3524}</style>
 </head>
 <body>
 <div class="wrap">

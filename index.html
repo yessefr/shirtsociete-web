@@ -6,6 +6,8 @@
   <script>
     (function() {
       try {
+        // Dec 2026: everyone starts in light once more (an older dark choice is reset one time)
+        if (!localStorage.getItem('ss-theme-v2')) { localStorage.removeItem('ss-theme'); localStorage.setItem('ss-theme-v2', '1'); }
         var saved = localStorage.getItem('ss-theme');
         // Light is the default on every device; a visitor who picks dark keeps it.
         var theme = saved || 'light';
@@ -1143,7 +1145,9 @@
     }
     /* Trustpilot: two plain links always work; the live TrustBox widget is added on top when allowed */
     .ss-tp { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--surf-2); }
-    .ss-tp-box { flex: 1 1 260px; min-width: 220px; min-height: 24px; display: flex; align-items: center; }
+    .ss-tp-box { flex: 1 1 260px; min-width: 220px; min-height: 24px; display: flex; align-items: center; background: #f5f0e8; border-radius: 999px; padding: 8px 16px; }
+    .ss-tp-box .trustpilot-widget { width: 100%; }
+    .ss-tp-box > .trustpilot-widget > a, .ss-tp-box a { color: #3f3524 !important; }
     .ss-tp-box a { font-size: 12px; letter-spacing: .4px; color: var(--text-muted-2); text-decoration: none; }
     .ss-tp-box a:hover { color: var(--gold); }
     .ss-tp-links { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -5561,7 +5565,7 @@
       </div>
 
       <div class="ss-tp" id="d-tp">
-        <div class="ss-tp-box"><div class="trustpilot-widget" data-locale="en-US" data-template-id="5419b6ffb0d04a076446a9af" data-businessunit-id="6a426ead0cbc94262ed436e8" data-style-height="24px" data-style-width="100%" data-theme="dark" data-text-color="auto"><a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">See our reviews on Trustpilot</a></div></div>
+        <div class="ss-tp-box"><div class="trustpilot-widget" data-locale="en-US" data-template-id="5419b6ffb0d04a076446a9af" data-businessunit-id="6a426ead0cbc94262ed436e8" data-style-height="24px" data-style-width="100%" data-theme="light" data-text-color="auto"><a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">See our reviews on Trustpilot</a></div></div>
         <div class="ss-tp-links">
           <a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">Read our reviews</a>
           <a href="https://www.trustpilot.com/evaluate/shirtsociete.com" target="_blank" rel="noopener">Write a review</a>
@@ -5927,7 +5931,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
   </div>
 
   <div class="ss-tp" id="m-tp">
-        <div class="ss-tp-box"><div class="trustpilot-widget" data-locale="en-US" data-template-id="5419b6ffb0d04a076446a9af" data-businessunit-id="6a426ead0cbc94262ed436e8" data-style-height="24px" data-style-width="100%" data-theme="dark" data-text-color="auto"><a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">See our reviews on Trustpilot</a></div></div>
+        <div class="ss-tp-box"><div class="trustpilot-widget" data-locale="en-US" data-template-id="5419b6ffb0d04a076446a9af" data-businessunit-id="6a426ead0cbc94262ed436e8" data-style-height="24px" data-style-width="100%" data-theme="light" data-text-color="auto"><a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">See our reviews on Trustpilot</a></div></div>
         <div class="ss-tp-links">
           <a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener">Read our reviews</a>
           <a href="https://www.trustpilot.com/evaluate/shirtsociete.com" target="_blank" rel="noopener">Write a review</a>
@@ -11560,7 +11564,7 @@ as a personal collection quickly grew into something bigger: a curated platform 
     } catch (e) { return; }
     var boxes = document.querySelectorAll('.trustpilot-widget');
     if (!boxes.length) return;
-    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    var light = true;   // the widget sits on its own cream pill, so it is readable in both themes
     var paint = function () {
       for (var i = 0; i < boxes.length; i++) {
         if (boxes[i].offsetParent === null || boxes[i].getAttribute('data-ss-tp') === (light ? 'light' : 'dark')) continue;

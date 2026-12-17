@@ -7,7 +7,7 @@
     (function() {
       try {
         var saved = localStorage.getItem('ss-theme');
-        if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        if ((saved || 'light') === 'light') document.documentElement.setAttribute('data-theme', 'light');
       } catch (e) {}
     })();
   </script>
@@ -122,10 +122,11 @@
       .detail-wrap{padding:24px 20px;} .detail-title{font-size:26px;}
     }
   </style>
+<style>:root{--fg-rgb:245,240,232;--fg:#f5f0e8;--fg2:#cbc5ba}html[data-theme="light"]{--fg-rgb:36,29,18;--fg:#241d12;--fg2:#3f3524}</style>
 </head>
 <body>
 <div class="mob-header">
-  <a href="/"><span class="ss-wordmark" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:900;font-size:22px;letter-spacing:.3px;color:#c8a950;white-space:nowrap;line-height:1">Shirt Société</span></a>
+  <a href="/"><span class="ss-wordmark" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:900;font-size:22px;letter-spacing:.3px;color:var(--gold,#c8a950);white-space:nowrap;line-height:1">Shirt Société</span></a>
   <div style="display:flex;align-items:center;gap:14px">
     <button type="button" class="theme-toggle-btn" onclick="toggleSiteTheme()" title="Toggle light / dark mode">
       <svg id="m-theme-icon-dark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
@@ -136,7 +137,7 @@
 </div>
 <header class="blog-topbar">
   <div class="logo" onclick="location.href='/'">
-    <span class="ss-wordmark" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:900;font-size:22px;letter-spacing:.3px;color:#c8a950;white-space:nowrap;line-height:1">Shirt Société</span>
+    <span class="ss-wordmark" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:900;font-size:22px;letter-spacing:.3px;color:var(--gold,#c8a950);white-space:nowrap;line-height:1">Shirt Société</span>
   </div>
   <nav class="blog-nav">
     <a href="/">Home</a>
