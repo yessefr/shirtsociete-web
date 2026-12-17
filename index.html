@@ -146,7 +146,7 @@
        are needed, so the first photos and the shirt list do not have to
        wait for a fresh handshake -->
   <link rel="preconnect" href="https://hzwmjbsfmdkmaoikezoc.supabase.co" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=DM+Sans:wght@300;400;500&family=Archivo:wdth,wght@75,900&display=swap" rel="stylesheet">
   <style>
     .ss-buy-assure{font-size:12px;line-height:1.6;color:var(--text-muted)}
     .ss-buy-assure a{color:var(--gold)}
@@ -2059,6 +2059,45 @@
     html[data-theme="light"] .tab-bar { background: #0a0905; border-top-color: #1a1815; box-shadow: 0 40px 0 40px #0a0905; }
     html[data-theme="light"] .tab { color: #888070; }
     html[data-theme="light"] .tab.active { color: var(--gold); }
+
+
+    /* ── Our Story: Fair Wrapped as the opening block ── */
+    .ow-hero { position: relative; display: block; overflow: hidden; isolation: isolate; border-radius: 24px; min-height: 560px; background: #0a0905; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    .ow-bands { position: absolute; inset: -35% -30%; z-index: -3; display: flex; transform: rotate(-14deg); }
+    .ow-bands i { flex: 1; animation: owBand 10s ease-in-out infinite alternate; }
+    .ow-bands i:nth-child(2n) { animation-duration: 12s; } .ow-bands i:nth-child(3n) { animation-duration: 14s; }
+    @keyframes owBand { from { transform: translateY(-5%); } to { transform: translateY(5%); } }
+    .ow-shade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(10,9,5,.05) 0%, rgba(10,9,5,.2) 35%, rgba(10,9,5,.88) 70%, #0a0905 100%); }
+    .ow-pics { position: absolute; right: 0; top: 0; width: 100%; height: 300px; z-index: -1; }
+    .ow-pics img { position: absolute; width: 38%; aspect-ratio: 4/5; object-fit: cover; background: #f5f0e8; border: 6px solid #f5f0e8; border-bottom-width: 22px; border-radius: 5px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+    .ow-pics .p1 { right: 6%; top: 34px; transform: rotate(7deg); animation: owF1 6s ease-in-out infinite alternate; }
+    .ow-pics .p2 { right: 36%; top: 70px; transform: rotate(-6deg); animation: owF2 7s ease-in-out infinite alternate; }
+    .ow-pics .p3 { left: 4%; top: 22px; width: 30%; transform: rotate(4deg); animation: owF1 8s ease-in-out infinite alternate; }
+    @keyframes owF1 { to { translate: 0 -8px; } } @keyframes owF2 { to { translate: 0 8px; } }
+    .ow-txt { position: absolute; left: 22px; right: 22px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-start; }
+    .ow-kick { font: 900 12px/1 'Archivo', 'DM Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #1ed760; margin-bottom: 10px; }
+    .ow-title { font-family: 'Archivo', 'Arial Narrow', sans-serif; font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: 92px; line-height: .84; letter-spacing: -.01em; }
+    .ow-title span { display: block; } .ow-title .y { color: #c8a950; }
+    .ow-sub { font-size: 14px; line-height: 1.55; color: #e9e3d8; margin: 14px 0 18px; max-width: 420px; }
+    .ow-btn { display: inline-flex; align-items: center; gap: 12px; background: #1ed760; color: #04150a; border-radius: 999px; padding: 14px 24px 14px 14px; font: 900 15px/1 'Archivo', 'DM Sans', sans-serif; letter-spacing: .3px; box-shadow: 0 10px 34px rgba(30,215,96,.35); transition: transform .15s; }
+    .ow-hero:hover .ow-btn, .ow-hero:focus-visible .ow-btn { transform: scale(1.04); }
+    .ow-hero:focus-visible { outline: 3px solid #1ed760; outline-offset: 3px; }
+    .ow-play { width: 32px; height: 32px; border-radius: 50%; background: #04150a; color: #1ed760; display: grid; place-items: center; padding-left: 2px; }
+    .ow-hero.m { margin: 0 -8px 30px; }
+    #screen-about > div > .ow-hero { order: -2; margin: 0 -20px 18px; border-radius: 0 0 28px 28px; min-height: min(640px, 82vh); }
+    #screen-about > div > .ow-hero .ow-pics { top: 46px; }
+    .ow-hero.m .ow-title { font-size: min(92px, 21vw); }
+    .ow-hero.m .ow-pics img { width: 31%; } .ow-hero.m .ow-pics .p3 { width: 26%; }
+    .ow-hero.d { min-height: 560px; margin: 0; }
+    .ow-hero.d .ow-pics { left: auto; width: 52%; height: 100%; }
+    .ow-hero.d .ow-pics img { width: 40%; }
+    .ow-hero.d .ow-pics .p1 { top: 70px; } .ow-hero.d .ow-pics .p2 { top: 150px; } .ow-hero.d .ow-pics .p3 { left: 8%; top: 60px; width: 33%; }
+    .ow-hero.d .ow-shade { background: linear-gradient(90deg, #0a0905 0%, rgba(10,9,5,.86) 42%, rgba(10,9,5,.1) 75%); }
+    .ow-hero.d .ow-txt { left: 56px; bottom: 56px; right: 50%; }
+    .ow-hero.d .ow-title { font-size: 104px; }
+    .ow-hero.d .ow-sub { font-size: 16px; }
+    @media (prefers-reduced-motion: reduce) { .ow-bands i, .ow-pics img { animation: none; } }
+
 
     /* Native momentum scrolling, and a bounce that stops at the page edge
        instead of dragging the whole document with it. */
@@ -5028,6 +5067,7 @@
 
     <!-- ABOUT -->
     <div class="dscreen" id="d-screen-about">
+      <div style="padding:28px 48px 8px"><a class="ow-hero d" href="/wrapped.html#play" aria-label="Play Fair Wrapped 2026: our year at the fairs, as a story"><span class="ow-bands" aria-hidden="true"><i style="background:#ff4632"></i><i style="background:#ffd23f"></i><i style="background:#9b5cff"></i><i style="background:#2e6bff"></i><i style="background:#6b4226"></i><i style="background:#1ed760"></i><i style="background:#ff7ac7"></i><i style="background:#e8ff3a"></i><i style="background:#e3172d"></i></span><span class="ow-shade" aria-hidden="true"></span><span class="ow-pics" aria-hidden="true"><img class="p1" src="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/gallery-genk-mxrm80uhcx8n_t.jpg" alt="" loading="lazy" decoding="async"><img class="p2" src="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/fair-leipzig-muzmy462we1b.jpg" alt="" loading="lazy" decoding="async"><img class="p3" src="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/gallery-hamburg-stands-muzmvu58rm1b.jpg" alt="" loading="lazy" decoding="async"></span><span class="ow-txt"><span class="ow-kick">Our year on the road</span><span class="ow-title"><span>Fair</span><span>Wrapped</span><span class="y">2026</span></span><span class="ow-sub">Every fair, pop-up and stand of 2026. Photos, clips and the numbers, told the Wrapped way.</span><span class="ow-btn"><span class="ow-play"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M7 5v14l12-7z"/></svg></span>Play our year</span></span></a></div>
       <section class="pg-hero">
         <div class="pg-hero-bg" data-banner="story"></div>
         <div class="pg-hero-in">
@@ -5526,6 +5566,7 @@
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
       Back
     </div>
+    <a class="ow-hero m" href="/wrapped.html#play" aria-label="Play Fair Wrapped 2026: our year at the fairs, as a story"><span class="ow-bands" aria-hidden="true"><i style="background:#ff4632"></i><i style="background:#ffd23f"></i><i style="background:#9b5cff"></i><i style="background:#2e6bff"></i><i style="background:#6b4226"></i><i style="background:#1ed760"></i><i style="background:#ff7ac7"></i><i style="background:#e8ff3a"></i><i style="background:#e3172d"></i></span><span class="ow-shade" aria-hidden="true"></span><span class="ow-pics" aria-hidden="true"><img class="p1" src="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/gallery-genk-mxrm80uhcx8n_t.jpg" alt="" loading="lazy" decoding="async"><img class="p2" src="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/fair-leipzig-muzmy462we1b.jpg" alt="" loading="lazy" decoding="async"><img class="p3" src="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/gallery-hamburg-stands-muzmvu58rm1b.jpg" alt="" loading="lazy" decoding="async"></span><span class="ow-txt"><span class="ow-kick">Our year on the road</span><span class="ow-title"><span>Fair</span><span>Wrapped</span><span class="y">2026</span></span><span class="ow-sub">Every fair, pop-up and stand of 2026. Photos, clips and the numbers, told the Wrapped way.</span><span class="ow-btn"><span class="ow-play"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M7 5v14l12-7z"/></svg></span>Play our year</span></span></a>
     <div class="pg-hero">
       <div class="pg-hero-bg" data-banner="story"></div>
       <div class="pg-hero-in">
