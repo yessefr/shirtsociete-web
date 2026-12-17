@@ -8,7 +8,7 @@
     (function() {
       try {
         var saved = localStorage.getItem('ss-theme');
-        if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        if ((saved || 'light') === 'light') document.documentElement.setAttribute('data-theme', 'light');
       } catch (e) {}
     })();
   </script>

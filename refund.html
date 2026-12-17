@@ -29,10 +29,15 @@
     h1{font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:40px;margin:24px 0 8px;}
     .sub{color:var(--text-muted);font-size:14px;margin-bottom:40px;}
     h2{font-size:18px;color:var(--gold);margin:36px 0 12px;font-weight:500;}
-    p,li{color:#cbc5ba;font-size:15px;margin-bottom:12px;}
+    p,li{color:var(--fg2);font-size:15px;margin-bottom:12px;}
     ul{padding-left:20px;}
     .note{background:rgba(200,169,80,.06);border:1px solid rgba(200,169,80,.25);border-radius:3px;padding:16px 18px;font-size:14px;margin:20px 0;}
   </style>
+<script>(function(){try{if((localStorage.getItem("ss-theme")||"light")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
+<style>/* light is the default look of the whole site; a visitor who picked dark keeps it */
+html[data-theme="light"]{--black:#efe1c4;--gold:#8a6514;--cream:#241d12;--white:#241d12;--muted:#5f5440;--text-muted:#5f5440;--line:rgba(36,29,18,.16);--surf:rgba(36,29,18,.05);--surf-1:#e6d6b0;--surf-2:#e0cea0;--txt2:#3f3524}
+html[data-theme="light"] body{background:#efe1c4;color:#241d12}</style>
+<style>:root{--fg-rgb:245,240,232;--fg:#f5f0e8;--fg2:#cbc5ba}html[data-theme="light"]{--fg-rgb:36,29,18;--fg:#241d12;--fg2:#3f3524}</style>
 </head>
 <body>
   <div class="wrap">
