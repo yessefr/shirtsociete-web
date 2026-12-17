@@ -5045,7 +5045,8 @@
       <div class="anim-about fade-in" style="padding:64px;border-top:1px solid var(--surf-2)">
         <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:500">On the Road</div>
         <h2 style="font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:32px;margin-bottom:6px">At the Fairs</h2>
-        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:32px">Vintage Fußballbörse · Germany</div>
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:20px">Vintage Fußballbörse · Germany</div>
+        <a href="/wrapped.html" class="fair-wrapped-cta" style="display:inline-flex;align-items:center;gap:10px;margin-bottom:28px;padding:12px 22px;border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;text-decoration:none">&#9654; Watch Fair Wrapped 2026</a>
         <!-- Expanding fair strips (chronological) -->
         <div class="fair-strips">
           <div class="fair-strip" tabindex="0" onclick="openEventGallery('hamburg')">
@@ -5597,6 +5598,8 @@ as a personal collection quickly grew into something bigger: a curated platform 
       <p style="font-size:13.5px;line-height:1.85;color:var(--text-muted-2);margin-bottom:22px">
         So far we have exhibited in Hamburg (twice), Cologne, Düsseldorf, Frankfurt, Leipzig and Essen. <span data-ev="next-sentence">Genk is next, on 13 December.</span>
       </p>
+
+      <a href="/wrapped.html" class="fair-wrapped-cta" style="display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;padding:12px 20px;border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;text-decoration:none">&#9654; Watch Fair Wrapped 2026</a>
 
       <div class="m-fair-row">
         <div class="m-fair-card" onclick="openEventGallery('hamburg')">
@@ -11621,6 +11624,14 @@ as a personal collection quickly grew into something bigger: a curated platform 
     } catch (e) {}
   }
   document.addEventListener('DOMContentLoaded', ssMaybeAutoDropPopup);
+  // /?alerts=1 (used by the Fair Wrapped page) opens the Collector List form straight away
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      if (new URLSearchParams(window.location.search).get('alerts') === '1') {
+        setTimeout(function () { if (typeof openDropAlertModal === 'function') openDropAlertModal(); }, 900);
+      }
+    } catch (e) {}
+  });
   // Tag chips for the Collector List. Kept short and optional so the form still
   // takes seconds to complete; the value is in knowing who collects what.
   var SS_TAGS = ['Ajax','Netherlands','Bayern München','Borussia Dortmund','Germany',
