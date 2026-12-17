@@ -6048,12 +6048,8 @@
     // ── NOTIFY ME FOR SIMILAR SHIRTS (audit 31.1) ──
     // On every product page, not only sold ones: someone looking at a shirt
     // that is not quite right is exactly who should join the want list.
-    var wantUrl = '/want-list.html?' + [
-        s.club ? 'club=' + encodeURIComponent(s.club) : '',
-        s.season ? 'season=' + encodeURIComponent(s.season) : '',
-        s.size ? 'size=' + encodeURIComponent(s.size) : '',
-        'similar=' + encodeURIComponent(s.title || '')
-      ].filter(Boolean).join('&amp;');
+    // opens the "similar shirt" sheet in the shop, with this shirt filled in
+    var wantUrl = '/?similar=' + encodeURIComponent(s.id);
     var notifyHtml = '<section class="notify">'
       + '<h2>Not quite the one?</h2>'
       + '<p class="notify-text">Every shirt here is a single piece. Tell us what you are after '
