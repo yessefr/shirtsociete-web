@@ -2914,7 +2914,11 @@
     count:   12,                                   // hoeveel shirts er live gaan
     vintage: 0,                                    // niet meer gebruikt (geen aantallen meer in de mail)
     worn:    0,                                    // niet meer gebruikt
-    when:    'tonight, Tuesday 17 November, 10 PM (22:00 CET)'     // wanneer ze online komen
+    when:    'Sunday 20 December at 7 PM (19:00 CET)', // wanneer ze online komen
+    day:     'Sunday 20 December',                 // dag voor de onderwerpregel
+    time:    '19:00',                              // tijd in Nederland (CET)
+    london:  '18:00',                              // dezelfde tijd in Londen
+    newYork: '13:00 (1 PM)'                        // dezelfde tijd in New York
   };
 
   // The explainer text next to the buttons used to be a separate hand-typed
@@ -2930,35 +2934,34 @@
   // delay of an hour then never turns into a broken promise.
   function announcementPayload() {
     return {
-      subject: SS_DROP.count + ' new shirts online tonight at 22:00',
+      subject: SS_DROP.count + ' new shirts online ' + SS_DROP.day + ' at ' + SS_DROP.time,
       eyebrow: 'Drop announcement',
-      heading: SS_DROP.count + ' new shirts<br>go live tonight<br>at 22:00',
+      heading: SS_DROP.count + ' new shirts<br>go live ' + SS_DROP.day + '<br>at ' + SS_DROP.time,
       lines: [
         'A new collection goes online ' + SS_DROP.when + '. '
           + SS_DROP.count + ' shirts, each one a single piece in a single size.',
-        'Vintage club and national shirts, some with a player name and number on the back. We keep the rest quiet until they are online.',
-        'Doors open at 22:00 Central European Time (CET). That is 21:00 in London and 16:00 (4 PM) in New York.'
+        'Signed match shirts, a match worn PSG shirt from 1985/86 and vintage national and club shirts with a player name and number on the back. We keep the rest quiet until they are online.',
+        'Doors open at ' + SS_DROP.time + ' Central European Time (CET). That is ' + SS_DROP.london + ' in London and ' + SS_DROP.newYork + ' in New York.'
       ],
       highlight: 'You are on the Collector List, so you hear about this before it goes online.',
       ctaText: 'Visit the shop',
-      ctaUrl: 'https://shirtsociete.com'
+      ctaUrl: 'https://shirtsociete.com/?utm_source=collector-list&utm_medium=email&utm_campaign=drop-2026-12-20'
     };
   }
 
   // The live mail. Sendable as it stands — nothing below needs filling in.
-  // The Boateng and Germany shirts lead this drop, so they are named in both mails. Take
-  // the line out if you would rather keep it quiet.
   function liveDropPayload() {
     return {
       subject: SS_DROP.count + ' new shirts, live now',
       eyebrow: 'The Collector List',
       heading: SS_DROP.count + ' new shirts<br>are online now',
       lines: [
-        'The new collection is live in the shop. Every one is a single shirt in a single size.'
+        'The new collection is live in the shop. Every one is a single shirt in a single size.',
+        'Signed FC St. Pauli match shirts, a 1985/86 PSG match worn shirt, Bouma\'s PSV Champions League shirt, and Ronaldo, Van Nistelrooy, Van der Vaart, Robben and Ibrahimović on the back.'
       ],
-      highlight: '',
+      highlight: 'First come, first served. Once a shirt is gone, it is gone.',
       ctaText: 'See the new shirts',
-      ctaUrl: 'https://shirtsociete.com/?p=shop&sort=new'
+      ctaUrl: 'https://shirtsociete.com/?p=shop&sort=new&utm_source=collector-list&utm_medium=email&utm_campaign=drop-2026-12-20'
     };
   }
 
