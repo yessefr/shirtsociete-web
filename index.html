@@ -151,6 +151,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     .ss-buy-assure{font-size:12px;line-height:1.6;color:var(--text-muted)}
+    .ss-dossier{margin:4px 0 14px;display:flex;flex-direction:column;gap:8px}
+    .ss-dossier .ssd-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--white)}
+    .ss-dossier .ssd-dot{width:8px;height:8px;border-radius:50%;background:#2fa65a;box-shadow:0 0 0 3px rgba(47,166,90,.18)}
+    .ss-dossier .ssd-sep{color:var(--text-muted)}
+    .ss-dossier .ssd-links{display:flex;flex-wrap:wrap;gap:8px}
+    .ss-dossier .ssd-links a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--surf-2);font-size:12px;color:var(--text-muted-2);text-decoration:none}
+    .ss-dossier .ssd-links a:hover{border-color:var(--gold);color:var(--white)}
+    .ss-dossier svg{width:14px;height:14px;color:var(--gold);flex:none}
     .ss-buy-assure a{color:var(--gold)}
 
     :root {
@@ -4222,6 +4230,7 @@
     <h2 id="m-detail-title" style="font-family:'Playfair Display',serif;font-style:italic;font-weight:900;font-size:24px;line-height:1.2;margin-bottom:4px"></h2>
     <div id="m-detail-club" style="font-size:13px;color:var(--text-muted);margin-bottom:16px"></div>
     <div id="m-detail-price" style="font-size:28px;color:var(--gold);font-weight:500;margin-bottom:8px"></div>
+    <div class="ss-dossier" data-dossier></div>
     <div class="ss-buy-assure" style="margin-bottom:20px">Shipping from &euro;5.95 &middot; Free in the EU over &euro;150 &middot; <a href="/refund.html" target="_blank" rel="noopener">14-day returns</a> &middot; Pay with iDEAL, card or Apple Pay</div>
     <div id="m-detail-specs" style="display:block;margin-bottom:20px"></div>
     <p id="m-detail-desc" style="font-size:14px;line-height:1.7;color:var(--text-muted-2);margin-bottom:24px"></p>
@@ -4926,6 +4935,7 @@
           <h2 id="d-detail-title" class="detail-title"></h2>
           <div id="d-detail-club" class="detail-club"></div>
           <div id="d-detail-price" class="detail-price"></div>
+          <div class="ss-dossier" data-dossier></div>
           <div class="ss-buy-assure">Shipping from &euro;5.95 &middot; Free in the EU over &euro;150 &middot; <a href="/refund.html" target="_blank" rel="noopener">14-day returns</a> &middot; Pay with iDEAL, card or Apple Pay</div>
           <div class="ss-buybox" id="d-buybox">
             <button id="d-detail-buy-btn" class="detail-add-btn" onclick="buyNowFromDetail()">Buy now</button>
@@ -7853,10 +7863,23 @@
     a.hidden = false;
   }
 
+  // The facts that make people buy, right under the price: it is the only one,
+  // when it ships (shipping.html: processed within 2 business days), that it is
+  // checked, and where the reviews are. All of it true for every shirt.
+  function ssDossier(shirt) {
+    var sold = shirt.available === false;
+    var html = sold ? '' :
+      '<div class="ssd-row"><span class="ssd-dot"></span><b>Only one available</b><span class="ssd-sep">&middot;</span>Ships within 2 business days</div>'
+      + '<div class="ssd-links"><a href="/faq.html#authenticity" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Checked by hand</a>'
+      + '<a href="https://www.trustpilot.com/review/shirtsociete.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.5l7.1-.6z"/></svg>Read our reviews on Trustpilot</a></div>';
+    document.querySelectorAll('[data-dossier]').forEach(function (el) { el.innerHTML = html; el.hidden = sold; });
+  }
+
   function openDetail(id, ctx) {
     const shirt = allShirts.find(s => s.id === id);
     if (!shirt) return;
     currentShirt = shirt;
+    try { ssDossier(shirt); } catch (e) {}
     ssRecentAdd(shirt.id);
     const images = ssGalleryImages(shirt);
     injectProductSchema(shirt, images);
