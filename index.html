@@ -221,10 +221,50 @@
     }
 
     /* the logo and the hero sit on dark photography: they keep the dark-mode colours in light mode too */
-    html[data-theme="light"] #d-topbar .topbar-main, html[data-theme="light"] .mobile-header, html[data-theme="light"] #cin-s1, html[data-theme="light"] .m-hero {
+    html[data-theme="light"] .mobile-header, html[data-theme="light"] .m-hero {
       --gold: #c8a950; --gold-dim: #9a7e3a; --gold-light: #e8c96a; --gold-bg: #c8a950; --white: #f5f0e8; --white-rgb: 245,240,232; --cream: #f5f0e8; --black: #0a0905; --ink: #0a0905; --text-muted: #b0a898; --text-muted-2: #d8d0c0; }
-    html[data-theme="light"] #cin-s1 { background: #0a0905; }
     html[data-theme="light"] .topbar-logo .ss-wordmark, html[data-theme="light"] .mobile-logo .ss-wordmark { color: #c8a950; }
+
+    /* ── Laptop homepage, calm (Dec 2026): a solid header and the three hero
+       photos side by side as tiles, the text beside them on the page colour.
+       Inspired by the quiet layout of Kick Off Vintage. ── */
+    @media (min-width: 768px) {
+      .topbar, .topbar.scrolled { background: var(--black) !important; border-bottom: 1px solid var(--surf-2) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      .topbar::before { display: none; }
+      .topbar { --on-photo: var(--white); --on-photo-rgb: var(--white-rgb); }
+      .topbar .nav-item, .topbar-logo img, .topbar-icons svg, .topbar-logo .ss-wordmark { text-shadow: none !important; filter: none !important; }
+      .topbar-nav .nav-item { color: var(--text-muted-2); }
+      .topbar-nav .nav-item:hover { color: var(--white); }
+      .topbar-nav .nav-item.active { color: var(--gold); }
+      #cin-s1 { --on-photo: var(--white); --on-photo-rgb: var(--white-rgb); height: auto !important; min-height: 0 !important; display: grid !important; grid-template-columns: minmax(300px, .82fr) 1.7fr; gap: 44px; align-items: center; padding: calc(var(--topbar-h) + 44px) 52px 52px !important; background: var(--black) !important; }
+      #cin-s1 > div[style*="radial-gradient"], #cin-hero-dots, #cin-cue, .cin-hero-sound, #cin-hero-carousel .cin-video-slide, #cin-hero-carousel .cin-reveal { display: none !important; }
+      #cin-hero-carousel { position: relative !important; inset: auto !important; order: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; height: min(64vh, 600px); transform: none !important; }
+      #cin-hero-carousel .cin-slide { position: relative !important; inset: auto !important; opacity: 1 !important; border-radius: 16px; overflow: hidden; background: var(--surf-2); }
+      #cin-hero-carousel .cin-base { transition: transform .8s cubic-bezier(.2,.8,.2,1); animation: none !important; }
+      #cin-hero-carousel .cin-slide:hover .cin-base { transform: scale(1.04); }
+      .ht-link { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; padding: 16px; text-decoration: none; background: linear-gradient(180deg, transparent 55%, rgba(10,9,5,.55)); }
+      .ht-cap { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #f5f0e8; color: #0a0905; font: 700 11px/1 'DM Sans', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; box-shadow: 0 6px 18px rgba(0,0,0,.18); transition: transform .2s; }
+      .ht-cap i { font-style: normal; transition: transform .2s; }
+      .ht-link:hover .ht-cap i { transform: translateX(3px); }
+      .ht-link:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; border-radius: 16px; }
+      #cin-hero-text, #cin-hero-inner { transform: none !important; }
+      #cin-hero-text { order: 1; max-width: none !important; margin: 0 !important; text-align: left !important; }
+      #cin-ew, #cin-btns { justify-content: flex-start !important; }
+      #cin-h1 { font-size: clamp(44px, 4.6vw, 72px) !important; letter-spacing: -1px !important; color: var(--white) !important; }
+      #cin-sub-wrap { margin: 22px 0 30px !important; max-width: 400px !important; }
+      #cin-sub-rule { margin-left: 0 !important; }
+      #cin-sub { text-shadow: none !important; color: var(--text-muted-2) !important; }
+      #cin-btns a:nth-child(2) { border-color: var(--line, rgba(var(--white-rgb), .3)) !important; color: var(--white) !important; }
+      .hero-usps { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 30px; font-size: 12px; color: var(--text-muted); }
+      .hero-usps span { display: inline-flex; align-items: center; gap: 7px; }
+      .hero-usps span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+      /* new arrivals: flat cards, photo on a soft panel, words underneath */
+      .la-card { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+      .la-card:hover { box-shadow: none !important; transform: none !important; }
+      .la-img { border-radius: 12px; }
+      .la-body { padding: 14px 2px 4px !important; }
+      .la-title { font-size: 14px !important; }
+    }
     /* ── customer account card (My Wardrobe page) ── */
     .ss-acct-wrap { max-width: 880px; margin: 0 auto; padding: 4px 20px 8px; }
     @media (min-width: 768px) { .ss-acct-wrap { padding: 36px 48px 0; margin: 0; } }
@@ -4545,15 +4585,18 @@
   <!-- Spotlight hero carousel: 2 slides, each a base image + a cinematic reveal under a moving spotlight -->
   <div id="cin-hero-carousel" style="position:absolute;inset:0;overflow:hidden">
     <div class="cin-slide" data-base="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/hero-1-base-muwu41efxhnr.jpg" data-reveal="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/hero-1-reveal-muwressplj0g.jpg" style="position:absolute;inset:0;opacity:1;transition:opacity 1.1s ease">
+      <a class="ht-link" href="/?p=shop&amp;sort=new" onclick="dShopNewest();return false;"><span class="ht-cap">New arrivals <i>&rarr;</i></span></a>
       <div class="cin-base cin-kenburns" style="position:absolute;inset:0;background-position:center 20%;background-size:cover;background-repeat:no-repeat"></div>
       <div class="cin-reveal cin-kenburns" style="position:absolute;inset:0;background-position:center 20%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .4s ease"></div>
     </div>
     <div class="cin-slide" data-base="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/hero-2-base-muzdjxb8pxp6.jpg" data-reveal="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/hero-2-reveal-muzdk347wcur.jpg" style="position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease">
+      <a class="ht-link" href="/?p=shop" onclick="dGoTo('shop');dSetFilter('match_worn');return false;"><span class="ht-cap">Match worn <i>&rarr;</i></span></a>
       <div class="cin-base cin-kenburns" style="position:absolute;inset:0;background-position:35% 30%;background-size:cover;background-repeat:no-repeat"></div>
       <div class="cin-reveal cin-kenburns" style="position:absolute;inset:0;background-position:35% 30%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .4s ease"></div>
     </div>
   <!-- third slide: same base + reveal pairing as the other two -->
     <div class="cin-slide" data-base="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/hero-3-base-muwrfkz4rtff.jpg" data-reveal="https://hzwmjbsfmdkmaoikezoc.supabase.co/storage/v1/object/public/shirt-photos/site/hero-3-reveal-muzdkdxi26up.jpg" style="position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease">
+      <a class="ht-link" href="/?p=archive" onclick="dGoTo('archive');return false;"><span class="ht-cap">The Archive <i>&rarr;</i></span></a>
       <div class="cin-base cin-kenburns" style="position:absolute;inset:0;background-position:center 25%;background-size:cover;background-repeat:no-repeat"></div>
       <div class="cin-reveal cin-kenburns" style="position:absolute;inset:0;background-position:center 25%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .4s ease"></div>
     </div>
@@ -4587,6 +4630,7 @@
       </a>
       <a href="/?p=about" onclick="dGoTo('about');return false;" style="background:none;border:none;color:rgba(var(--on-photo-rgb),.85);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:color .2s;text-decoration:none" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='rgba(var(--on-photo-rgb),.85)'">Our Story</a>
     </div>
+    <div class="hero-usps"><span>Free EU shipping over &euro;150</span><span>14-day returns</span><span>Every shirt checked by hand</span></div>
    </div>
   </div>
   <div id="cin-cue" style="position:absolute;bottom:70px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;z-index:2;pointer-events:none">
