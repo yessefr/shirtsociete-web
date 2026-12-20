@@ -393,6 +393,18 @@
       justify-content: space-between; align-items: center;
       padding-top: calc(10px + env(safe-area-inset-top));
     }
+    /* pop-up bar on a phone (only until the pop-up ends, see SS_POPUP_BAR) */
+    body.ss-popbar { --m-head: 96px; }
+    body.ss-popbar .mobile-header { top: calc(30px + env(safe-area-inset-top)); padding-top: 10px; }
+    .m-popbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 301;
+      height: calc(30px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: #c8a950; color: #14110c; text-decoration: none;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+    }
+    @media (min-width: 768px) { .m-popbar { display: none; } }
+    .m-popbar b { font-weight: 800; }
     .mobile-logo { cursor: pointer; flex-shrink: 0; }
     .m-head-actions { display: flex; align-items: center; gap: 2px; }
     .m-head-btn {
@@ -420,7 +432,7 @@
       display: none; flex-direction: column;
       min-height: calc(100vh - 64px);
       /* room for the fixed header above and the fixed tab bar below */
-      padding-top: calc(66px + env(safe-area-inset-top));
+      padding-top: calc(var(--m-head, 66px) + env(safe-area-inset-top));
       padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
     .screen.active { display: flex; }
@@ -1720,8 +1732,8 @@
       .m-hero {
       position: relative; overflow: hidden;
       /* pulled up under the fixed header so the clip starts at the very top */
-      margin-top: calc(-66px - env(safe-area-inset-top));
-      padding-top: calc(66px + env(safe-area-inset-top));
+      margin-top: calc(-1 * var(--m-head, 66px) - env(safe-area-inset-top));
+      padding-top: calc(var(--m-head, 66px) + env(safe-area-inset-top));
       min-height: 80vh; padding-left: 22px; padding-right: 22px; padding-bottom: 40px;
       display: flex; flex-direction: column;
       justify-content: center; align-items: center; text-align: center;
@@ -3235,7 +3247,7 @@
 
     /* ═══ SHOP PAGE (phone): tabs, banner, title with count, era chips, big cards ═══ */
     #screen-shop .m-filters {
-      position: sticky; top: calc(66px + env(safe-area-inset-top)); z-index: 30;
+      position: sticky; top: calc(var(--m-head, 66px) + env(safe-area-inset-top)); z-index: 30;
       background: var(--black); gap: 0; padding: 0 8px; border-bottom: 1px solid var(--line);
     }
     #screen-shop .m-filter-btn {
@@ -3299,7 +3311,7 @@
 
       /* Archive on a phone: banner, tabs that stay under the header, title with count, big cards, story underneath */
       #m-archive-intro { padding: 0 !important; border: 0 !important; text-align: left !important; }
-      #screen-archive > #m-archive-filters { order: 1; position: sticky; top: calc(66px + env(safe-area-inset-top)); z-index: 30;
+      #screen-archive > #m-archive-filters { order: 1; position: sticky; top: calc(var(--m-head, 66px) + env(safe-area-inset-top)); z-index: 30;
         background: var(--black); flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto;
         padding: 0 8px !important; border-bottom: 1px solid var(--line); scrollbar-width: none; }
       #m-archive-filters::-webkit-scrollbar { display: none; }
@@ -4521,6 +4533,35 @@
     { text: 'Free shipping on EU orders over <b>&euro;150</b>' },
     { text: 'Authentic vintage &amp; match worn football shirts &middot; <b>One of one</b>' }
   ];
+
+  // Amsterdam pop-up: first message in the strip (laptop) and a thin bar
+  // under the header (phone), from now until the evening of 29 December.
+  // After that both disappear by themselves; no need to take this out.
+  var SS_POPUP_BAR = {
+    href: '/journal/amsterdam-football-shirt-popup-store/',
+    opens: Date.parse('2026-12-26T12:00:00+01:00'),
+    ends:  Date.parse('2026-12-30T00:00:00+01:00')
+  };
+  (function () {
+    var now = Date.now();
+    if (now >= SS_POPUP_BAR.ends) return;
+    var open = now >= SS_POPUP_BAR.opens;
+    var text = open
+      ? 'Pop-up Amsterdam &middot; <b>Open now</b> &middot; Prinsengracht 234, until 29 Dec'
+      : 'Pop-up Amsterdam &middot; <b>26 to 29 Dec</b> &middot; Prinsengracht 234';
+    SS_ANNOUNCEMENTS.unshift({ text: text, href: SS_POPUP_BAR.href });
+    function phoneBar() {
+      var head = document.querySelector('.mobile-header');
+      if (!head || document.querySelector('.m-popbar')) return;
+      var a = document.createElement('a');
+      a.className = 'm-popbar';
+      a.href = SS_POPUP_BAR.href;
+      a.innerHTML = open ? 'Pop-up Amsterdam &middot; <b>Open now</b> &rsaquo;' : 'Pop-up Amsterdam &middot; <b>26&ndash;29 Dec</b> &rsaquo;';
+      document.body.insertBefore(a, document.body.firstChild);
+      document.body.classList.add('ss-popbar');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', phoneBar); else phoneBar();
+  })();
 
   (function() {
     var view = document.getElementById('ann-view');
