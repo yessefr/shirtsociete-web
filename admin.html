@@ -106,6 +106,8 @@
     .sp-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .sp-thumb-wrap { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
     .sp-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 3px; background: #0a0905; display: block; }
+    .sp-thumb-wrap:has(.sp-thumb-tall) { width: 72px; height: 138px; }
+    .sp-thumb.sp-thumb-tall { width: 72px; height: 138px; border-radius: 8px; }   /* same shape as the tile on a laptop */
     .sp-thumb-x {
       position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%;
       background: #e05a4d; color: #fff; border: 1px solid #1a1715; font-size: 13px; line-height: 1;
@@ -3465,6 +3467,24 @@
     });
   }
 
+  // The three laptop home tiles are tall and narrow. A landscape photo would
+  // only fill them with a small strip that the browser blows up, which looks
+  // soft. So every tile photo is cut to a standing 3:4 piece first (from the
+  // middle; for a tall photo a little above the middle, where faces usually
+  // are) and saved from the full-size original.
+  function ssCropPortrait(src) {
+    var sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+    var R = 3 / 4, cw = sw, ch = sh, cx = 0, cy = 0;
+    if (sw / sh > R) { cw = Math.round(sh * R); cx = Math.round((sw - cw) / 2); }
+    else { ch = Math.round(sw / R); cy = Math.round((sh - ch) * 0.35); }
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, cx, cy, cw, ch, 0, 0, cw, ch);
+    return { canvas: c, wasLandscape: sw > sh, w: cw, h: ch };
+  }
+
   function ssStoragePut(path, blob, contentType) {
     return fetch(SUPABASE.url + '/storage/v1/object/' + SS_BUCKET + '/' + path, {
       method: 'POST',
@@ -3764,9 +3784,9 @@
       { slug: 'hero-video-mobile', label: 'Hero videos at the top (vertical; best under 8 MB / 720p so it starts at once; they alternate, one per visit)', multi: true }
     ]},
     { section: 'Homepage on a laptop: the three photo tiles', items: [
-      { slug: 'hero-1-base', label: 'Tile 1: New arrivals (portrait photo)' },
-      { slug: 'hero-2-base', label: 'Tile 2: Match worn (portrait photo)' },
-      { slug: 'hero-3-base', label: 'Tile 3: The Archive (portrait photo)' }
+      { slug: 'hero-1-base', label: 'Tile 1: New arrivals (standing photo; a landscape photo is cut to a standing piece from the middle)', portrait: true },
+      { slug: 'hero-2-base', label: 'Tile 2: Match worn (standing photo; a landscape photo is cut to a standing piece from the middle)', portrait: true },
+      { slug: 'hero-3-base', label: 'Tile 3: The Archive (standing photo; a landscape photo is cut to a standing piece from the middle)', portrait: true }
     ]},
     { section: 'Next fair: photo on the fair card and the banner', items: [
       { slug: 'fair-stuttgart', label: 'Stuttgart, Vintage Fu\u00dfballb\u00f6rse (30-01-2027)', multi: true }
@@ -3866,7 +3886,7 @@
           return '<span class="sp-thumb-wrap">'
             + (/\.(mp4|mov|webm|m4v)(\?|$)/i.test(u)
                 ? '<video class="sp-thumb" src="' + u + '#t=0.5" muted playsinline preload="metadata"></video>'
-                : '<img class="sp-thumb" src="' + u + '">')
+                : '<img class="sp-thumb' + (item.portrait ? ' sp-thumb-tall' : '') + '" src="' + u + '">')
             + '<button type="button" class="sp-thumb-x" title="Remove this file" '
             +   'onclick="ssRemoveSitePhoto(\'' + item.slug + '\',' + i + ')">&times;</button>'
             + (item.multi && i > 0 ? '<button type="button" class="sp-thumb-star" title="Make this the cover (first photo)" '
@@ -4109,11 +4129,21 @@
           if (f.size > 12 * 1048576) heavyNote = ' Note: a clip of ' + Math.round(f.size / 1048576) + ' MB is slow on a phone. Compress it to under 8 MB (720p) for an instant start.';
         } else {
           var src = await ssDecodeImage(f);
-          // full size 1920px (sharp, but far lighter than 2400) plus a small
-          // 640px copy for cards and covers, so pages open fast
-          var blob = await ssToJpegBlob(src, 1920, 0.86);
-          var blobT = await ssToJpegBlob(src, 640, 0.82);
-          if (src.close) src.close();
+          var blob, blobT;
+          if (item.portrait) {
+            var cr = ssCropPortrait(src);
+            if (src.close) src.close();
+            blob = await ssToJpegBlob(cr.canvas, 1920, 0.9);
+            blobT = await ssToJpegBlob(cr.canvas, 640, 0.82);
+            if (cr.wasLandscape) heavyNote += ' This was a landscape photo, so a standing piece was cut from the middle. Check the tile on the site; a standing photo works best.';
+            if (cr.h < 1400) heavyNote += ' The photo is only ' + cr.w + ' x ' + cr.h + ' px after cutting, so it can look soft on a laptop. Use the original from your phone (not a screenshot or a WhatsApp copy).';
+          } else {
+            // full size 1920px (sharp, but far lighter than 2400) plus a small
+            // 640px copy for cards and covers, so pages open fast
+            blob = await ssToJpegBlob(src, 1920, 0.86);
+            blobT = await ssToJpegBlob(src, 640, 0.82);
+            if (src.close) src.close();
+          }
           await ssStoragePut(base + '_t.jpg', blobT);
           await ssStoragePut(base + '.jpg', blob);
           uploaded.push(ssPublicUrl(base + '.jpg'));
