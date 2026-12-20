@@ -5296,6 +5296,17 @@
               <div class="strip-cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>View impressions</div>
             </div>
           </div>
+          <div class="fair-strip" tabindex="0" onclick="openEventGallery('genk')">
+            <img alt="Genk, Gacha Cultured" loading="lazy">
+            <div class="strip-shade"></div>
+            <div class="strip-vertical">Genk</div>
+            <div class="strip-open">
+              <div class="strip-country">Belgium</div>
+              <div class="strip-city">Genk</div>
+              <div class="strip-date">Gacha Cultured · 13.12.2026</div>
+              <div class="strip-cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>View impressions</div>
+            </div>
+          </div>
           <div class="fair-strip" tabindex="0" onclick="openEventGallery('amsterdam')">
             <img src="/events/amsterdam-popup.jpg" alt="Amsterdam pop-up store 2026, coming soon" loading="lazy">
             <div class="strip-shade"></div>
@@ -5646,6 +5657,13 @@
             <div class="m-fair-date">14.11.2026</div>
           </div>
         </div>
+        <div class="m-fair-card" onclick="openEventGallery('genk')">
+          <img alt="Genk, Gacha Cultured" loading="lazy">
+          <div class="m-fair-info">
+            <div class="m-fair-city">Genk</div>
+            <div class="m-fair-date">13.12.2026</div>
+          </div>
+        </div>
         <div class="m-fair-card" onclick="openEventGallery('amsterdam')">
           <img src="/events/amsterdam-popup.jpg" alt="Amsterdam pop-up store 2026, coming soon" loading="lazy">
           <div class="m-fair-info">
@@ -5846,7 +5864,10 @@
       window.ssHeroVideoMobile  = bySlug['hero-video-mobile']  || [];
       try { localStorage.setItem('ss-hero-cache', JSON.stringify({ v: bySlug['hero-video-mobile'] || [], img: bySlug['mobile-hero'] || [] })); } catch (e) {}
       window.ssHeroVideoDesktop = bySlug['hero-video-desktop'] || [];
-      window.ssBannerPhotos.story = ((bySlug['fair-essen'] || bySlug['fair-leipzig'] || bySlug['fair-hamburg'] || [])[0]) || '';
+      // Our Story banner: the cover of the most recent fair that has photos
+      var firstPhoto = function (k) { return (bySlug[k] || []).filter(function (u) { return !/\.(mp4|mov|webm|m4v)(\?|$)/i.test(u); })[0] || ''; };
+      window.ssBannerPhotos.story = ['gallery-amsterdam', 'gallery-genk', 'gallery-essen', 'fair-essen', 'gallery-leipzig', 'fair-leipzig', 'fair-hamburg']
+        .map(firstPhoto).filter(Boolean)[0] || '';
       if (typeof ssPaintBanners === 'function') ssPaintBanners();
 
       // logo: every <img data-ss-logo>. If the old image already failed and the
@@ -5889,11 +5910,11 @@
 
       // fair cards: patch the photo, then render again so the card shows it
       if (typeof SS_FAIRS !== 'undefined') {
-        var fairSlugs = { Hamburg: 'fair-hamburg', Leipzig: 'fair-leipzig', Essen: 'fair-essen' };
+        // one slot per city in the admin: fair-hamburg, fair-stuttgart, ...
         SS_FAIRS.forEach(function (f) {
-          var slug = fairSlugs[f.city];
-          var u = slug && bySlug[slug];
-          if (u) f.photo = u[0];
+          var slug = 'fair-' + String(f.city || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+          var u = firstPhoto(slug);
+          if (u) f.photo = u;
         });
         if (typeof renderFairs === 'function') renderFairs();
       }
@@ -5917,7 +5938,8 @@
     var map = {
       frankfurt: 'gallery-frankfurt', hamburg: 'gallery-hamburg-feb',
       cologne: 'gallery-cologne', dusseldorf: 'gallery-dusseldorf',
-      stands: 'gallery-hamburg-stands', leipzig: 'gallery-leipzig'
+      stands: 'gallery-hamburg-stands', leipzig: 'gallery-leipzig',
+      essen: 'gallery-essen', genk: 'gallery-genk', amsterdam: 'gallery-amsterdam'
     };
     Object.keys(map).forEach(function (city) {
       // Leipzig and STANDS used to have only a homepage-card slot; until photos are
@@ -9649,6 +9671,11 @@
         '/events/essen-4-crowd.jpg',
         '/events/essen-5-clip.mp4'
       ]
+    },
+    genk: {
+      city: 'Genk',
+      subtitle: 'Gacha Cultured \u00b7 First Contact \u00b7 13.12.2026',
+      photos: []
     },
     amsterdam: {
       city: 'Amsterdam Pop-up',

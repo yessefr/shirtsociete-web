@@ -112,6 +112,14 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
     }
     .sp-empty { font-size: 12px; color: #6b6355; font-style: italic; }
+    .sp-thumb-star {
+      position: absolute; bottom: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%;
+      background: #c8a950; color: #0a0905; border: 1px solid #1a1715; font-size: 11px; line-height: 1;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .sp-fold { margin-top: 22px; }
+    .sp-fold > summary { cursor: pointer; list-style: revert; color: #888070; }
+    .sp-fold[open] > summary { margin-bottom: 10px; }
     .sp-status { font-size: 11.5px; margin-top: 8px; min-height: 1px; }
     .sp-status.err { color: #e05a4d; }
     .sp-status.ok { color: #4caf7d; }
@@ -741,6 +749,9 @@
         </div>
         <div style="display:flex;gap:10px" id="shirts-actions">
           <button type="button" class="btn btn-secondary" id="tools-toggle" onclick="document.getElementById('shirts-actions').classList.toggle('tools-open')">Tools <svg class="chev" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <a class="btn btn-secondary" href="https://github.com/yessefr/shirtsociete-web/actions/workflows/site-bestanden.yml" target="_blank" rel="noopener" style="text-decoration:none" title="Product pages, collections, journal, sitemap and the Merchant feed are rebuilt by themselves every night. To do it now: open this page, press Run workflow, then merge the pull request it makes.">
+            Update site files
+          </a>
           <button class="btn btn-secondary" onclick="checkProductPages()" id="check-btn" title="Checks every live product page matches its shirt (catches wrong-product URLs)">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
             Check pages
@@ -804,6 +815,7 @@
         </select>
         <select class="filter-select" onchange="filterShirtsTable()" id="shirt-filter-status">
           <option value="">All status</option>
+          <option value="draft">Concept</option>
           <option value="available">Available</option>
           <option value="sold">Sold</option>
         </select>
@@ -1572,8 +1584,9 @@
     const sizeF = document.getElementById('shirt-filter-size')?.value || '';
     if (sizeF) shirts = shirts.filter(s => (s.size || '').toUpperCase() === sizeF);
     if (cat) shirts = shirts.filter(s => s.category === cat);
-    if (status === 'available') shirts = shirts.filter(s => s.available);
-    if (status === 'sold') shirts = shirts.filter(s => !s.available);
+    if (status === 'draft') shirts = shirts.filter(s => s.is_draft);
+    if (status === 'available') shirts = shirts.filter(s => s.available && !s.is_draft);
+    if (status === 'sold') shirts = shirts.filter(s => !s.available && !s.is_draft);
 
     document.getElementById('shirts-tbody').innerHTML = shirts.length ? shirts.map(s => `
       <tr>
@@ -3737,58 +3750,98 @@
   }
 
   // ── SITE PHOTOS — database-backed ──
+  // What the site actually shows (checked against index.html, wrapped.html and
+  // journal-data.html, December 2026). A slot only belongs in the upper groups
+  // if a page reads it; slots nothing reads at the moment sit in the last,
+  // folded group so old uploads are not lost but do not invite new ones.
   var SS_SITE_SLOTS = [
     { section: 'Logo & favicon', items: [
       { slug: 'logo',    label: 'Logo (header, every page)' },
       { slug: 'favicon', label: 'Favicon (browser tab icon)' }
     ]},
-    { section: 'Homepage — hero on a phone', items: [
-      { slug: 'mobile-hero', label: 'Phone hero photos (behind the video; they alternate, one per visit)', multi: true },
-      { slug: 'hero-video-mobile', label: 'Phone hero videos (vertical, no size limit in the admin; best under 8 MB / 720p so it starts at once. They alternate, one per visit)', multi: true }
+    { section: 'Homepage on a phone', items: [
+      { slug: 'mobile-hero', label: 'Hero photos at the top (behind the video; they alternate, one per visit)', multi: true },
+      { slug: 'hero-video-mobile', label: 'Hero videos at the top (vertical; best under 8 MB / 720p so it starts at once; they alternate, one per visit)', multi: true }
     ]},
-    { section: 'Homepage — hero (computer only, not shown on a phone)', items: [
-      { slug: 'hero-video-desktop', label: 'Laptop hero videos (horizontal, with sound, max 50 MB each; they join the slides)', multi: true },
-      { slug: 'hero-1-base',   label: 'Slide 1 — main photo' },
-      { slug: 'hero-1-reveal', label: 'Slide 1 — reveal photo' },
-      { slug: 'hero-2-base',   label: 'Slide 2 — main photo' },
-      { slug: 'hero-2-reveal', label: 'Slide 2 — reveal photo' },
-      { slug: 'hero-3-base',   label: 'Slide 3 — main photo' },
-      { slug: 'hero-3-reveal', label: 'Slide 3 — reveal photo' }
+    { section: 'Homepage on a laptop: the three photo tiles', items: [
+      { slug: 'hero-1-base', label: 'Tile 1: New arrivals (portrait photo)' },
+      { slug: 'hero-2-base', label: 'Tile 2: Match worn (portrait photo)' },
+      { slug: 'hero-3-base', label: 'Tile 3: The Archive (portrait photo)' }
     ]},
-    { section: 'Homepage — scroll effects (computer only, not shown on a phone)', items: [
-      { slug: 'dolly-close', label: 'Camera push-in — frame 1 (wide)' },
-      { slug: 'dolly-wide',  label: 'Camera push-in — frame 2 (close up)' },
-      { slug: 'sweep-0',  label: 'Shirt sweep — background 1' },
-      { slug: 'sweep-1',  label: 'Shirt sweep — background 2' }
+    { section: 'Next fair: photo on the fair card and the banner', items: [
+      { slug: 'fair-stuttgart', label: 'Stuttgart, Vintage Fu\u00dfballb\u00f6rse (30-01-2027)', multi: true }
     ]},
-    { section: 'Fairs — upcoming (homepage card)', items: [
-      { slug: 'fair-hamburg', label: 'Hamburg — STANDS, 26-09', multi: true },
-      { slug: 'fair-leipzig', label: 'Leipzig — Vintage Fußballbörse, 04-10', multi: true },
-      { slug: 'fair-essen',   label: 'Essen — Vintage Fußballbörse, 14-11', multi: true }
+    { section: 'Our Story and Fair Wrapped: fair photos (the first one is the cover, tap \u2605 to make another one the cover)', items: [
+      { slug: 'gallery-amsterdam',      label: 'Amsterdam pop-up, Prinsengracht 234 (26-29 December 2026)', multi: true },
+      { slug: 'gallery-genk',           label: 'Genk, Gacha Cultured (13-12-2026)', multi: true },
+      { slug: 'gallery-essen',          label: 'Essen, Vintage Fu\u00dfballb\u00f6rse (14-11-2026)', multi: true },
+      { slug: 'gallery-leipzig',        label: 'Leipzig, Vintage Fu\u00dfballb\u00f6rse (04-10-2026)', multi: true },
+      { slug: 'gallery-hamburg-stands', label: 'Hamburg, STANDS at St. Pauli (26-09-2026)', multi: true },
+      { slug: 'gallery-frankfurt',      label: 'Frankfurt (04-07-2026)', multi: true },
+      { slug: 'gallery-dusseldorf',     label: 'D\u00fcsseldorf (13-06-2026)', multi: true },
+      { slug: 'gallery-cologne',        label: 'Cologne (31-05-2026)', multi: true },
+      { slug: 'gallery-hamburg-feb',    label: 'Hamburg (04-02-2026)', multi: true },
+      { slug: 'gallery-stuttgart',      label: 'Stuttgart (30-01-2027), after the fair', multi: true }
     ]},
-    { section: 'Journal — article photos (then press Generate journal, and upload the journal folder)', items: [
-      { slug: 'journal-netherlands-88',      label: 'Netherlands 88 (landscape/wide)' },
-      { slug: 'journal-match-worn-guide',    label: 'Match worn guide (portrait)' },
-      { slug: 'journal-vintage-fussballborse', label: 'Vintage Fußballbörse (portrait)' },
-      { slug: 'journal-how-to-collect',      label: 'How to collect (landscape)' },
-      { slug: 'journal-match-worn-vs-match-issued', label: 'Match Worn, Match Issued, Player Issue and Repli (portrait)' },
-      { slug: 'journal-photo-matching-explained', label: 'Photo-Matching (portrait)' },
-      { slug: 'journal-reading-a-shirt-label', label: 'How to Read a Football Shirt Label (portrait)' },
-      { slug: 'journal-flock-flex-heat-pressed-printing', label: 'Flock, Flex and Heat Transfer (portrait)' },
-      { slug: 'journal-buying-vintage-shirts-online-safely', label: 'How to Buy Vintage Football Shirts Online Safely (portrait)' },
-      { slug: 'journal-fair-season-2026', label: 'Fair Season 2026 (portrait)' },
+    // Filled from journal-data.html when the tab opens (every article gets a
+    // slot); this short list is only used if that file cannot be read.
+    { section: 'Journal: article photos (the article pages update by themselves tonight, or straight away via Update site files in Shirts > Tools)', journal: true, items: [
+      { slug: 'journal-netherlands-88', label: 'Netherlands 88 (landscape)' },
       { slug: 'journal-amsterdam-football-shirt-popup-store', label: 'Amsterdam pop-up 2026 (portrait)' }
     ]},
-    { section: 'Our Story — fair galleries', items: [
-      { slug: 'gallery-frankfurt',      label: 'Frankfurt (04.07.2026)', multi: true },
-      { slug: 'gallery-hamburg-feb',    label: 'Hamburg (04.02.2026)', multi: true },
-      { slug: 'gallery-cologne',        label: 'Cologne (31.05.2026)', multi: true },
-      { slug: 'gallery-dusseldorf',     label: 'Düsseldorf (13.06.2026)', multi: true },
-      { slug: 'gallery-hamburg-stands', label: 'Hamburg, STANDS at St. Pauli (26-09-2026)', multi: true },
-      { slug: 'gallery-leipzig',        label: 'Leipzig, Vintage Fußballbörse (04-10-2026)', multi: true },
-      { slug: 'gallery-genk',           label: 'Genk, Gacha Cultured (13-12-2026), used by Fair Wrapped', multi: true }
+    { section: 'Not shown on the site at the moment (kept for later)', folded: true, items: [
+      { slug: 'hero-video-desktop', label: 'Laptop hero videos (the laptop home now shows the three photo tiles)', multi: true },
+      { slug: 'hero-1-reveal', label: 'Old laptop slide 1, reveal photo' },
+      { slug: 'hero-2-reveal', label: 'Old laptop slide 2, reveal photo' },
+      { slug: 'hero-3-reveal', label: 'Old laptop slide 3, reveal photo' },
+      { slug: 'dolly-close', label: 'Camera push-in, frame 1 (section removed from the home)' },
+      { slug: 'dolly-wide',  label: 'Camera push-in, frame 2 (section removed from the home)' },
+      { slug: 'sweep-0', label: 'Shirt sweep, background 1 (section removed from the home)' },
+      { slug: 'sweep-1', label: 'Shirt sweep, background 2 (section removed from the home)' },
+      { slug: 'fair-hamburg', label: 'Hamburg STANDS fair card (fair is over; still used as the STANDS gallery if that one is empty)', multi: true },
+      { slug: 'fair-leipzig', label: 'Leipzig fair card (fair is over; still used as the Leipzig gallery if that one is empty)', multi: true },
+      { slug: 'fair-essen',   label: 'Essen fair card (fair is over)', multi: true }
     ]}
   ];
+
+  // Journal slots straight from the articles, so a new article gets its own
+  // photo slot without touching this file.
+  var ssJournalSlotsLoaded = false;
+  async function ssLoadJournalSlots() {
+    if (ssJournalSlotsLoaded) return;
+    try {
+      var r = await fetch('/journal-data.html', { cache: 'no-cache' });
+      if (!r.ok) return;
+      var doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      var items = [];
+      doc.querySelectorAll('[data-id]').forEach(function (el) {
+        var id = el.getAttribute('data-id');
+        if (!id || !/^[a-z0-9-]+$/.test(id)) return;
+        var o = (el.getAttribute('data-orientation') || 'portrait') === 'wide' ? 'landscape' : 'portrait';
+        var t = el.getAttribute('data-title') || id;
+        items.push({ slug: 'journal-' + id, label: esc(t) + ' (' + o + ')' });
+      });
+      if (!items.length) return;
+      SS_SITE_SLOTS.forEach(function (g) { if (g.journal) g.items = items; });
+      ssJournalSlotsLoaded = true;
+    } catch (e) { console.warn('journal slots: using the short list', e); }
+  }
+
+  // Put one photo first, so it becomes the cover of that gallery.
+  async function ssMakeSitePhotoFirst(slug, index) {
+    var urls = (ssSiteImagesCache[slug] || []).slice();
+    if (index <= 0 || index >= urls.length) return;
+    var u = urls.splice(index, 1)[0];
+    urls.unshift(u);
+    try {
+      await ssSaveSiteImages(slug, urls);
+      ssRenderSitePhotosTab();
+      var st = document.getElementById('sp-status-' + slug);
+      if (st) { st.className = 'sp-status ok'; st.textContent = 'Cover changed. Live on the site now.'; }
+    } catch (e) {
+      alert('Could not change the order: ' + ssUploadErrorText(e));
+    }
+  }
 
   var ssSiteImagesCache = {};   // slug -> urls[]
 
@@ -3803,7 +3856,9 @@
     if (!root) return;
     var html = '';
     SS_SITE_SLOTS.forEach(function (group) {
-      html += '<div class="sp-section-title">' + group.section + '</div><div class="sp-list">';
+      if (group.folded) html += '<details class="sp-fold"><summary class="sp-section-title">' + group.section + '</summary>';
+      else html += '<div class="sp-section-title">' + group.section + '</div>';
+      html += '<div class="sp-list">';
       group.items.forEach(function (item) {
         var urls = ssSiteImagesCache[item.slug] || [];
         var isVidSlot = /^hero-video/.test(item.slug);   // video-only picker: on a phone it opens the video library
@@ -3814,6 +3869,8 @@
                 : '<img class="sp-thumb" src="' + u + '">')
             + '<button type="button" class="sp-thumb-x" title="Remove this file" '
             +   'onclick="ssRemoveSitePhoto(\'' + item.slug + '\',' + i + ')">&times;</button>'
+            + (item.multi && i > 0 ? '<button type="button" class="sp-thumb-star" title="Make this the cover (first photo)" '
+            +   'onclick="ssMakeSitePhotoFirst(\'' + item.slug + '\',' + i + ')">&#9733;</button>' : '')
             + '</span>';
         }).join('');
         html += ''
@@ -3821,7 +3878,7 @@
           +   '<div class="sp-label">' + item.label + (item.multi ? ' <span class="sp-multi-tag">multiple</span>' : '') + '</div>'
           +   '<div class="sp-thumbs" id="sp-thumbs-' + item.slug + '">' + (thumbs || '<span class="sp-empty">Nothing yet</span>') + '</div>'
           +   '<div class="sp-body">'
-          +     '<input type="file" accept="' + (isVidSlot ? 'video/*' : 'image/*,video/*') + '"' + (item.multi ? ' multiple' : '') + ' id="sp-file-' + item.slug + '" style="display:none" '
+          +     '<input type="file" accept="' + (isVidSlot ? 'video/*' : (item.multi ? 'image/*,video/*' : 'image/*')) + '"' + (item.multi ? ' multiple' : '') + ' id="sp-file-' + item.slug + '" style="display:none" '
           +       'onchange="ssUploadSitePhoto(\'' + item.slug + '\', this.files)">'
           +     '<button type="button" class="btn btn-secondary" onclick="document.getElementById(\'sp-file-' + item.slug + '\').click()">'
           +       (isVidSlot ? 'Choose video' : (item.multi ? 'Add photos / videos' : (urls.length ? 'Replace photo' : 'Upload photo'))) + '</button>'
@@ -3829,7 +3886,7 @@
           +   '<div class="sp-status" id="sp-status-' + item.slug + '"></div>'
           + '</div>';
       });
-      html += '</div>';
+      html += '</div>' + (group.folded ? '</details>' : '');
     });
     root.innerHTML = html;
   }
@@ -3837,7 +3894,7 @@
   async function ssInitSitePhotosTab() {
     var root = document.getElementById('sp-container');
     try {
-      await ssLoadSiteImages();
+      await Promise.all([ssLoadSiteImages(), ssLoadJournalSlots()]);
       ssRenderSitePhotosTab();
     } catch (e) {
       if (e && e.authExpired) { handleAuthExpired(); return; }
