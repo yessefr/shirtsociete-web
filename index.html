@@ -11142,7 +11142,7 @@
 </div>
 
 <script>
-  var ssConsent = { personalization: true, marketing: true, analytics: false };
+  var ssConsent = { personalization: false, marketing: false, analytics: false }   // nothing pre-ticked: under the GDPR a box that is on by default is not consent;
 
   function ssToggle(key) {
     ssConsent[key] = !ssConsent[key];
@@ -11204,6 +11204,12 @@
     if (chev) chev.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
   }
 
+  // Ask on the first visit, on any page, a moment after it loads. It used to
+  // appear only once someone opened the Shop, so most visitors were never
+  // asked and Analytics only saw a small part of the traffic.
+  window.addEventListener('load', function () {
+    setTimeout(function () { if (typeof ssMaybeShowCookies === 'function') ssMaybeShowCookies(); }, 2500);
+  });
   function ssMaybeShowCookies() {
     var saved = null;
     try { saved = localStorage.getItem('ss_cookie_consent'); } catch (e) {}

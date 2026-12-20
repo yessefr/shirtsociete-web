@@ -4398,6 +4398,16 @@
     + '.sst-nav a{padding:8px 13px;font-size:13px;font-weight:500;color:var(--muted,#888070);text-decoration:none;white-space:nowrap;transition:color .2s}'
     + '.sst-nav a:hover{color:var(--cream,#f5f0e8)}'
     + '@media(max-width:700px){.sst{padding:12px 12px 4px}.sst-logo{font-size:25px}.sst-nav a{padding:7px 9px;font-size:12px}}';
+  // Google Analytics on the generated pages (products, collections, clubs).
+  // Loads only for visitors who already accepted analytics cookies on the
+  // site (same choice, stored in ss_cookie_consent), so nothing changes for
+  // anyone who declined or never chose.
+  var SS_GA_STATIC = '<script>(function(){try{var c=JSON.parse(localStorage.getItem("ss_cookie_consent")||"null");if(!c||!c.analytics)return;'
+    + 'window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};'
+    + 'gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"granted"});'
+    + 'var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-3FKJWGECXN";document.head.appendChild(s);'
+    + 'gtag("js",new Date());gtag("config","G-3FKJWGECXN",{anonymize_ip:true});}catch(e){}})();<\/script>\n';
+
   function ssTopbarHtml(extra) {
     return '<header class="sst">'
       + '<a class="sst-logo" href="/">Shirt Soci&eacute;t&eacute;</a>'
@@ -4429,6 +4439,7 @@
       + '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Crect width=\'64\' height=\'64\' rx=\'10\' fill=\'%230a0905\'/%3E%3Ctext x=\'32\' y=\'45\' font-family=\'Georgia,serif\' font-style=\'italic\' font-weight=\'700\' font-size=\'38\' fill=\'%23c8a950\' text-anchor=\'middle\'%3ES%3C/text%3E%3C/svg%3E">\n'
       + '<link rel="apple-touch-icon" sizes="180x180" href="/admin-icons/icon-180.png">\n'
       + '<script>(function(){try{if((localStorage.getItem("ss-theme")||"light")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();<\/script>\n'
+      + SS_GA_STATIC
       + '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
       + '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
       + '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">\n'
@@ -6231,6 +6242,7 @@
       + '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Crect width=\'64\' height=\'64\' rx=\'10\' fill=\'%230a0905\'/%3E%3Ctext x=\'32\' y=\'45\' font-family=\'Georgia,serif\' font-style=\'italic\' font-weight=\'700\' font-size=\'38\' fill=\'%23c8a950\' text-anchor=\'middle\'%3ES%3C/text%3E%3C/svg%3E">\n'
       + '<link rel="apple-touch-icon" sizes="180x180" href="/admin-icons/icon-180.png">\n'
       + '<script>(function(){try{if((localStorage.getItem("ss-theme")||"light")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();<\/script>\n'
+      + SS_GA_STATIC
       + '<style>'
       +   '*{margin:0;padding:0;box-sizing:border-box}'
       +   ':root{--gold:#c8a950;--black:#0a0905;--cream:#f5f0e8;--muted:#888070;--ink:#0a0905;--surf-1:#0d0b08;--surf-2:#1a1815;--line:#1e1c17;--line-soft:#15130f;--txt2:#cfc8bc}'
