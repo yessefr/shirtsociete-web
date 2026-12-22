@@ -11648,6 +11648,18 @@
       img.src = u;
     } catch (e) {}
   }
+  // Deep link for QR codes and bios: /?join=1 opens the Collector List form
+  // straight away; /?join=popup-amsterdam also records where the signup came
+  // from (shown in the admin under Drop Signups).
+  (function () {
+    var p; try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    var j = p.get('join');
+    if (!j) return;
+    if (j !== '1') window.ssJoinSource = String(j).replace(/[^a-z0-9-]/gi, '').slice(0, 40).replace(/-/g, ' ');
+    try { p.delete('join'); history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash); } catch (e) {}
+    var go = function () { setTimeout(function () { if (typeof openDropAlertModal === 'function') openDropAlertModal(); }, 600); };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  })();
   function openDropAlertModal() {
     var m = document.getElementById('drop-alert-modal');
     if (m) { ssFillDropPhoto(); m.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
@@ -11755,6 +11767,7 @@
         body: JSON.stringify({
           email: input.value.trim(),
           drop: 'Collector List'
+            + (window.ssJoinSource ? ' | via ' + window.ssJoinSource : '')
             + (ssPickedTags.length ? ' | collects: ' + ssPickedTags.join(', ') : '')
             + ((document.getElementById('da-other') || {}).value
                  ? ' | also: ' + document.getElementById('da-other').value.trim() : '')
