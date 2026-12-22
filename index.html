@@ -3239,6 +3239,28 @@
     .da-confirm-text { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; opacity: .85; }
     .da-confirm-text strong { font-weight: 700; opacity: 1; word-break: break-all; }
     .da-confirm-btn { margin-top: 12px; width: 100%; }
+.ss-paused .qb, .ss-paused .add-btn, .ss-paused .m-card-add { display: none !important; }
+    .ss-paused .shirt-card:not(.is-sold) .shirt-card-img::after,
+    .ss-paused .m-shirt-card:not(.is-sold) .shirt-card-img::after,
+    .ss-paused .shirt-card-sm:not(.is-sold) .sm-card-img::after,
+    .ss-paused .m-mw-card:not(.is-sold) .m-mw-img::after,
+    .ss-paused .m-newin-card:not(.is-sold) .m-newin-img::after {
+      content: 'In Amsterdam \00b7  online again 30 Dec'; position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 4;
+      padding: 7px 10px; border-radius: 999px; background: rgba(20,17,12,.82); color: #f3ead6; text-align: center;
+      font: 700 10px/1.2 'DM Sans', sans-serif; letter-spacing: .8px; text-transform: uppercase; pointer-events: none;
+    }
+    .ssd-pause { margin-top: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(176,138,46,.45); background: rgba(200,169,80,.12); font: 400 14px/1.55 'DM Sans', sans-serif; }
+    .ssd-pause b { font-weight: 700; display: block; margin-bottom: 4px; }
+    .ssd-pause a { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+    .ss-pause-ov { position: fixed; inset: 0; z-index: 9700; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(6,5,4,.72); }
+    .ss-pause-card { width: 100%; max-width: 420px; background: #f3ead6; color: #14110c; border-radius: 18px; padding: 30px 26px 24px; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,.5); font-family: 'DM Sans', sans-serif; }
+    .ss-pause-card h2 { margin: 6px 0 10px; font: italic 800 28px/1.12 'Playfair Display', Georgia, serif; }
+    .ss-pause-card p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.55; color: #3a3226; }
+    .ss-pause-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #5c4512; }
+    .ss-pause-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .ss-pause-btns a, .ss-pause-btns button { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 999px; font: 700 12px 'DM Sans', sans-serif; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; text-decoration: none; }
+    .ss-pause-primary { background: #14110c; color: #f3ead6; border: 0; }
+    .ss-pause-ghost { background: transparent; color: #14110c; border: 1.5px solid #14110c; }
     .da-error { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(192,57,43,.12); color: #a1271b; font: 500 13.5px/1.45 'DM Sans', sans-serif; }
     .da-fine { font-size: 10.5px; color: rgba(var(--white-rgb), .6); margin: 22px 0 0; line-height: 1.6; }
     .da-close { position: absolute; top: 10px; right: 10px; z-index: 3; width: 34px; height: 34px; border: 0; background: transparent; color: rgba(var(--white-rgb), .8); font-size: 24px; line-height: 1; cursor: pointer; }
@@ -4550,12 +4572,41 @@
     opens: Date.parse('2026-12-26T12:00:00+01:00'),
     ends:  Date.parse('2026-12-30T00:00:00+01:00')
   };
+  // Online shop pauses while every shirt is with us at the pop-up: browsing,
+  // Archive, Journal, Collector List and QR links keep working, buying does
+  // not. Starts and stops by itself. Preview before then with ?pausepreview=1
+  // (and ?pausepreview=0 to switch the preview off again).
+  var SS_SHOP_PAUSE = {
+    from: Date.parse('2026-12-26T00:00:00+01:00'),
+    to:   Date.parse('2026-12-30T00:00:00+01:00'),
+    back: '30 December'
+  };
+  function ssShopPaused() {
+    try {
+      var q = new URLSearchParams(location.search).get('pausepreview');
+      if (q === '1') sessionStorage.setItem('ss-pause-preview', '1');
+      if (q === '0') sessionStorage.removeItem('ss-pause-preview');
+      if (sessionStorage.getItem('ss-pause-preview') === '1') return true;
+    } catch (e) {}
+    var n = Date.now();
+    return n >= SS_SHOP_PAUSE.from && n < SS_SHOP_PAUSE.to;
+  }
+  window.ssShopPaused = ssShopPaused;
+  function ssPauseNotice() {
+    var m = document.getElementById('ss-pause-modal');
+    if (m) { m.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+  }
+  function ssClosePause() {
+    var m = document.getElementById('ss-pause-modal');
+    if (m) { m.style.display = 'none'; document.body.style.overflow = ''; }
+  }
+  if (ssShopPaused()) document.documentElement.classList.add('ss-paused');
   (function () {
     var now = Date.now();
     if (now >= SS_POPUP_BAR.ends) return;
-    var open = now >= SS_POPUP_BAR.opens;
+    var open = now >= SS_POPUP_BAR.opens || ssShopPaused();
     var text = open
-      ? 'Pop-up Amsterdam &middot; <b>Open now</b> &middot; Prinsengracht 234, until 29 Dec'
+      ? 'We are at our pop-up in Amsterdam until 29 Dec &middot; <b>Online orders open again 30 Dec</b>'
       : 'Pop-up Amsterdam &middot; <b>26 to 29 Dec</b> &middot; Prinsengracht 234';
     SS_ANNOUNCEMENTS.unshift({ text: text, href: SS_POPUP_BAR.href });
     function phoneBar() {
@@ -4564,7 +4615,7 @@
       var a = document.createElement('a');
       a.className = 'm-popbar';
       a.href = SS_POPUP_BAR.href;
-      a.innerHTML = open ? 'Pop-up Amsterdam &middot; <b>Open now</b> &rsaquo;' : 'Pop-up Amsterdam &middot; <b>26&ndash;29 Dec</b> &rsaquo;';
+      a.innerHTML = open ? 'In Amsterdam until 29 Dec &middot; <b>Orders open 30 Dec</b> &rsaquo;' : 'Pop-up Amsterdam &middot; <b>26&ndash;29 Dec</b> &rsaquo;';
       document.body.insertBefore(a, document.body.firstChild);
       document.body.classList.add('ss-popbar');
     }
@@ -7983,6 +8034,11 @@
   // checked, and where the reviews are. All of it true for every shirt.
   function ssDossier(shirt) {
     var sold = shirt.available === false;
+    if (!sold && ssShopPaused()) {
+      var ph = '<div class="ssd-pause"><b>Not available online until ' + SS_SHOP_PAUSE.back + '.</b> From 26 to 29 December all our shirts are with us at the pop-up in Amsterdam, Prinsengracht 234. Come and see this one in person, or order it here from ' + SS_SHOP_PAUSE.back + '. <a href="' + SS_POPUP_BAR.href + '">Pop-up details</a></div>';
+      document.querySelectorAll('[data-dossier]').forEach(function (el) { el.innerHTML = ph; el.hidden = false; });
+      return;
+    }
     var html = sold ? '' :
       '<div class="ssd-row"><span class="ssd-dot"></span><b>Only one available</b><span class="ssd-sep">&middot;</span>Ships within 2 business days</div>'
       + '<div class="ssd-links"><a href="/faq.html#authenticity" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Checked by hand</a>'
@@ -8568,6 +8624,7 @@
 
   // Buy now: put the shirt in the cart (if it is not there yet) and go straight to checkout.
   function buyNowFromDetail() {
+    if (ssShopPaused()) { ssPauseNotice(); return; }
     if (!currentShirt || currentShirt.available === false) return;
     if (!cart.some(function (c) { return c.id === currentShirt.id; })) addToCart(currentShirt);
     if (window.innerWidth >= 768) { dGoTo('checkout'); } else { mGoTo('checkout'); }
@@ -8576,6 +8633,16 @@
   // Sold shirts have no buy buttons; everything else shows both.
   function ssSyncBuyNow(shirt) {
     var sold = shirt && shirt.available === false;
+    if (ssShopPaused() && !sold) {
+      ['d-detail-buy-btn', 'm-buybar-buy'].forEach(function (id) {
+        var b = document.getElementById(id); if (b) b.style.display = 'none';
+      });
+      ['m-detail-add-btn', 'd-detail-add-btn', 'm-buybar-btn'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) { b.textContent = 'Available again 30 Dec'; b.disabled = true; b.style.opacity = '.55'; b.style.cursor = 'not-allowed'; }
+      });
+      return;
+    }
     ['d-detail-buy-btn', 'm-buybar-buy'].forEach(function (id) {
       var b = document.getElementById(id); if (b) b.style.display = sold ? 'none' : '';
     });
@@ -8583,6 +8650,7 @@
 
   // ── CART ──
   function addToCart(shirt, srcEl) {
+    if (ssShopPaused()) { ssPauseNotice(); return; }
     if (cart.some(c => c.id === shirt.id)) { showToast('Already in cart'); return; }
     cart.push({ id: shirt.id, title: shirt.title, price: shirt.price, image: getThumb(shirt, 240), club: shirt.club, size: shirt.size });
     saveCart(); updateCartBadge(); showToast('Added to cart \u2713');
@@ -8606,6 +8674,7 @@
     document.querySelectorAll('.qb-add[data-qb="' + id + '"]').forEach(function (b) { b.classList.add('in'); b.textContent = 'In bag \u2713'; });
   }
   function ssQuickBuy(id) {
+    if (ssShopPaused()) { ssPauseNotice(); return; }
     var s = allShirts.find(function (x) { return x.id === id; }); if (!s || s.available === false) return;
     if (!cart.some(function (c) { return c.id === id; })) addToCart(s);
     if (window.innerWidth >= 768) dGoTo('checkout'); else mGoTo('checkout');
@@ -8898,6 +8967,7 @@
   var SS_PAY_METHODS = ['ideal', 'applepay', 'googlepay'];
 
   async function submitPayment(ctx, method) {
+    if (ssShopPaused()) { ssPauseNotice(); return; }
     const fields = ['f-first','f-last','f-email','f-phone','f-street','f-housenr','f-postal','f-city','f-country'];
     let valid = true;
     fields.forEach(id => {
@@ -11370,6 +11440,21 @@
           <div id="gallery-thumbs" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
         </div>
       </div>
+
+<!-- ═══ POP-UP PAUSE (26 to 29 December): shown instead of adding to the bag ═══ -->
+<div id="ss-pause-modal" class="ss-pause-ov" role="dialog" aria-modal="true" aria-labelledby="ss-pause-title" onclick="if(event.target===this)ssClosePause()">
+  <div class="ss-pause-card">
+    <div class="ss-pause-eyebrow">Pop-up Amsterdam &middot; 26 to 29 December</div>
+    <h2 id="ss-pause-title">We are in Amsterdam for four days</h2>
+    <p>All our shirts are with us at the pop-up on the Prinsengracht 234, so online orders are paused until 30 December. Everything you see here is there in person.</p>
+    <p>Free entry. Sat 26 Dec 12:00 to 18:00, Sun 27 and Mon 28 Dec 12:00 to 19:00, Tue 29 Dec 11:00 to 18:00.</p>
+    <div class="ss-pause-btns">
+      <a class="ss-pause-primary" href="/journal/amsterdam-football-shirt-popup-store/">Pop-up details and directions</a>
+      <button type="button" class="ss-pause-ghost" onclick="ssClosePause();openDropAlertModal()">Hear when orders open again</button>
+      <button type="button" class="ss-pause-ghost" onclick="ssClosePause()">Keep browsing</button>
+    </div>
+  </div>
+</div>
 
 <div id="drop-alert-modal" class="da-overlay" role="dialog" aria-modal="true" aria-labelledby="da-title">
   <div class="da-card">
