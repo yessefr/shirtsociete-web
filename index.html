@@ -3231,7 +3231,15 @@
     .da-toggle:hover { color: var(--gold); }
     .da-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
     .da-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .da-confirm { font: 400 15px/1.6 'DM Sans', sans-serif; color: var(--gold); padding: 6px 0 4px; }
+    .da-confirm { font: 400 15px/1.6 'DM Sans', sans-serif; padding: 4px 0 6px; text-align: center; }
+    .da-check { width: 56px; height: 56px; border-radius: 50%; margin: 4px auto 14px; display: flex; align-items: center; justify-content: center; background: #2f7d4f; color: #fff; animation: daPop .35s ease-out both; }
+    @keyframes daPop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .da-check { animation: none; } }
+    .da-confirm-title { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 800; font-size: 26px; line-height: 1.15; margin-bottom: 10px; }
+    .da-confirm-text { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; opacity: .85; }
+    .da-confirm-text strong { font-weight: 700; opacity: 1; word-break: break-all; }
+    .da-confirm-btn { margin-top: 12px; width: 100%; }
+    .da-error { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(192,57,43,.12); color: #a1271b; font: 500 13.5px/1.45 'DM Sans', sans-serif; }
     .da-fine { font-size: 10.5px; color: rgba(var(--white-rgb), .6); margin: 22px 0 0; line-height: 1.6; }
     .da-close { position: absolute; top: 10px; right: 10px; z-index: 3; width: 34px; height: 34px; border: 0; background: transparent; color: rgba(var(--white-rgb), .8); font-size: 24px; line-height: 1; cursor: pointer; }
     .da-close:hover { color: var(--gold); }
@@ -11392,7 +11400,14 @@
         </div>
       </div>
 
-      <div id="da-confirm" class="da-confirm" style="display:none">You&rsquo;re on the list. You&rsquo;ll see the next collection first.</div>
+      <p id="da-error" class="da-error" role="alert" style="display:none"></p>
+      <div id="da-confirm" class="da-confirm" role="status" aria-live="polite" style="display:none">
+        <div class="da-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"/></svg></div>
+        <div class="da-confirm-title">You&rsquo;re on the list</div>
+        <p class="da-confirm-text">Welcome to the Collector List. We sent a confirmation to <strong id="da-confirm-email"></strong>. Not in your inbox? Check your spam folder.</p>
+        <p class="da-confirm-text">From now on you hear first when new shirts go live.</p>
+        <button type="button" class="da-btn da-confirm-btn" onclick="closeDropAlertModal()">Back to the shop</button>
+      </div>
 
       <p class="da-fine">Only when a new collection goes live. No discounts.</p>
       <p class="ss-wa-line" style="display:none;font-size:11.5px;margin:10px 0 0;"><a data-wa href="#" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;text-underline-offset:3px">Prefer WhatsApp? Follow our channel</a></p>
@@ -11759,7 +11774,10 @@
       }
       return;
     }
-    btn.disabled = true; btn.textContent = '...';
+    var errBox = document.getElementById('da-error');
+    var showErr = function (msg) { if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; } };
+    if (errBox) errBox.style.display = 'none';
+    btn.disabled = true; btn.textContent = 'One moment...';
     try {
       var res = await fetch('https://shirtsociete.netlify.app/api/drop-signup', {
         method: 'POST',
@@ -11777,19 +11795,23 @@
       if (!res.ok) {
         console.error('Signup error:', data);
         btn.disabled = false; btn.textContent = 'Join the list';
-        if (typeof showToast === 'function') showToast('Something went wrong, please try again');
+        showErr(res.status === 400 ? 'That email address does not look right. Please check it and try again.' : 'Something went wrong on our side. Please try again in a minute, or email info@shirtsociete.com.');
         return;
       }
     } catch (e) {
       console.error('Signup fetch error:', e);
       btn.disabled = false; btn.textContent = 'Join the list';
-      if (typeof showToast === 'function') showToast('Something went wrong, please try again');
+      showErr('No connection. Check your internet and try again.');
       return;
     }
     try { localStorage.setItem('ss-drop-signed-up', '1'); } catch (e) {}
     ssTrack('generate_lead', { lead_source: 'collector_list' });
     if (form) form.style.display = 'none';
-    if (confirm) confirm.style.display = 'block';
+    var ce = document.getElementById('da-confirm-email'); if (ce) ce.textContent = input.value.trim();
+    // the success state replaces the whole intro, so it is impossible to miss
+    var card = confirm && confirm.closest('.da-body');
+    if (card) card.querySelectorAll('.da-eyebrow, .da-title, .da-rule, .da-lead, .da-fine').forEach(function (el) { el.style.display = 'none'; });
+    if (confirm) { confirm.style.display = 'block'; confirm.scrollIntoView({ block: 'nearest' }); }
   }
   (function() {
     var am = document.getElementById('archive-detail-modal');
