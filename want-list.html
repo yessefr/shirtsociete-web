@@ -145,7 +145,7 @@ async function ssStoreRequest(vals){
     status: 'open'
   };
   try{
-    await fetch(SS_DB + '/rest/v1/want_list', {
+    var r = await fetch(SS_DB + '/rest/v1/want_list', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -155,7 +155,9 @@ async function ssStoreRequest(vals){
       },
       body: JSON.stringify(row)
     });
+    return r.ok;
   }catch(e){ /* email below stays the fallback */ }
+  return false;
 }
 
 async function ssSubmit(){
@@ -175,22 +177,22 @@ async function ssSubmit(){
   if (email.indexOf('@') === -1){ show('Please enter a valid email address.', false); return; }
   var btn = document.getElementById('ss-btn');
   btn.disabled = true; btn.textContent = 'Sending...';
-  await ssStoreRequest(vals);
+  var stored = await ssStoreRequest(vals);
   var msg = Object.keys(vals).map(function(k){ return k + ': ' + (vals[k] || '-'); }).join('\n');
   try{
     var res = await fetch('https://shirtsociete.netlify.app/api/contact', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ name: "Want list", email: email, subject: "Want list request", message: msg })
     });
-    if(res.ok){
-      document.getElementById('ss-form').style.display='none';
-      show('Thank you. We have received your submission and will reply by email.', true);
-      return;
-    }
-    show('Something went wrong. Please email us at info@shirtsociete.com', false);
-  }catch(e){
-    show('Something went wrong. Please email us at info@shirtsociete.com', false);
+    if(res.ok) stored = true;
+  }catch(e){}
+  // Saved in the want list or mailed: either way the request is in.
+  if(stored){
+    document.getElementById('ss-form').style.display='none';
+    show('Thank you. We have received your submission and will reply by email.', true);
+    return;
   }
+  show('Something went wrong. Please email us at info@shirtsociete.com', false);
   btn.disabled = false; btn.textContent = 'Send';
 }
 </script>
