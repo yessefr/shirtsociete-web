@@ -4124,7 +4124,7 @@
         <li><span>Tue 29.12</span><span>11:00 &ndash; 18:00</span></li>
       </ul>
       <div class="sp-actions">
-        <button type="button" class="sp-btn" onclick="openEventGallery('amsterdam')">View poster</button>
+        <button type="button" class="sp-btn" data-popup="gallery" onclick="openEventGallery('amsterdam')">View poster</button>
         <a class="sp-btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Prinsengracht+234+Amsterdam" target="_blank" rel="noopener">Directions</a>
         <a class="sp-btn ghost" href="/journal/amsterdam-football-shirt-popup-store/">All the details</a>
       </div>
@@ -4887,7 +4887,7 @@
         <li><span>Tue 29.12</span><span>11:00 &ndash; 18:00</span></li>
       </ul>
       <div class="sp-actions">
-        <button type="button" class="sp-btn" onclick="openEventGallery('amsterdam')">View poster</button>
+        <button type="button" class="sp-btn" data-popup="gallery" onclick="openEventGallery('amsterdam')">View poster</button>
         <a class="sp-btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Prinsengracht+234+Amsterdam" target="_blank" rel="noopener">Directions</a>
         <a class="sp-btn ghost" href="/journal/amsterdam-football-shirt-popup-store/">All the details</a>
       </div>
@@ -5455,7 +5455,7 @@
             </div>
           </div>
           <div class="fair-strip" tabindex="0" onclick="openEventGallery('amsterdam')">
-            <img src="/events/amsterdam-popup.jpg" alt="Amsterdam pop-up store, 26-29 December 2026" loading="lazy">
+            <img src="/events/amsterdam-1-crowd.jpg" alt="Visitors at the Shirt Société pop-up store in Amsterdam, December 2026" loading="lazy">
             <div class="strip-shade"></div>
             <div class="strip-vertical">Amsterdam</div>
             <div class="strip-open">
@@ -5812,10 +5812,10 @@
           </div>
         </div>
         <div class="m-fair-card" onclick="openEventGallery('amsterdam')">
-          <img src="/events/amsterdam-popup.jpg" alt="Amsterdam pop-up store, 26-29 December 2026" loading="lazy">
+          <img src="/events/amsterdam-1-crowd.jpg" alt="Visitors at the Shirt Société pop-up store in Amsterdam, December 2026" loading="lazy">
           <div class="m-fair-info">
             <div class="m-fair-city">Amsterdam Pop-up</div>
-            <div class="m-fair-date">26-29.12 · Soon</div>
+            <div class="m-fair-date">26-29.12.2026</div>
           </div>
         </div>
       </div>
@@ -9849,8 +9849,16 @@
       city: 'Amsterdam Pop-up',
       subtitle: 'Prinsengracht 234 · 26-29 December 2026',
       photos: [
-        '/events/amsterdam-popup.jpg',
-        '/events/amsterdam-poster.jpg'
+        '/events/amsterdam-1-crowd.jpg',
+        '/events/amsterdam-2-de-boer-henderson.jpg',
+        '/events/amsterdam-3-laudrup-wall.jpg',
+        '/events/amsterdam-4-window.jpg',
+        '/events/amsterdam-5-walkthrough.mp4',
+        '/events/amsterdam-6-art-suarez.jpg',
+        '/events/amsterdam-7-art-van-basten.jpg',
+        '/events/amsterdam-8-clip-shirts.mp4',
+        '/events/amsterdam-9-clip-ronaldo.mp4',
+        '/events/amsterdam-10-clip-art.mp4'
       ]
     },
     frankfurt: {
@@ -10069,6 +10077,7 @@
         c = 'Opens in <b>' + days + '</b>d <b>' + pad(h) + '</b>h <b>' + pad(m) + '</b>m';
       } else if (state === 'open') { c = 'Open this week at Prinsengracht 234'; }
       document.querySelectorAll('[data-popup="count"]').forEach(function (n) { n.innerHTML = c; });
+      if (state === 'done') document.querySelectorAll('[data-popup="gallery"]').forEach(function (n) { n.textContent = 'View photos'; });
     }
     tick(); setInterval(tick, 30000);
     function flip(stage) { var f = stage.classList.toggle('flipped'); var h = stage.querySelector('.sp-hint'); if (h) h.textContent = f ? 'Tap to flip back' : 'Tap to flip'; }
