@@ -5311,23 +5311,23 @@
   var SS_INSURED_FROM = 500;
 
   var SS_SHIPPING = [
-    { country: 'NL', rate:  4.45, freeAt: 150 },
-    { country: 'BE', rate: 10.90, freeAt: 150 },
-    { country: 'DE', rate: 12.15, freeAt: 150 },
-    { country: 'LU', rate: 12.15, freeAt: 150 },
-    { country: 'FR', rate: 12.15, freeAt: 150 },
-    { country: 'IT', rate: 12.15, freeAt: 150 },
-    { country: 'ES', rate: 12.15, freeAt: 150 },
-    { country: 'AT', rate: 14.65, freeAt: 150 },
-    { country: 'DK', rate: 14.65, freeAt: 150 },
-    { country: 'PL', rate: 14.65, freeAt: 150 },
-    { country: 'PT', rate: 14.65, freeAt: 150 },
-    { country: 'SE', rate: 19.70, freeAt: 150 },
-    { country: 'FI', rate: 19.70, freeAt: 150 },
+    { country: 'NL', rate:  4.45, freeAt: 150, days: [1, 2] },
+    { country: 'BE', rate: 10.90, freeAt: 150, days: [2, 2] },
+    { country: 'DE', rate: 12.15, freeAt: 150, days: [3, 3] },
+    { country: 'LU', rate: 12.15, freeAt: 150, days: [2, 2] },
+    { country: 'FR', rate: 12.15, freeAt: 150, days: [4, 5] },
+    { country: 'IT', rate: 12.15, freeAt: 150, days: [5, 5] },
+    { country: 'ES', rate: 12.15, freeAt: 150, days: [4, 4] },
+    { country: 'AT', rate: 14.65, freeAt: 150, days: [4, 4] },
+    { country: 'DK', rate: 14.65, freeAt: 150, days: [4, 5] },
+    { country: 'PL', rate: 14.65, freeAt: 150, days: [3, 3] },
+    { country: 'PT', rate: 14.65, freeAt: 150, days: [5, 6] },
+    { country: 'SE', rate: 19.70, freeAt: 150, days: [4, 4] },
+    { country: 'FI', rate: 19.70, freeAt: 150, days: [6, 7] },
     // NOT VERIFIED — customs-liable, DHL routes these through Express.
-    { country: 'CH', rate: 14.95, freeAt: null },
-    { country: 'NO', rate: 14.95, freeAt: null },
-    { country: 'GB', rate: 16.95, freeAt: null }
+    { country: 'CH', rate: 14.95, freeAt: null, days: [5, 8] },
+    { country: 'NO', rate: 14.95, freeAt: null, days: [5, 8] },
+    { country: 'GB', rate: 16.95, freeAt: null, days: [4, 7] }
   ];
 
 
@@ -5729,6 +5729,12 @@
         lines.push('        <g:country>' + row.country + '</g:country>');
         lines.push('        <g:service>' + (priceNum >= SS_INSURED_FROM ? 'Insured parcel, signature required' : (row.country === 'NL' ? 'Tracked letterbox parcel' : 'Tracked parcel')) + '</g:service>');
         lines.push('        <g:price>' + (free ? '0.00' : row.rate.toFixed(2)) + ' EUR</g:price>');
+        // Delivery time per country, the same days as the table on shipping.html.
+        // Orders leave within 2 business days.
+        lines.push('        <g:min_handling_time>0</g:min_handling_time>');
+        lines.push('        <g:max_handling_time>2</g:max_handling_time>');
+        lines.push('        <g:min_transit_time>' + row.days[0] + '</g:min_transit_time>');
+        lines.push('        <g:max_transit_time>' + row.days[1] + '</g:max_transit_time>');
         lines.push('      </g:shipping>');
       });
       // short selling points Google can surface directly in Shopping
