@@ -1017,6 +1017,11 @@
           <input type="text" class="form-input" id="m-season" placeholder="2008-2009">
         </div>
         <div class="form-group">
+          <label class="form-label">Colour (Google feed)</label>
+          <input type="text" class="form-input" id="m-color" list="m-color-list" placeholder="red/white" autocomplete="off">
+          <datalist id="m-color-list"><option>white</option><option>black</option><option>red</option><option>blue</option><option>green</option><option>yellow</option><option>orange</option><option>grey</option><option>purple</option><option>pink</option><option>brown</option><option>gold</option><option>red/white</option><option>blue/white</option><option>black/white</option><option>red/black</option><option>yellow/black</option><option>orange/white</option></datalist>
+        </div>
+        <div class="form-group">
           <label class="form-label">Length (cm)</label>
           <input type="number" step="0.1" class="form-input" id="m-length" placeholder="72">
         </div>
@@ -1802,6 +1807,7 @@
     document.getElementById('m-price').value = shirt?.price || '';
     document.getElementById('m-size').value = shirt?.size || '';
     document.getElementById('m-season').value = shirt?.season || '';
+    document.getElementById('m-color').value = shirt?.color || '';
     document.getElementById('m-length').value = (shirt?.length_cm ?? '') === null ? '' : (shirt?.length_cm ?? '');
     document.getElementById('m-width').value = (shirt?.width_cm ?? '') === null ? '' : (shirt?.width_cm ?? '');
     document.getElementById('m-condition').value = shirt?.condition || '';
@@ -2193,6 +2199,14 @@
       is_draft: document.getElementById('m-available').value === 'draft',
       featured: document.getElementById('m-featured').value === 'true'
     };
+    // Colour is only sent when filled in, so saving keeps working before sql/shirts-color.sql has run.
+    // A cleared colour is sent as null for shirts that already have one.
+    {
+      const colorRaw = document.getElementById('m-color').value;
+      const color = ssCleanColor(colorRaw);
+      if (colorRaw.trim() && !color) { showToast('Colour: use names like red or red/white (max 3)', 'error'); btn.disabled = false; btn.textContent = 'Save Shirt'; return; }
+      if (color || (editingShirtId && (allShirts || []).some(x => String(x.id) === String(editingShirtId) && x.color))) payload.color = color || null;
+    }
 
     try {
       // Use Netlify function to bypass RLS (server-side uses service role key)
@@ -4372,6 +4386,7 @@
 
       // ── measurements ──
       if (forSale && (!s.length_cm || !s.width_cm)) warn('missing measurements (length/width)');
+      if (forSale && !ssCleanColor(s.color) && !ssFeedColor(s.title + ' ' + (s.description || ''))) warn('missing colour for the Google feed');
 
       // ── house format: title and description ──
       // One shape for the whole catalogue. These are warnings, not errors:
@@ -5621,6 +5636,13 @@
     ['purple', /\b(?:purple|violet)\b/i], ['pink', /\bpink\b/i], ['brown', /\bbrown\b/i],
     ['gold', /\bgold(?:en)?\b/i]
   ];
+  // A colour typed in the admin: known names only, max 3, joined by '/'.
+  function ssCleanColor(v) {
+    var names = SS_FEED_COLORS.map(function(c) { return c[0]; });
+    var parts = String(v || '').toLowerCase().split(/[\/,+&]|\s+and\s+/).map(function(x) { return x.trim().replace(/^gray$/, 'grey').replace(/^navy$/, 'blue'); }).filter(Boolean);
+    if (!parts.length || parts.length > 3 || parts.some(function(p) { return names.indexOf(p) < 0; })) return '';
+    return parts.filter(function(p, i) { return parts.indexOf(p) === i; }).join('/');
+  }
   function ssFeedColor(text) {
     var s = String(text || '');
     var hits = [];
@@ -5727,7 +5749,7 @@
         priceNum >= 300 ? 'premium' : (priceNum >= 150 ? 'mid' : 'entry')));
       if (s.size) lines.push(tag('g:size', s.size));
       if (s.size) lines.push(tag('g:size_type', 'regular'));
-      var feedColor = ssFeedColor(s.title + ' ' + (s.description || ''));
+      var feedColor = ssCleanColor(s.color) || ssFeedColor(s.title + ' ' + (s.description || ''));
       if (feedColor) lines.push(tag('g:color', feedColor));
       lines.push('    </item>');
       included++;
