@@ -463,6 +463,22 @@
     .ks-status { margin-top: 12px; font-size: 13px; line-height: 1.6; }
     .ks-status.ok { color: var(--green); } .ks-status.err { color: var(--red); }
     .ks-status .btn { margin-top: 8px; }
+    .ks-scanbar { display: flex; gap: 8px; }
+    .ks-scanbar .form-input { flex: 1; }
+    .ks-scanbar .btn { white-space: nowrap; min-height: 42px; }
+    .ks-cam { position: fixed; inset: 0; z-index: 10050; background: rgba(0,0,0,.92); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; }
+    .ks-cam.open { display: flex; }
+    .ks-cam-box { position: relative; width: min(100%, 520px); aspect-ratio: 4 / 3; background: #000; border-radius: 8px; overflow: hidden; }
+    .ks-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ks-cam-aim { position: absolute; left: 8%; right: 8%; top: 38%; height: 24%; border: 2px solid var(--gold); border-radius: 6px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); pointer-events: none; }
+    .ks-cam-msg { min-height: 44px; font-size: 15px; text-align: center; color: var(--white); max-width: 520px; }
+    .ks-cam-msg.ok { color: var(--green); } .ks-cam-msg.err { color: var(--red); }
+    .ks-cam-count { font-size: 13px; color: var(--text-muted); }
+    .ks-cam .btn { min-width: 200px; min-height: 46px; }
+    .ks-lbl-list { max-height: 50vh; overflow-y: auto; border: 1px solid var(--grey-light); border-radius: 4px; margin: 10px 0; }
+    .ks-lbl-row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--grey-light); font-size: 13px; cursor: pointer; }
+    .ks-lbl-row b { color: var(--gold); letter-spacing: 1px; min-width: 64px; }
+    .ks-lbl-row .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ks-settings { margin-top: 14px; font-size: 13px; color: var(--text-muted); }
     .ks-set-body { padding-top: 10px; }
     @media (max-width: 900px) {
@@ -888,10 +904,13 @@
 
   <!-- MESSAGES TAB -->
   <div class="tab-content" id="tab-kassa">
-    <div class="page-header"><div><h1 class="page-title">Kassa</h1><div class="page-sub" style="color:var(--text-muted);font-size:13px">Sell a shirt in person. It leaves the website the moment it is paid.</div></div></div>
+    <div class="page-header"><div><h1 class="page-title">Kassa</h1><div class="page-sub" style="color:var(--text-muted);font-size:13px">Sell a shirt in person. It leaves the website the moment it is paid.</div></div><button class="btn btn-secondary" onclick="ksOpenLabels()">Print labels</button></div>
     <div class="ks-wrap">
       <div class="ks-left">
-        <input type="text" class="form-input" id="ks-search" placeholder="Search club, player, season..." oninput="ksRenderGrid()">
+        <div class="ks-scanbar">
+          <input type="text" class="form-input" id="ks-search" placeholder="Search, or scan a label (SH code)" oninput="ksRenderGrid()" onkeydown="ksSearchKey(event)" autocomplete="off">
+          <button type="button" class="btn btn-primary" onclick="ksScanOpen()">Scan</button>
+        </div>
         <div class="ks-grid" id="ks-grid"></div>
       </div>
       <div class="ks-right" id="ks-right">
@@ -960,6 +979,38 @@
 </div>
 
 <!-- SHIRT MODAL -->
+<!-- Kassa: camera scanner for the barcode on the shirt labels -->
+<div class="ks-cam" id="ks-cam" role="dialog" aria-modal="true" aria-label="Scan a label">
+  <div class="ks-cam-box"><video id="ks-cam-video" playsinline muted></video><div class="ks-cam-aim"></div></div>
+  <div class="ks-cam-msg" id="ks-cam-msg">Hold the barcode on the label inside the frame.</div>
+  <div class="ks-cam-count" id="ks-cam-count"></div>
+  <button type="button" class="btn btn-primary" onclick="ksScanClose()">Done, to checkout</button>
+</div>
+
+<!-- Kassa: print labels with a barcode per shirt -->
+<div class="modal-overlay" id="ks-label-modal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header"><h2 class="modal-title">Print labels</h2><button class="modal-close" onclick="document.getElementById('ks-label-modal').classList.remove('open')">&times;</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px">One label per shirt, with a barcode of its SH code. In the Kassa you scan that barcode and the shirt goes straight into the basket. Only shirts for sale with an SH code are listed.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="text" class="form-input" id="ks-lbl-q" placeholder="Filter" oninput="ksRenderLabels()" style="flex:1;min-width:160px">
+        <button type="button" class="btn btn-secondary" onclick="ksLabelAll(true)">Select all</button>
+        <button type="button" class="btn btn-secondary" onclick="ksLabelAll(false)">None</button>
+      </div>
+      <div class="ks-lbl-list" id="ks-lbl-list"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select class="form-select" id="ks-lbl-format" style="flex:1;min-width:200px">
+          <option value="a4">A4 sheet, 24 stickers of 70 × 37 mm</option>
+          <option value="roll">Label printer, 50 × 30 mm per label</option>
+        </select>
+        <button type="button" class="btn btn-primary" onclick="ksPrintLabels()">Print <span id="ks-lbl-n">0</span> labels</button>
+      </div>
+      <div id="ks-lbl-warn" style="font-size:12px;color:var(--text-muted);margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="shirt-modal">
   <div class="modal">
     <div class="modal-header">
@@ -2690,6 +2741,174 @@
     ksRenderBasket(); ksRenderGrid();
   }
   function ksRemove(id) { ksBasket = ksBasket.filter(function (b) { return b.id !== id; }); ksRenderBasket(); ksRenderGrid(); }
+
+  // ── SCANNING (like a shop till: scan the label, the shirt is in the basket) ──
+  // The barcode on the label holds only the SH code (Code 128). A Bluetooth or USB barcode
+  // scanner works too: it types the code plus Enter into the search field.
+  function ksNormCode(raw) {
+    var c = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (/^\d{3,}$/.test(c)) c = 'SH' + c;
+    return /^SH\d{3,}$/.test(c) ? c : '';
+  }
+  // Returns {ok, msg} and never removes a shirt from the basket.
+  function ksAddByCode(raw) {
+    var code = ksNormCode(raw);
+    if (!code) return { ok: false, msg: 'Not a Shirt Société label: ' + ksEsc(String(raw).slice(0, 30)) };
+    var ids = Object.keys(shirtCodes).filter(function (id) { return String(shirtCodes[id]).toUpperCase() === code; });
+    if (ids.length !== 1) return { ok: false, msg: code + (ids.length ? ' is used for more than one shirt. Check the codes.' : ' is not linked to a shirt.') };
+    var id = ids[0];
+    if (ksBasket.some(function (b) { return String(b.id) === String(id); })) return { ok: false, msg: code + ' is already in the basket.', already: true };
+    var s = ksShirts().filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!s) return { ok: false, msg: code + ' is sold, a draft or offline. Not added.' };
+    ksAdd(s.id);
+    return { ok: true, msg: code + ' added · ' + ksEsc(s.title) + ' · ' + ksMoney(s.price) };
+  }
+  function ksSearchKey(e) {
+    if (e.key !== 'Enter') return;
+    var el = e.target, code = ksNormCode(el.value);
+    if (!code) return;
+    e.preventDefault();
+    var r = ksAddByCode(code);
+    ksStatus(r.msg, r.ok ? 'ok' : 'err');
+    if (r.ok || r.already) { el.value = ''; ksRenderGrid(); }
+    ksBeep(r.ok);
+  }
+  function ksBeep(ok) {
+    try { if (navigator.vibrate) navigator.vibrate(ok ? 60 : [40, 60, 40]); } catch (e) {}
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      ksBeep.ctx = ksBeep.ctx || new A();
+      var o = ksBeep.ctx.createOscillator(), g = ksBeep.ctx.createGain();
+      o.frequency.value = ok ? 1320 : 330; g.gain.value = 0.08;
+      o.connect(g); g.connect(ksBeep.ctx.destination); o.start(); o.stop(ksBeep.ctx.currentTime + (ok ? 0.09 : 0.25));
+    } catch (e) {}
+  }
+  var ksCam = { stream: null, timer: null, reader: null, last: {}, added: 0 };
+  function ksCamMsg(t, cls) { var m = document.getElementById('ks-cam-msg'); if (m) { m.className = 'ks-cam-msg ' + (cls || ''); m.innerHTML = t; } }
+  function ksOnScan(text) {
+    var now = Date.now(), code = ksNormCode(text) || String(text);
+    if (ksCam.last[code] && now - ksCam.last[code] < 2500) return;    // the same label stays in view: read it once
+    ksCam.last[code] = now;
+    var r = ksAddByCode(text);
+    if (r.ok) ksCam.added++;
+    ksCamMsg(r.msg, r.ok ? 'ok' : 'err');
+    var c = document.getElementById('ks-cam-count');
+    if (c) c.textContent = ksBasket.length + ' in basket · ' + ksMoney(ksTotalNum());
+    ksBeep(r.ok);
+  }
+  function ksLoadZxing() {
+    if (window.ZXing) return Promise.resolve();
+    var urls = ['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'];
+    return urls.reduce(function (p, u) {
+      return p.catch(function () { return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); });
+    }, Promise.reject()).then(function () { if (!window.ZXing) throw new Error('no reader'); });
+  }
+  async function ksScanOpen() {
+    var box = document.getElementById('ks-cam'), video = document.getElementById('ks-cam-video');
+    ksCam.last = {}; ksCam.added = 0;
+    box.classList.add('open');
+    ksCamMsg('Starting the camera…');
+    document.getElementById('ks-cam-count').textContent = ksBasket.length ? ksBasket.length + ' in basket · ' + ksMoney(ksTotalNum()) : '';
+    try {
+      var native = false;
+      if ('BarcodeDetector' in window) {
+        try { native = (await BarcodeDetector.getSupportedFormats()).indexOf('code_128') !== -1; } catch (e) { native = false; }
+      }
+      if (native) {
+        ksCam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+        video.srcObject = ksCam.stream; await video.play();
+        var det = new BarcodeDetector({ formats: ['code_128'] });
+        ksCam.timer = setInterval(async function () {
+          if (video.readyState < 2) return;
+          try { (await det.detect(video)).forEach(function (b) { ksOnScan(b.rawValue); }); } catch (e) {}
+        }, 200);
+      } else {
+        await ksLoadZxing();
+        var hints = new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        ksCam.reader = new ZXing.BrowserMultiFormatReader(hints, 200);
+        await ksCam.reader.decodeFromConstraints({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } } }, video, function (res) { if (res) ksOnScan(res.getText()); });
+      }
+      ksCamMsg('Hold the barcode on the label inside the frame.');
+    } catch (err) {
+      ksCamMsg('The camera did not start. Allow camera access for this site, or type the SH code in the search field and press Enter.', 'err');
+    }
+  }
+  function ksScanClose() {
+    try { if (ksCam.timer) clearInterval(ksCam.timer); } catch (e) {}
+    try { if (ksCam.reader) ksCam.reader.reset(); } catch (e) {}
+    try { if (ksCam.stream) ksCam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    var v = document.getElementById('ks-cam-video'); if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
+    ksCam.timer = ksCam.reader = ksCam.stream = null;
+    document.getElementById('ks-cam').classList.remove('open');
+    if (ksCam.added) ksStatus(ksCam.added + ' shirt' + (ksCam.added === 1 ? '' : 's') + ' scanned. Check the prices and pay.', 'ok');
+    ksRenderBasket(); ksRenderGrid();
+  }
+
+  // ── LABELS with a Code 128 barcode (drawn here, no outside service needed) ──
+  var SS_C128 = ['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
+  // Code set B (printable ASCII). Returns an SVG string, width in modules * module px.
+  function ssCode128Svg(text, opts) {
+    opts = opts || {};
+    var h = opts.height || 60, m = opts.module || 2, q = 10;
+    var codes = [104], sum = 104;
+    String(text).split('').forEach(function (ch, i) { var v = ch.charCodeAt(0) - 32; if (v < 0 || v > 94) throw new Error('Code 128 B: ' + ch); codes.push(v); sum += v * (i + 1); });
+    codes.push(sum % 103); codes.push(106);
+    var x = q * m, bars = '';
+    codes.forEach(function (c) {
+      SS_C128[c].split('').forEach(function (w, k) {
+        var width = Number(w) * m;
+        if (k % 2 === 0) bars += '<rect x="' + x + '" y="0" width="' + width + '" height="' + h + '"/>';
+        x += width;
+      });
+    });
+    var total = x + q * m;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + h + '" width="' + total + '" height="' + h + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">' + bars + '</g></svg>';
+  }
+  var ksLabelPick = {};
+  function ksLabelShirts() {
+    return ksShirts().filter(function (s) { return ksNormCode(shirtCodes[s.id]); })
+      .sort(function (a, b) { return String(shirtCodes[a.id]).localeCompare(String(shirtCodes[b.id]), undefined, { numeric: true }); });
+  }
+  function ksOpenLabels() { document.getElementById('ks-label-modal').classList.add('open'); ksRenderLabels(); }
+  function ksRenderLabels() {
+    var q = (document.getElementById('ks-lbl-q').value || '').toLowerCase().trim();
+    var all = ksLabelShirts();
+    var list = all.filter(function (s) { return !q || [shirtCodes[s.id], s.title, s.club, s.season, s.size].join(' ').toLowerCase().indexOf(q) !== -1; });
+    document.getElementById('ks-lbl-list').innerHTML = list.map(function (s) {
+      return '<label class="ks-lbl-row"><input type="checkbox" ' + (ksLabelPick[s.id] ? 'checked' : '') + ' onchange="ksLabelPick[\'' + s.id + '\']=this.checked;ksLabelCount()"><b>' + ksEsc(shirtCodes[s.id]) + '</b><span class="t">' + ksEsc(s.title) + (s.size ? ' · ' + ksEsc(s.size) : '') + '</span><span>' + ksMoney(s.price) + '</span></label>';
+    }).join('') || '<div style="padding:12px;font-size:13px;color:var(--text-muted)">No shirts for sale with an SH code.</div>';
+    var missing = ksShirts().length - all.length;
+    document.getElementById('ks-lbl-warn').textContent = missing > 0 ? missing + ' shirt(s) for sale have no SH code yet and are not listed. Add the code in the shirt form first.' : '';
+    ksLabelCount();
+  }
+  function ksLabelAll(on) { var q = (document.getElementById('ks-lbl-q').value || '').toLowerCase().trim(); ksLabelShirts().forEach(function (s) { if (!q || [shirtCodes[s.id], s.title, s.club, s.season, s.size].join(' ').toLowerCase().indexOf(q) !== -1) ksLabelPick[s.id] = on; }); ksRenderLabels(); }
+  function ksLabelCount() { var n = ksLabelShirts().filter(function (s) { return ksLabelPick[s.id]; }).length; document.getElementById('ks-lbl-n').textContent = n; return n; }
+  function ksLabelHtml(s) {
+    var code = ksNormCode(shirtCodes[s.id]);
+    return '<div class="lbl"><div class="brand">SHIRT SOCIÉTÉ</div><div class="ttl">' + ksEsc(s.title) + '</div>'
+      + '<div class="row"><span>' + (s.size ? 'Size ' + ksEsc(s.size) : '') + '</span><b>' + ksMoney(s.price) + '</b></div>'
+      + '<div class="bc">' + ssCode128Svg(code, { height: 60, module: 2 }) + '</div><div class="code">' + code + '</div></div>';
+  }
+  function ksPrintLabels() {
+    var picks = ksLabelShirts().filter(function (s) { return ksLabelPick[s.id]; });
+    if (!picks.length) { showToast('Select at least one shirt', 'error'); return; }
+    var roll = document.getElementById('ks-lbl-format').value === 'roll';
+    var css = roll
+      ? '@page{size:50mm 30mm;margin:0}body{margin:0}.lbl{width:50mm;height:30mm;padding:1.6mm 2.5mm;page-break-after:always}.bc svg{height:9mm}'
+      : '@page{size:A4;margin:12.5mm 0 0 0}body{margin:0}.sheet{display:grid;grid-template-columns:repeat(3,70mm);grid-auto-rows:37mm}.lbl{width:70mm;height:37mm;padding:3mm 5mm}.bc svg{height:11mm}';
+    var w = window.open('', '_blank');
+    if (!w) { showToast('Allow pop-ups to print labels', 'error'); return; }
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shirt Société labels</title><style>'
+      + '*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+      + '.lbl{display:flex;flex-direction:column;overflow:hidden}.brand{font-size:6.5pt;letter-spacing:1.5pt;font-weight:700}'
+      + '.ttl{font-size:7.5pt;line-height:1.2;margin-top:.6mm;max-height:2.4em;overflow:hidden}.row{display:flex;justify-content:space-between;font-size:8pt;margin-top:.6mm}'
+      + '.bc{margin-top:auto}.bc svg{width:100%;display:block}.code{font-size:8pt;text-align:center;letter-spacing:1pt;font-weight:700}' + css + '</style></head><body>'
+      + (roll ? '' : '<div class="sheet">') + picks.map(ksLabelHtml).join('') + (roll ? '' : '</div>')
+      + '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+    w.document.close();
+  }
   function ksSetPrice(id, v) { ksBasket.forEach(function (b) { if (b.id === id) b.price = parseFloat(String(v).replace(',', '.')) || 0; }); ksTotal(); }
   function ksTotalNum() { return ksBasket.reduce(function (a, b) { return a + (Number(b.price) || 0); }, 0); }
   function ksTotal() { var t = document.getElementById('ks-total'); if (t) t.textContent = ksMoney(ksTotalNum()); }
